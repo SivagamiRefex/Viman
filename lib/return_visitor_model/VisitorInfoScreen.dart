@@ -1,0 +1,289 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+
+import '../selecthost/selecthost.dart';
+import 'edit_visitor_data_page.dart';
+
+
+class VisitorInfoScreen extends StatelessWidget {
+
+  
+  final Map<String, dynamic> visitorData;
+
+  VisitorInfoScreen({required this.visitorData});
+  
+  
+
+  Future<Image?> _decodePhoto(String base64Photo) async {
+    try {
+      if (base64Photo.startsWith('data:image')) {
+        base64Photo = base64Photo.split(',')[1];
+      }
+
+      base64Photo = base64Photo.replaceAll(RegExp(r'[^A-Za-z0-9+/=]'), '');
+      base64Photo = _addPadding(base64Photo);
+      Uint8List bytes = base64Decode(base64Photo);
+      return Image.memory(bytes);
+    } catch (error) {
+      print('Error decoding base64 string: $error');
+      return null;
+    }
+  }
+
+  String _addPadding(String base64String) {
+    int missingPadding = (4 - base64String.length % 4) % 4;
+    return base64String.padRight(base64String.length + missingPadding, '=');
+  }
+
+
+  
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Visitor Information'),
+      ),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          double containerWidth = constraints.maxWidth * 0.8;
+          double containerHeight = constraints.maxHeight * 0.8;
+
+          if (constraints.maxWidth < 600) {
+            // Mobile layout
+            containerWidth = constraints.maxWidth * 0.9;
+            containerHeight = constraints.maxHeight * 0.9;
+          } else if (constraints.maxWidth < 1200) {
+            // Tablet layout
+            containerWidth = constraints.maxWidth * 0.85;
+            containerHeight = constraints.maxHeight * 0.85;
+          }
+
+          bool isMobile = constraints.maxWidth < 600;
+
+          return Center(
+            child: SingleChildScrollView(
+              child: Container(
+                width: containerWidth,
+                padding: const EdgeInsets.all(20.0),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(10),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black26,
+                      blurRadius: 10,
+                      offset: Offset(0, 5),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        ElevatedButton(
+                            onPressed: () {
+                                  Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) => EditVisitorDataPage(visitorData: visitorData),
+                                        ),
+                                      );
+                              
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.blue,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              elevation: 5, // Add elevation for glossy finish
+                            ),
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                              child: Text(
+                                'Edit',
+                                style: TextStyle(
+                                  color: Colors.white, // Set text color to white for better visibility
+                                  fontSize: 16, // Adjust font size for better visibility
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ),
+                          ElevatedButton(
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                                                builder: (context) => SelectHostPage(
+                                                                  visitorId: visitorData['visitor_id'],
+                                ),
+                              ));
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.green,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              elevation: 5, // Add elevation for glossy finish
+                            ),
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10), // Add padding for better appearance
+                              child: Text(
+                                'Proceed',
+                                style: TextStyle(
+                                  color: Colors.white, // Set text color to white for better visibility
+                                  fontSize: 16, // Adjust font size for better visibility
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ),
+
+                      ],
+                    ),
+                    SizedBox(height: 20), // Add spacing
+                    FutureBuilder<Image?>(
+                      future: _decodePhoto(visitorData['photo']),
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState == ConnectionState.waiting) {
+                          return Center(child: CircularProgressIndicator());
+                        } else if (snapshot.hasError) {
+                          return Center(child: Text('Error: ${snapshot.error}'));
+                        } else if (snapshot.data != null) {
+                          return isMobile
+                              ? Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    SizedBox(
+                                      width: 5 * 63, // 5 cm
+                                      height: 6 * 63, // 6 cm
+                                      child: snapshot.data!,
+                                    ),
+                                    SizedBox(height: 20), // Add spacing
+                                        Text(
+                                      'Visitor ID: ${visitorData['visitor_id']}',
+                                      style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          shadows: [Shadow(color: Colors.grey, blurRadius: 2)]),
+                                    ),
+                                    SizedBox(height: 10), // Add spacing
+                                    Text(
+                                      'Name: ${visitorData['name']}',
+                                      style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          shadows: [Shadow(color: Colors.grey, blurRadius: 2)]),
+                                    ),
+                                    SizedBox(height: 10), // Add spacing
+                                    
+                                    Text(
+                                      'Phone: ${visitorData['phone']}',
+                                      style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          shadows: [Shadow(color: Colors.grey, blurRadius: 2)]),
+                                    ),
+                                    SizedBox(height: 10), // Add spacing
+                                    Text(
+                                      'Email: ${visitorData['email']}',
+                                      style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          shadows: [Shadow(color: Colors.grey, blurRadius: 2)]),
+                                    ),
+                                    SizedBox(height: 10), // Add spacing
+                                    Text(
+                                      'Company Name: ${visitorData['company_name']}',
+                                      style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          shadows: [Shadow(color: Colors.grey, blurRadius: 2)]),
+                                    ),
+                                    SizedBox(height: 10), // Add spacing
+                                    Text(
+                                      'Company Location: ${visitorData['company_location']}',
+                                      style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          shadows: [Shadow(color: Colors.grey, blurRadius: 2)]),
+                                    ),
+                                  ],
+                                )
+                              : Row(
+                                  children: [
+                                    SizedBox(
+                                      width: 5 * 63, // 5 cm
+                                      height: 6 * 63, // 6 cm
+                                      child: snapshot.data!,
+                                    ),
+                                    SizedBox(width: 20),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                             Text(
+                                            'Visitor ID: ${visitorData['visitor_id']}',
+                                            style: TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                                shadows: [Shadow(color: Colors.grey, blurRadius: 2)]),
+                                          ),
+                                          SizedBox(height: 10), // Add spacing
+                                          Text(
+                                            'Name: ${visitorData['name']}',
+                                            style: TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                                shadows: [Shadow(color: Colors.grey, blurRadius: 2)]),
+                                          ),
+                                          SizedBox(height: 10), // Add spacing
+                                          Text(
+                                            'Phone: ${visitorData['phone']}',
+                                            style: TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                                shadows: [Shadow(color: Colors.grey, blurRadius: 2)]),
+                                          ),
+                                          SizedBox(height: 10), // Add spacing
+                                          Text(
+                                            'Email: ${visitorData['email']}',
+                                            style: TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                                shadows: [Shadow(color: Colors.grey, blurRadius: 2)]),
+                                          ),
+                                          SizedBox(height: 10), // Add spacing
+                                          Text(
+                                            'Company Name: ${visitorData['company_name']}',
+                                            style: TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                                shadows: [Shadow(color: Colors.grey, blurRadius: 2)]),
+                                          ),
+                                          SizedBox(height: 10), // Add spacing
+                                          Text(
+                                            'Company Location: ${visitorData['company_location']}',
+                                            style: TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                                shadows: [Shadow(color: Colors.grey, blurRadius: 2)]),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                );
+                        } else {
+                          return Center(child: Text('Failed to load image'));
+                        }
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+
+

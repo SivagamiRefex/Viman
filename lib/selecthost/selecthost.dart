@@ -1,0 +1,221 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'safety_guidance_video_page.dart';
+
+class Host {
+  final int id;
+  final String name;
+  final String email;
+  final String department;
+
+  Host({
+    required this.id,
+    required this.name,
+    required this.email,
+    required this.department,
+  });
+
+  factory Host.fromJson(Map<String, dynamic> json) {
+    return Host(
+      id: json['host_id'],
+      name: json['name'],
+      email: json['email'],
+      department: json['department'],
+    );
+  }
+}
+
+class SelectHostPage extends StatefulWidget {
+  final int visitorId;
+
+  SelectHostPage({required this.visitorId});
+
+  @override
+  _SelectHostPageState createState() => _SelectHostPageState();
+}
+
+class _SelectHostPageState extends State<SelectHostPage> {
+  List<Host> hosts = [];
+  List<Host> filteredHosts = [];
+
+  @override
+  void initState() {
+    super.initState();
+    fetchData();
+  }
+
+  Future<void> fetchData() async {
+    final response =
+        await http.get(Uri.parse('http://172.28.240.1:3001/api/hosts'));
+
+    if (response.statusCode == 200) {
+      List<dynamic> data = json.decode(response.body)['results'];
+      setState(() {
+        hosts = data.map((json) => Host.fromJson(json)).toList();
+      });
+    } else {
+      throw Exception('Failed to load data');
+    }
+  }
+
+  void filterHosts(String query) {
+    if (query.length >= 3) {
+      setState(() {
+        filteredHosts = hosts
+            .where((host) =>
+                host.name.toLowerCase().contains(query.toLowerCase()))
+            .toList();
+      });
+    } else {
+      setState(() {
+        filteredHosts.clear();
+      });
+    }
+  }
+
+  void showConfirmationDialog(BuildContext context, int hostId, String name) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Confirmation'),
+        content: Text('Confirm you came here to visit $name?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              insertVisitor(hostId);
+              Navigator.of(context).pop();
+            },
+            child: Text('Confirm'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> insertVisitor(int hostId) async {
+    final response = await http.post(
+      Uri.parse('http://172.28.240.1:3001/api/visitors'),
+      body: {
+        'host_id': hostId.toString(),
+        'visitor_id': widget.visitorId.toString(), // Pass the visitorId
+      },
+    );
+
+    if (response.statusCode == 200) {
+      print('Visitor inserted successfully.');
+      Navigator.of(context).push(MaterialPageRoute(
+        builder: (context) => SafetyGuidanceVideoPage(),
+      ));
+    } else {
+      print('Failed to insert visitor.');
+        Navigator.of(context).push(MaterialPageRoute(
+        builder: (context) => SafetyGuidanceVideoPage(),
+      ));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Select Host Data'),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: SizedBox(
+              width: 200,
+              child: TextField(
+                onChanged: filterHosts,
+                decoration: InputDecoration(
+                  hintText: 'Search by name (min 3 characters)',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          if (filteredHosts.isEmpty) {
+            return Center(
+              child: Text('Enter at least 3 characters to search'),
+            );
+          } else if (constraints.maxWidth >= 600) {
+            // Laptop and tablet layout
+            return ListView.builder(
+              itemCount: filteredHosts.length,
+              itemBuilder: (context, index) {
+                return GestureDetector(
+                  onTap: () => showConfirmationDialog(
+                      context, filteredHosts[index].id, filteredHosts[index].name),
+                  child: Container(
+                    padding: EdgeInsets.all(8.0),
+                    margin: EdgeInsets.symmetric(vertical: 4.0),
+                    decoration: BoxDecoration(
+                      border: Border.all(color: Colors.grey),
+                      borderRadius: BorderRadius.circular(8.0),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'Name: ${filteredHosts[index].name}',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        Text('Email: ${filteredHosts[index].email}'),
+                        Text(
+                            'Department: ${filteredHosts[index].department}'),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            );
+          } else {
+            // Mobile layout
+            return ListView.builder(
+              itemCount: filteredHosts.length,
+              itemBuilder: (context, index) {
+                return GestureDetector(
+                  onTap: () => showConfirmationDialog(
+                      context, filteredHosts[index].id, filteredHosts[index].name),
+                  child: Container(
+                    padding: EdgeInsets.all(8.0),
+                    margin: EdgeInsets.symmetric(vertical: 4.0),
+                    width: double.infinity,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      border: Border.all(color: Colors.grey),
+                      borderRadius: BorderRadius.circular(8.0),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Name: ${filteredHosts[index].name}',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        SizedBox(height: 4),
+                        Text('Email: ${filteredHosts[index].email}'),
+                        SizedBox(height: 4),
+                        Text(
+                            'Department: ${filteredHosts[index].department}'),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            );
+          }
+        },
+      ),
+    );
+  }
+}
