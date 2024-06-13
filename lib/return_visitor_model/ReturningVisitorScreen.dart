@@ -26,7 +26,7 @@ class _ReturningVisitorScreenState extends State<ReturningVisitorScreen> {
     });
     try {
       final response = await http.get(
-        Uri.parse('http://172.28.240.1:3001/api/visitors_master/phone/$phone'),
+        Uri.parse('http://192.168.1.100:3001/api/visitors_master/phone/$phone'),
       );
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);

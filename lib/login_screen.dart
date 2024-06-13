@@ -23,7 +23,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     try {
       // Fetch user data from the API
-      final response = await http.get(Uri.parse('http://172.28.240.1:3001/api/users'));
+      final response = await http.get(Uri.parse('http://192.168.1.100:3001/api/users'));
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);

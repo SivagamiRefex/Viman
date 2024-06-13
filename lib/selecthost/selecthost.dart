@@ -48,7 +48,7 @@ class _SelectHostPageState extends State<SelectHostPage> {
 
   Future<void> fetchData() async {
     final response =
-        await http.get(Uri.parse('http://172.28.240.1:3001/api/hosts'));
+        await http.get(Uri.parse('http://192.168.1.100:3001/api/hosts'));
 
     if (response.statusCode == 200) {
       List<dynamic> data = json.decode(response.body)['results'];
@@ -100,7 +100,7 @@ class _SelectHostPageState extends State<SelectHostPage> {
 
   Future<void> insertVisitor(int hostId) async {
     final response = await http.post(
-      Uri.parse('http://172.28.240.1:3001/api/visitors'),
+      Uri.parse('http://192.168.1.100:3001/api/visitors'),
       body: {
         'host_id': hostId.toString(),
         'visitor_id': widget.visitorId.toString(), // Pass the visitorId

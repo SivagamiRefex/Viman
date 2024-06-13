@@ -43,5 +43,5 @@ app.get('*', (req, res) => {
 
 const PORT = process.env.APP_PORT || 3000;
 app.listen(PORT, () => {
-    console.log(`Viman Backend server listening at http://172.28.240.1:${PORT}`);
+    console.log(`Viman Backend server listening at http://192.168.1.100:${PORT}`);
   });
