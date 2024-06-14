@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../new_visitor/phone_number_screen.dart';
+import '../new_visitor/emailscreen.dart';
 import '../return_visitor_model/ReturningVisitorScreen.dart';
 
 class HomeScreen extends StatelessWidget {

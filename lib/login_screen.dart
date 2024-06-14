@@ -1,15 +1,23 @@
+
 import 'dart:convert';
+
 
 import 'package:bcrypt/bcrypt.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
+
 import 'home_screen.dart';
+import 'admin_model/adminwelcome.dart';
+import 'hostwelcome.dart';
+import 'superadminwelcome.dart';
+
 
 class LoginScreen extends StatefulWidget {
   @override
   _LoginScreenState createState() => _LoginScreenState();
 }
+
 
 class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController _emailController = TextEditingController();
@@ -17,13 +25,16 @@ class _LoginScreenState extends State<LoginScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   bool _obscurePassword = true;
 
+
   Future<void> _login() async {
     final email = _emailController.text;
     final password = _passwordController.text;
 
+
     try {
       // Fetch user data from the API
       final response = await http.get(Uri.parse('http://192.168.1.100:3001/api/users'));
+
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
@@ -34,15 +45,42 @@ class _LoginScreenState extends State<LoginScreen> {
             orElse: () => null,
           );
 
+
           if (user != null) {
             final hashedPassword = user['password'];
             final passwordMatches = BCrypt.checkpw(password, hashedPassword);
 
+
             if (passwordMatches) {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (context) => HomeScreen()),
-              );
+              // Navigate based on user_type
+              switch (user['user_type']) {
+                case 'Visitor':
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(builder: (context) => HomeScreen()),
+                  );
+                  break;
+                case 'Admin':
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(builder: (context) =>  WelcomeAdminApp()),
+                  );
+                  break;
+                case 'Host':
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(builder: (context) => WelcomeHostApp()),
+                  );
+                  break;
+                case 'SuperAdmin':
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(builder: (context) => WelcomeSuperAdminApp()),
+                  );
+                  break;
+                default:
+                  _showError('Invalid user type');
+              }
             } else {
               _showError('Incorrect email or password');
             }
@@ -62,6 +100,7 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+
   void _showError(String message) {
     showDialog(
       context: context,
@@ -77,6 +116,7 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
     );
   }
+
 
   @override
   Widget build(BuildContext context) {
@@ -125,3 +165,5 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 }
+
+

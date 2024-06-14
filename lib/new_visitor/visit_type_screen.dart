@@ -1,19 +1,10 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-
-void main() {
-  runApp(MyApp());
-}
-
-class MyApp extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      home: VisitTypeScreen(),
-    );
-  }
-}
+import 'dart:async';
+import '../new_visitor/formactivity/DiscussionFormActivity.dart';
+import '../new_visitor/formactivity/VendorFormActivity.dart';
+import '../new_visitor/formactivity/InterviewFormActivity.dart';
 
 class VisitTypeScreen extends StatefulWidget {
   @override
@@ -24,15 +15,26 @@ class _VisitTypeScreenState extends State<VisitTypeScreen> {
   Office? _selectedOffice;
   Host? _selectedHost;
   String? _selectedVisitType;
+  TextEditingController _hostSearchController = TextEditingController();
+  Timer? _debounce;
 
   List<Office> _offices = [];
   List<Host> _hosts = [];
+  List<Host> _filteredHosts = [];
   final List<String> _visitTypes = ['Interview', 'Vendor', 'Discussion'];
 
   @override
   void initState() {
     super.initState();
     fetchOffices();
+    _hostSearchController.addListener(_onHostSearchChanged);
+  }
+
+  @override
+  void dispose() {
+    _hostSearchController.dispose();
+    _debounce?.cancel();
+    super.dispose();
   }
 
   Future<void> fetchOffices() async {
@@ -42,29 +44,46 @@ class _VisitTypeScreenState extends State<VisitTypeScreen> {
       List<dynamic> data = json.decode(response.body)['results'];
       setState(() {
         _offices = data.map((json) => Office.fromJson(json)).toList();
-        if (_offices.isNotEmpty) {
-          _selectedOffice = _offices[0];
-          fetchHosts(_selectedOffice!.id);
-        }
       });
     } else {
       throw Exception('Failed to load offices');
     }
   }
 
-  Future<void> fetchHosts(int officeId) async {
-    final response = await http.get(Uri.parse('http://192.168.1.100:3001/api/hosts/office/$officeId'));
+  Future<void> fetchHosts(int officeId, String query) async {
+    final response = await http.get(Uri.parse('http://192.168.1.100:3001/api/hosts/office/$officeId?query=$query'));
 
     if (response.statusCode == 200) {
       List<dynamic> data = json.decode(response.body)['results'];
       setState(() {
         _hosts = data.map((json) => Host.fromJson(json)).toList();
-        if (_hosts.isNotEmpty) {
-          _selectedHost = _hosts[0];
-        }
+        _filteredHosts = _hosts.where((host) => host.name.toLowerCase().startsWith(query.toLowerCase())).toList();
       });
     } else {
       throw Exception('Failed to load hosts');
+    }
+  }
+
+  void _onHostSearchChanged() {
+    if (_debounce?.isActive ?? false) _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 500), () {
+      if (_selectedOffice != null && _hostSearchController.text.length >= 3) {
+        fetchHosts(_selectedOffice!.id, _hostSearchController.text);
+      } else {
+        setState(() {
+          _filteredHosts = [];
+        });
+      }
+    });
+  }
+
+  void _navigateToFormActivity() {
+    if (_selectedVisitType == 'Interview') {
+      Navigator.push(context, MaterialPageRoute(builder: (context) => InterviewFormActivity()));
+    } else if (_selectedVisitType == 'Vendor') {
+      Navigator.push(context, MaterialPageRoute(builder: (context) => VendorFormActivity()));
+    } else if (_selectedVisitType == 'Discussion') {
+      Navigator.push(context, MaterialPageRoute(builder: (context) => DiscussionFormActivity()));
     }
   }
 
@@ -96,8 +115,12 @@ class _VisitTypeScreenState extends State<VisitTypeScreen> {
                 setState(() {
                   _selectedOffice = newValue;
                   if (newValue != null) {
-                    fetchHosts(newValue.id);
+                    _hostSearchController.clear();
+                    _hosts = [];
+                    _filteredHosts = [];
+                    _selectedHost = null;
                   }
+                  _selectedVisitType = null;
                 });
               },
               items: _offices.map((Office office) {
@@ -107,56 +130,74 @@ class _VisitTypeScreenState extends State<VisitTypeScreen> {
                 );
               }).toList(),
             ),
-            SizedBox(height: 20),
-            DropdownButtonFormField<Host>(
-              decoration: InputDecoration(
-                labelText: 'Host',
-                prefixIcon: Icon(Icons.person),
+            if (_selectedOffice != null) ...[
+              SizedBox(height: 20),
+              TextFormField(
+                controller: _hostSearchController,
+                decoration: InputDecoration(
+                  labelText: 'Host',
+                  prefixIcon: Icon(Icons.person),
+                ),
               ),
-              value: _selectedHost,
-              onChanged: (Host? newValue) {
-                setState(() {
-                  _selectedHost = newValue;
-                });
-              },
-              items: _hosts.map((Host host) {
-                return DropdownMenuItem<Host>(
-                  value: host,
-                  child: Text(host.name),
-                );
-              }).toList(),
-            ),
-            SizedBox(height: 20),
-            DropdownButtonFormField<String>(
-              decoration: InputDecoration(
-                labelText: 'Visit Type',
-                prefixIcon: Icon(Icons.assignment),
+              SizedBox(height: 10),
+              if (_filteredHosts.isNotEmpty)
+                Container(
+                  height: 200,
+                  child: ListView.builder(
+                    itemCount: _filteredHosts.length,
+                    itemBuilder: (context, index) {
+                      return ListTile(
+                        title: Text(_filteredHosts[index].name),
+                        onTap: () {
+                          setState(() {
+                            _selectedHost = _filteredHosts[index];
+                            _hostSearchController.text = _selectedHost!.name; // Update the text field
+                            _filteredHosts = []; // Clear the filtered hosts list
+                          });
+                        },
+                      );
+                    },
+                  ),
+                ),
+              SizedBox(height: 20),
+              DropdownButtonFormField<String>(
+                decoration: InputDecoration(
+                  labelText: 'Visit Type',
+                  prefixIcon: Icon(Icons.assignment),
+                ),
+                value: _selectedVisitType,
+                onChanged: (String? newValue) {
+                  setState(() {
+                    _selectedVisitType = newValue;
+                  });
+                },
+                items: _visitTypes.map((String visitType) {
+                  return DropdownMenuItem<String>(
+                    value: visitType,
+                    child: Text(visitType),
+                  );
+                }).toList(),
               ),
-              value: _selectedVisitType,
-              onChanged: (String? newValue) {
-                setState(() {
-                  _selectedVisitType = newValue;
-                });
-              },
-              items: _visitTypes.map((String visitType) {
-                return DropdownMenuItem<String>(
-                  value: visitType,
-                  child: Text(visitType),
-                );
-              }).toList(),
-            ),
-            SizedBox(height: 40),
-            ElevatedButton(
-              onPressed: () {
-                // Handle next action
-              },
-              child: Text('Next'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.green, // Background color
-                foregroundColor: Colors.white, // Text color
-                minimumSize: Size(double.infinity, 50),
+              SizedBox(height: 40),
+              ElevatedButton(
+                onPressed: () {
+                  if (_selectedOffice != null && _selectedHost != null && _selectedVisitType != null) {
+                    _navigateToFormActivity();
+                  } else {
+                    // Show an error message if any field is not selected
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Please select all fields')),
+                    );
+                  }
+                },
+                child: Text('Next'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.green, // Background color
+                  foregroundColor: Colors.white, // Text color
+                  minimumSize: Size(double.infinity, 50),
+                ),
               ),
-            ),
+            ],
           ],
         ),
       ),
@@ -197,3 +238,4 @@ class Host {
     );
   }
 }
+
