@@ -9,7 +9,7 @@ import 'package:http/http.dart' as http;
 
 import 'home_screen.dart';
 import 'admin_model/adminwelcome.dart';
-import 'hostwelcome.dart';
+import '../host_module/hostwelcome.dart';
 import 'superadminwelcome.dart';
 
 
@@ -69,7 +69,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 case 'Host':
                   Navigator.pushReplacement(
                     context,
-                    MaterialPageRoute(builder: (context) => WelcomeHostApp()),
+                    MaterialPageRoute(builder: (context) => DashboardPage()),
                   );
                   break;
                 case 'SuperAdmin':
