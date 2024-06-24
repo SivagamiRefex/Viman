@@ -2,11 +2,17 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:async';
+
+// Import form activities
 import '../new_visitor/formactivity/DiscussionFormActivity.dart';
 import '../new_visitor/formactivity/VendorFormActivity.dart';
 import '../new_visitor/formactivity/InterviewFormActivity.dart';
 
 class VisitTypeScreen extends StatefulWidget {
+  final String email;
+
+  VisitTypeScreen({required this.email});
+
   @override
   _VisitTypeScreenState createState() => _VisitTypeScreenState();
 }
@@ -23,11 +29,15 @@ class _VisitTypeScreenState extends State<VisitTypeScreen> {
   List<Host> _filteredHosts = [];
   final List<String> _visitTypes = ['Interview', 'Vendor', 'Discussion'];
 
+  int? _visitorId;
+  int? _hostId;
+
   @override
   void initState() {
     super.initState();
     fetchOffices();
     _hostSearchController.addListener(_onHostSearchChanged);
+    fetchVisitorId();
   }
 
   @override
@@ -35,6 +45,24 @@ class _VisitTypeScreenState extends State<VisitTypeScreen> {
     _hostSearchController.dispose();
     _debounce?.cancel();
     super.dispose();
+  }
+
+  Future<void> fetchVisitorId() async {
+    try {
+      final response = await http.get(Uri.parse('http://192.168.1.100:3001/api/getId/${Uri.encodeComponent(widget.email)}'));
+
+      if (response.statusCode == 200) {
+        Map<String, dynamic> data = json.decode(response.body);
+        setState(() {
+          _visitorId = data['results']['visitor_id'];
+          print('Visitor ID: $_visitorId');
+        });
+      } else {
+        throw Exception('Failed to load visitor ID');
+      }
+    } catch (e) {
+      print('Error fetching visitor ID: $e');
+    }
   }
 
   Future<void> fetchOffices() async {
@@ -81,14 +109,46 @@ class _VisitTypeScreenState extends State<VisitTypeScreen> {
     if (_selectedVisitType == 'Interview') {
       Navigator.push(context, MaterialPageRoute(builder: (context) => InterviewFormActivity()));
     } else if (_selectedVisitType == 'Vendor') {
-      Navigator.push(context, MaterialPageRoute(builder: (context) => VendorFormActivity()));
+      Navigator.push(context, MaterialPageRoute(builder: (context) => VendorFormActivity(email: widget.email)));
     } else if (_selectedVisitType == 'Discussion') {
       Navigator.push(context, MaterialPageRoute(builder: (context) => DiscussionFormActivity()));
     }
   }
 
+  Future<void> _insertVisitorHostData() async {
+    if (_visitorId != null && _hostId != null) {
+      try {
+        Map<String, dynamic> data = {
+          'visitor_id': _visitorId,
+          'host_id': _hostId,
+          'date': DateTime.now().toIso8601String(), // Capture current date
+        };
+
+        final response = await http.post(
+          Uri.parse('http://192.168.1.100:3001/api/visitors'),
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: jsonEncode(data),
+        );
+
+        if (response.statusCode == 200) {
+          print('Visitor and Host data inserted successfully');
+          // Navigate to next page here if needed
+          // Example: Navigator.push(context, MaterialPageRoute(builder: (context) => NextScreen()));
+        } else {
+          print('Failed to insert visitor and host data: ${response.statusCode}');
+        }
+      } catch (e) {
+        print('Error inserting visitor and host data: $e');
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    print('Email in VisitTypeScreen: ${widget.email}'); // Print email in terminal
+
     return Scaffold(
       appBar: AppBar(
         title: Image.asset('assets/LOGO_Refex.png', height: 40),
@@ -153,6 +213,8 @@ class _VisitTypeScreenState extends State<VisitTypeScreen> {
                             _selectedHost = _filteredHosts[index];
                             _hostSearchController.text = _selectedHost!.name; // Update the text field
                             _filteredHosts = []; // Clear the filtered hosts list
+                            _hostId = _selectedHost!.id; // Set host ID
+                            print('Host ID: $_hostId'); // Print Host ID
                           });
                         },
                       );
@@ -181,8 +243,11 @@ class _VisitTypeScreenState extends State<VisitTypeScreen> {
               SizedBox(height: 40),
               ElevatedButton(
                 onPressed: () {
-                  if (_selectedOffice != null && _selectedHost != null && _selectedVisitType != null) {
+                  if (_selectedOffice != null &&
+                      _selectedHost != null &&
+                      _selectedVisitType != null) {
                     _navigateToFormActivity();
+                    _insertVisitorHostData(); // Insert visitor and host data
                   } else {
                     // Show an error message if any field is not selected
                     ScaffoldMessenger.of(context).showSnackBar(
@@ -230,7 +295,6 @@ class Host {
     required this.id,
     required this.name,
   });
-
   factory Host.fromJson(Map<String, dynamic> json) {
     return Host(
       id: json['host_id'],
@@ -238,4 +302,3 @@ class Host {
     );
   }
 }
-

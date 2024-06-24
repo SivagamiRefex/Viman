@@ -11,6 +11,8 @@ import 'home_screen.dart';
 import 'admin_model/adminwelcome.dart';
 import '../host_module/hostwelcome.dart';
 import 'superadminwelcome.dart';
+import '../admin_model/admin_dashboard.dart';
+
 
 
 class LoginScreen extends StatefulWidget {
@@ -63,13 +65,13 @@ class _LoginScreenState extends State<LoginScreen> {
                 case 'Admin':
                   Navigator.pushReplacement(
                     context,
-                    MaterialPageRoute(builder: (context) =>  WelcomeAdminApp()),
+                    MaterialPageRoute(builder: (context) =>  AdminDashboard()),
                   );
                   break;
                 case 'Host':
                   Navigator.pushReplacement(
                     context,
-                    MaterialPageRoute(builder: (context) => DashboardPage()),
+                    MaterialPageRoute(builder: (context) => DashboardPage(userEmail:email)),
                   );
                   break;
                 case 'SuperAdmin':

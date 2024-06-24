@@ -1,8 +1,8 @@
 import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-import 'safety_guidance_video_page.dart';
+import '../saftyvideo/safety_guidance_video_page.dart';
+import 'package:intl/intl.dart'; // Import DateFormat for date formatting
 
 class Host {
   final int id;
@@ -99,11 +99,15 @@ class _SelectHostPageState extends State<SelectHostPage> {
   }
 
   Future<void> insertVisitor(int hostId) async {
+    // Get current date and format it
+    String currentDate = DateFormat('yyyy-MM-dd').format(DateTime.now());
+
     final response = await http.post(
       Uri.parse('http://192.168.1.100:3001/api/visitors'),
       body: {
         'host_id': hostId.toString(),
-        'visitor_id': widget.visitorId.toString(), // Pass the visitorId
+        'visitor_id': widget.visitorId.toString(),
+        'date': currentDate, // Add current date to the body
       },
     );
 
@@ -114,7 +118,7 @@ class _SelectHostPageState extends State<SelectHostPage> {
       ));
     } else {
       print('Failed to insert visitor.');
-        Navigator.of(context).push(MaterialPageRoute(
+      Navigator.of(context).push(MaterialPageRoute(
         builder: (context) => SafetyGuidanceVideoPage(),
       ));
     }

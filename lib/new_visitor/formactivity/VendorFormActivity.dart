@@ -1,120 +1,235 @@
-import 'dart:async';
-import 'dart:io';
-
+import 'dart:convert';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:permission_handler/permission_handler.dart';
+import 'package:camera/camera.dart';
+import 'package:http/http.dart' as http;
+import '../../saftyvideo/safety_guidance_video_page.dart';
 
 class VendorFormActivity extends StatefulWidget {
-  @override
-  _VendorFormActivityState createState() => _VendorFormActivityState();
+final String email;
+
+VendorFormActivity({required this.email});
+
+@override
+_VendorFormActivityState createState() => _VendorFormActivityState();
 }
 
 class _VendorFormActivityState extends State<VendorFormActivity> {
-  TextEditingController _usernameController = TextEditingController();
-  TextEditingController _phoneNumberController = TextEditingController();
-  TextEditingController _companyNameController = TextEditingController();
-  TextEditingController _companyLocationController = TextEditingController();
-  TextEditingController _idProofNameController = TextEditingController();
-  TextEditingController _idProofNumberController = TextEditingController();
-  XFile? _imageFile;
-  final ImagePicker _picker = ImagePicker();
+CameraController? _controller;
+bool _isCameraInitialized = false;
+Uint8List? _imageBytes;
 
-  Future<void> _openCamera() async {
-    // Request camera permission
-    var status = await Permission.camera.status;
-    if (!status.isGranted) {
-      status = await Permission.camera.request();
-      if (!status.isGranted) {
-        // The user denied the permission
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('Camera permission is required to take a picture'),
-        ));
-        return;
-      }
-    }
+TextEditingController _nameController = TextEditingController();
+TextEditingController _phoneNumberController = TextEditingController();
+TextEditingController _companyNameController = TextEditingController();
+TextEditingController _companyLocationController = TextEditingController();
+TextEditingController _idProofNameController = TextEditingController();
+TextEditingController _idProofNumberController = TextEditingController();
 
-    try {
-      final image = await _picker.pickImage(source: ImageSource.camera);
-      if (image != null) {
-        setState(() {
-          _imageFile = image;
-        });
-      }
-    } catch (e) {
-      print('Error opening camera: $e');
-    }
-  }
+bool _isFormValid = false;
 
-  @override
-  void dispose() {
-    _usernameController.dispose();
-    _phoneNumberController.dispose();
-    _companyNameController.dispose();
-    _companyLocationController.dispose();
-    _idProofNameController.dispose();
-    _idProofNumberController.dispose();
-    super.dispose();
-  }
+@override
+void initState() {
+super.initState();
+}
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('Vendor Form'),
-      ),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            CircleAvatar(
-              radius: 40,
-              backgroundImage: _imageFile == null
-                  ? AssetImage('assets/default_profile.png') // Add a default profile picture in your assets
-                  : FileImage(File(_imageFile!.path)) as ImageProvider,
-            ),
-            SizedBox(height: 16.0),
-            ElevatedButton(
-              onPressed: _openCamera,
-              child: Text('Open Camera'),
-            ),
-            TextField(
-              controller: _usernameController,
-              decoration: InputDecoration(labelText: 'Username'),
-            ),
-            TextField(
-              controller: _phoneNumberController,
-              decoration: InputDecoration(labelText: 'Phone Number'),
-              keyboardType: TextInputType.phone,
-            ),
-            TextField(
-              controller: _companyNameController,
-              decoration: InputDecoration(labelText: 'Company Name'),
-            ),
-            TextField(
-              controller: _companyLocationController,
-              decoration: InputDecoration(labelText: 'Company Location'),
-            ),
-            TextField(
-              controller: _idProofNameController,
-              decoration: InputDecoration(labelText: 'ID Proof Name'),
-            ),
-            TextField(
-              controller: _idProofNumberController,
-              decoration: InputDecoration(labelText: 'ID Proof Number'),
-              keyboardType: TextInputType.number,
-            ),
-            SizedBox(height: 16.0),
-            ElevatedButton(
-              onPressed: () {
-                // Handle form submission
-              },
-              child: Text('Submit'),
-            ),
-          ],
-        ),
+Future<void> _initializeCamera() async {
+final cameras = await availableCameras();
+if (cameras.isNotEmpty) {
+_controller = CameraController(cameras[0], ResolutionPreset.high);
+try {
+await _controller!.initialize();
+setState(() {
+_isCameraInitialized = true;
+});
+} catch (e) {
+print('Error initializing camera: $e');
+}
+}
+}
+
+@override
+void dispose() {
+_controller?.dispose();
+super.dispose();
+}
+
+Future<void> _takePicture() async {
+if (!_controller!.value.isInitialized) {
+print('Camera is not initialized.');
+return;
+}
+
+try {
+  final XFile picture = await _controller!.takePicture();
+  final imageBytes = await picture.readAsBytes();
+  setState(() {
+    _imageBytes = imageBytes;
+  });
+} catch (e) {
+  print('Error occurred while taking picture: $e');
+}
+}
+
+Future<void> _submitForm() async {
+if (_isFormValid && _imageBytes != null) {
+// Convert image to base64
+String base64Image = base64Encode(_imageBytes!);
+
+  // Prepare data to send to the API
+  Map<String, dynamic> formData = {
+    'name': _nameController.text,
+    'phone': _phoneNumberController.text,
+    'company_name': _companyNameController.text,
+    'company_location': _companyLocationController.text,
+    'photo': base64Image,
+    'id_proof': _idProofNameController.text,
+    'others': _idProofNumberController.text,
+  };
+
+  // Construct API endpoint with email
+  String apiUrl = 'http://192.168.1.100:3001/api/visitors_master/updateByEmail/${widget.email}';
+
+  try {
+    // Send PUT request to API
+    http.Response response = await http.put(
+      Uri.parse(apiUrl),
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: jsonEncode(formData),
+    );
+
+    if (response.statusCode == 200) {
+      print('Data successfully submitted');
+         Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => SafetyGuidanceVideoPage(),
       ),
     );
+      // Optionally handle success action
+    } else {
+      print('Failed to submit data: ${response.statusCode}');
+      // Optionally handle error action
+    }
+  } catch (e) {
+    print('Error submitting data: $e');
+    // Optionally handle error action
   }
+}
+}
+
+void _validateForm() {
+setState(() {
+_isFormValid = _nameController.text.isNotEmpty &&
+_phoneNumberController.text.isNotEmpty &&
+_companyNameController.text.isNotEmpty &&
+_companyLocationController.text.isNotEmpty &&
+_idProofNameController.text.isNotEmpty &&
+_idProofNumberController.text.isNotEmpty &&
+_imageBytes != null;
+});
+}
+
+Widget _buildCameraPreview() {
+if (_isCameraInitialized) {
+return Stack(
+children: [
+Container(
+height: 300,
+width: double.infinity,
+color: Colors.grey[200],
+child: _imageBytes != null
+? Image.memory(_imageBytes!, fit: BoxFit.cover)
+: (_controller != null && _controller!.value.isInitialized)
+? CameraPreview(_controller!)
+: Center(child: CircularProgressIndicator()),
+),
+Align(
+alignment: Alignment.bottomCenter,
+child: Padding(
+padding: const EdgeInsets.all(16.0),
+child: ElevatedButton(
+onPressed: _takePicture,
+child: Icon(Icons.camera_alt),
+),
+),
+),
+],
+);
+} else {
+return Container();
+}
+}
+
+@override
+Widget build(BuildContext context) {
+print('Email in VendorFormActivity: ${widget.email}'); // Print email in terminal
+
+return Scaffold(
+  appBar: AppBar(
+    title: Text('Vendor Form'),
+  ),
+  body: SingleChildScrollView(
+    padding: const EdgeInsets.all(16.0),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        // Show Camera Button
+        ElevatedButton(
+          onPressed: () {
+            _initializeCamera();
+          },
+          child: Text('Show Camera'),
+        ),
+        SizedBox(height: 20),
+        // Camera Preview and Captured Image Display
+        _buildCameraPreview(),
+        SizedBox(height: 20),
+        // Form fields for user details
+        TextFormField(
+          controller: _nameController,
+          decoration: InputDecoration(labelText: 'Name'),
+          onChanged: (_) => _validateForm(),
+        ),
+        TextFormField(
+          controller: _phoneNumberController,
+          decoration: InputDecoration(labelText: 'Phone Number'),
+          keyboardType: TextInputType.phone,
+          onChanged: (_) => _validateForm(),
+        ),
+        TextFormField(
+          controller: _companyNameController,
+          decoration: InputDecoration(labelText: 'Company Name'),
+          onChanged: (_) => _validateForm(),
+        ),
+        TextFormField(
+          controller: _companyLocationController,
+          decoration: InputDecoration(labelText: 'Company Location'),
+          onChanged: (_) => _validateForm(),
+        ),
+        TextFormField(
+          controller: _idProofNameController,
+          decoration: InputDecoration(labelText: 'ID Proof Name'),
+          onChanged: (_) => _validateForm(),
+        ),
+        TextFormField(
+          controller: _idProofNumberController,
+          decoration: InputDecoration(labelText: 'ID Proof Number'),
+          onChanged: (_) => _validateForm(),
+        ),
+        SizedBox(height: 20),
+        // Submit button (conditionally displayed)
+        if (_isFormValid)
+          ElevatedButton(
+            onPressed: _submitForm,
+            child: Text('Submit'),
+          ),
+        SizedBox(height: 20),
+      ],
+    ),
+  ),
+);
+}
 }

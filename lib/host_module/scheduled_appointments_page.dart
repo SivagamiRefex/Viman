@@ -2,8 +2,12 @@ import 'package:flutter/material.dart';
 
 class ScheduledAppointmentsPage extends StatelessWidget {
   final List<Map<String, dynamic>> scheduledAppointments;
+  final String? hostId;
 
-  ScheduledAppointmentsPage({required this.scheduledAppointments});
+  ScheduledAppointmentsPage({
+    required this.scheduledAppointments,
+    this.hostId,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -18,14 +22,35 @@ class ScheduledAppointmentsPage extends StatelessWidget {
           return Card(
             margin: EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
             child: ListTile(
-              title: Text(appointment['visitorName']),
+              title: Text(appointment['visitorName'] ?? ''),
               subtitle: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Date: ${appointment['appointmentDate']!.day}/${appointment['appointmentDate']!.month}/${appointment['appointmentDate']!.year}'),
-                  Text('Time: ${appointment['appointmentTime']!.format(context)}'),
-                  Text('Purpose: ${appointment['purpose']}'),
-                  appointment['isVip'] ? Text('VIP Appointment') : SizedBox.shrink(),
+                  Text('Date: ${appointment['appointment_date'] ?? ''}'),
+                  Text('Time: ${appointment['appointment_time'] ?? ''}'),
+                  Text('Purpose: ${appointment['purpose_of_visit'] ?? ''}'),
+                  appointment['is_vip'] ? Text('VIP Appointment') : SizedBox.shrink(),
+                ],
+              ),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ElevatedButton(
+                    onPressed: () {
+                      // Handle send action
+                      print('Send button pressed for appointment: $index');
+                    },
+                    child: Text('Send'),
+                  ),
+                  SizedBox(width: 8.0),
+                  ElevatedButton(
+                    onPressed: () {
+                      // Handle cancel action
+                      print('Cancel button pressed for appointment: $index');
+                    },
+                    child: Text('Cancel'),
+                    
+                  ),
                 ],
               ),
             ),
