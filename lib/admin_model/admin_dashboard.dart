@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:intl/intl.dart';
 import 'dart:convert';
-import 'id_generation_page.dart'; // Import the updated ID Generation page
-import 'walk_in_visits.dart';
+import 'dart:typed_data';
+import 'id_generation_page.dart';
+import 'walk_in_status.dart';
 import 'scheduled_visits.dart';
+import 'walkin_approve.dart';
 import '../new_visitor/emailscreen.dart';
 import '../return_visitor_model/ReturningVisitorScreen.dart';
+import 'adminwelcome.dart'; // Import the new page
 
 class AdminDashboard extends StatefulWidget {
   @override
@@ -13,27 +17,129 @@ class AdminDashboard extends StatefulWidget {
 }
 
 class _AdminDashboardState extends State<AdminDashboard> {
-  Future<List<Map<String, dynamic>>> fetchVisitors() async {
-    final response = await http.get(Uri.parse('http://192.168.1.100:3001/api/visitors'));
+  int checkedInVisitors = 0;
+  int totalVisitors = 0;
+  int checkedOutVisitors = 0;
+  int invitedVisitors = 0;
 
+  List<Map<String, dynamic>> justCheckedInVisitors = [];
+  List<Map<String, dynamic>> justCheckedOutVisitors = [];
+  List<Map<String, dynamic>> scheduledVisitors = [];
+
+  @override
+  void initState() {
+    super.initState();
+    fetchData();
+    fetchVisitorData();
+  }
+
+  Future<void> fetchData() async {
+    try {
+      int walkInCheckinCount =
+          await fetchCount('http://192.168.1.100:3001/api/walkin_visitors/checkin_count');
+      int scheduledCheckinCount =
+          await fetchCount('http://192.168.1.100:3001/api/scheduled_visitors/checkin_count');
+
+      int walkInCheckoutCount =
+          await fetchCount('http://192.168.1.100:3001/api/walkin_visitors/checkout_count');
+      int scheduledCheckoutCount =
+          await fetchCount('http://192.168.1.100:3001/api/scheduled_visitors/checkout_count');
+
+      setState(() {
+        checkedInVisitors = walkInCheckinCount + scheduledCheckinCount;
+        totalVisitors = walkInCheckinCount + scheduledCheckinCount;
+        checkedOutVisitors = walkInCheckoutCount + scheduledCheckoutCount;
+        invitedVisitors = scheduledCheckinCount;
+      });
+    } catch (e) {
+      print('Error fetching data: $e');
+    }
+  }
+
+  Future<int> fetchCount(String url) async {
+    final response = await http.get(Uri.parse(url));
     if (response.statusCode == 200) {
-      List<dynamic> data = jsonDecode(response.body);
-      List<Map<String, dynamic>> visitors = [];
+      var data = jsonDecode(response.body);
+      return data['results']['count'];
+    } else {
+      throw Exception('Failed to load count');
+    }
+  }
 
-      for (var item in data) {
-        visitors.add({
-          'name': item['name'],
-          'email': item['email'],
-          'company': item['company'],
-          'location': item['location'],
-          'phone': item['phone'],
-          'photo': item['photo'], // Replace with actual field name for photo
-        });
-      }
+  Future<void> fetchVisitorData() async {
+    try {
+      List<Map<String, dynamic>> walkInCheckin = await fetchVisitors(
+          'http://192.168.1.100:3001/api/visitors/today_approved_walkin/Checkin', 'Walk-In');
+      List<Map<String, dynamic>> invitedCheckin = await fetchVisitors(
+          'http://192.168.1.100:3001/api/scheduled_visitors/today_approved/Checkin', 'Invited');
 
-      return visitors;
+      List<Map<String, dynamic>> walkInCheckout = await fetchVisitors(
+          'http://192.168.1.100:3001/api/visitors/today_approved_walkin/Checkout', 'Walk-In');
+      List<Map<String, dynamic>> invitedCheckout = await fetchVisitors(
+          'http://192.168.1.100:3001/api/scheduled_visitors/today_approved/Checkout', 'Invited');
+
+      List<Map<String, dynamic>> scheduled = await fetchVisitors(
+          'http://192.168.1.100:3001/api/scheduled_visitors/approved/appointmentdate', 'Scheduled');
+
+      setState(() {
+        justCheckedInVisitors = [...walkInCheckin, ...invitedCheckin];
+        justCheckedOutVisitors = [...walkInCheckout, ...invitedCheckout];
+        scheduledVisitors = scheduled;
+      });
+    } catch (e) {
+      print('Error fetching visitor data: $e');
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> fetchVisitors(String url, String tag) async {
+    final response = await http.get(Uri.parse(url));
+    if (response.statusCode == 200) {
+      List<dynamic> data = jsonDecode(response.body)['results'];
+      return data.map((item) {
+        return {
+          'name': item['visitor_name'] ?? 'Unknown',
+          'photo': item['visitor_photo'],
+          'time': item['check_in'] ?? item['check_out'],
+          'tag': tag,
+        };
+      }).toList();
     } else {
       throw Exception('Failed to load visitors');
+    }
+  }
+
+  Uint8List? decodeBase64(String? base64String) {
+    if (base64String == null) return null;
+    base64String = base64String.split(',').last;
+    return base64.decode(base64String);
+  }
+
+  String formatDateTime(String dateTimeString) {
+    DateTime dateTime = DateTime.parse(dateTimeString);
+    String formattedTime = DateFormat.jm().format(dateTime); // Formats time with AM/PM
+    String formattedDate = DateFormat.yMd().format(dateTime); // Formats date
+    return '$formattedTime, $formattedDate';
+  }
+
+  IconData getTagIcon(String tag) {
+    switch (tag) {
+      case 'Walk-In':
+        return Icons.directions_walk; // Example icon for Walk-In
+      case 'Invited':
+        return Icons.mail_outline; // Example icon for Invited
+      default:
+        return Icons.error_outline; // Default icon if tag doesn't match expected values
+    }
+  }
+
+  Color getTagColor(String tag) {
+    switch (tag) {
+      case 'Walk-In':
+        return Colors.green; // Green color for Walk-In
+      case 'Invited':
+        return Colors.orange; // Orange color for Invited
+      default:
+        return Colors.grey; // Default color if tag doesn't match expected values
     }
   }
 
@@ -42,6 +148,13 @@ class _AdminDashboardState extends State<AdminDashboard> {
     return Scaffold(
       appBar: AppBar(
         title: Text('Admin Dashboard'),
+        backgroundColor: Colors.teal[200], // Set the background color of the AppBar
+        actions: [
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Icon(Icons.admin_panel_settings), // Add an icon instead of an image view
+          ),
+        ],
       ),
       drawer: Drawer(
         child: ListView(
@@ -60,7 +173,18 @@ class _AdminDashboardState extends State<AdminDashboard> {
               ),
             ),
             ListTile(
-              title: Text('Walk-in Visits'),
+              leading: Icon(Icons.dashboard),
+              title: Text('Admin Dashboard'),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => AdminDashboard()),
+                );
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.directions_walk),
+              title: Text('Walk-in Status'),
               onTap: () {
                 Navigator.push(
                   context,
@@ -69,6 +193,17 @@ class _AdminDashboardState extends State<AdminDashboard> {
               },
             ),
             ListTile(
+              leading: Icon(Icons.check),
+              title: Text('Walk-in Approve Model'),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => WalkInApprovePage()),
+                );
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.schedule),
               title: Text('Scheduled Visits'),
               onTap: () {
                 Navigator.push(
@@ -78,11 +213,22 @@ class _AdminDashboardState extends State<AdminDashboard> {
               },
             ),
             ListTile(
-              title: Text('ID Card Generation'), // Added menu item for ID Card Generation
+              leading: Icon(Icons.badge),
+              title: Text('ID Card Generation'),
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => IdGenerationPage(fetchVisitors: fetchVisitors)),
+                  MaterialPageRoute(builder: (context) => IdGenerationPage()),
+                );
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.accessibility_new), // Add icon for accessibility
+              title: Text('Accessibilities'),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => WelcomeAdminHome()), // Redirect to adminwelcome.dart
                 );
               },
             ),
@@ -94,14 +240,21 @@ class _AdminDashboardState extends State<AdminDashboard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ElevatedButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => IdGenerationPage(fetchVisitors: fetchVisitors)),
-                );
-              },
-              child: Text('Generate ID Card Here'),
+            Align(
+              alignment: Alignment.centerRight,
+              child: ElevatedButton.icon(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => IdGenerationPage()),
+                  );
+                },
+                icon: Icon(Icons.badge),
+                label: Text('Generate ID Card Here'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.orange[200], // Background color
+                ),
+              ),
             ),
             SizedBox(height: 20),
             LayoutBuilder(
@@ -111,10 +264,10 @@ class _AdminDashboardState extends State<AdminDashboard> {
                   spacing: 18.0,
                   runSpacing: 18.0,
                   children: [
-                    _buildStatisticCard('Checked-in Visitors', '24', Icons.person, Colors.blue, cardWidth),
-                    _buildStatisticCard('Total Visitors', '598', Icons.group, Colors.teal, cardWidth),
-                    _buildStatisticCard('Checked-out Visitors', '424', Icons.check_circle, Colors.green, cardWidth),
-                    _buildStatisticCard('Invited Visitors', '84%', Icons.mail, Colors.cyan, cardWidth),
+                    _buildStatisticCard('Checked-in Visitors', '$checkedInVisitors', Icons.person, Colors.blue, cardWidth),
+                    _buildStatisticCard('Total Visitors', '$totalVisitors', Icons.group, Colors.teal, cardWidth),
+                    _buildStatisticCard('Checked-out Visitors', '$checkedOutVisitors', Icons.check_circle, Colors.green, cardWidth),
+                    _buildStatisticCard('Invited Visitors', '$invitedVisitors', Icons.mail, Colors.cyan, cardWidth),
                   ],
                 );
               },
@@ -124,27 +277,15 @@ class _AdminDashboardState extends State<AdminDashboard> {
               child: Row(
                 children: [
                   Expanded(
-                    child: _buildVisitorsTable(
-                      'Just Checked-in',
-                      ['Chris Carter', 'Andrew Miller', 'Neeta Sharma', 'Jason Clarke', 'Jeremy Hill', 'Rahul Kumar'],
-                      Colors.blue[50]!,
-                    ),
+                    child: _buildVisitorsTable('Just Checked-in', justCheckedInVisitors, Colors.blue[50]!),
                   ),
                   SizedBox(width: 16),
                   Expanded(
-                    child: _buildVisitorsTable(
-                      'Just Checked-out',
-                      ['Rachel Parker', 'Matt Lee', 'Sumit Goel', 'Mike Stills', 'Nancy Smith', 'Tony McCain'],
-                      Colors.orange[50]!,
-                    ),
+                    child: _buildVisitorsTable('Just Checked-out', justCheckedOutVisitors, Colors.orange[50]!),
                   ),
                   SizedBox(width: 16),
                   Expanded(
-                    child: _buildVisitorsTable(
-                      'Scheduled Visitors',
-                      ['Mary Harris', 'Khaled Hamad', 'Tyler Green', 'Eric Wood', 'Venkat Raju', 'Jessica Williams'],
-                      Colors.cyan[50]!,
-                    ),
+                    child: _buildVisitorsTable('Scheduled Visitors', scheduledVisitors, Colors.cyan[50]!),
                   ),
                 ],
               ),
@@ -184,7 +325,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
     );
   }
 
-  Widget _buildVisitorsTable(String title, List<String> visitors, Color color) {
+  Widget _buildVisitorsTable(String title, List<Map<String, dynamic>> visitors, Color color) {
     return Card(
       elevation: 2,
       child: Column(
@@ -207,17 +348,19 @@ class _AdminDashboardState extends State<AdminDashboard> {
             padding: const EdgeInsets.all(16.0),
             child: Column(
               children: visitors.map((visitor) {
+                Uint8List? photo = decodeBase64(visitor['photo']);
                 return Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4.0),
                   child: Row(
                     children: [
                       CircleAvatar(
                         radius: 20,
-                        backgroundImage: AssetImage('assets/default_profile.png'), // Replace with actual profile image
+                        backgroundImage: photo != null ? MemoryImage(photo) : AssetImage('assets/LOGO_Refex.png') as ImageProvider,
                       ),
                       SizedBox(width: 10),
-                      Expanded(child: Text(visitor)),
-                      Text('10:00 AM'), // Replace with actual check-in/check-out time
+                      Expanded(child: Text(visitor['name'])),
+                      Text(formatDateTime(visitor['time'])), // Use formatted date time
+                      Icon(getTagIcon(visitor['tag']), color: getTagColor(visitor['tag'])), // Use colored icon based on tag
                     ],
                   ),
                 );

@@ -1,126 +1,277 @@
+import 'dart:convert';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'dart:math';
+import 'package:intl/intl.dart';
 
-void main() {
-  runApp(MyApp());
-}
+class VisitorRequest {
+  final String photo;
+  final String name;
+  final String phone;
+  final String email;
+  final String companyName;
+  final String date;
+  final String checkInTime;
+  final String walkinId; // New field to store Walkin ID
 
-class MyApp extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      home: VisitorRequestsPage(),
-      routes: {
-        '/dashboard': (context) => DummyPage(title: 'Dashboard'),
-        '/visitor_requests': (context) => VisitorRequestsPage(),
-      },
+  VisitorRequest({
+    required this.photo,
+    required this.name,
+    required this.phone,
+    required this.email,
+    required this.companyName,
+    required this.date,
+    required this.checkInTime,
+    required this.walkinId,
+  });
+
+  factory VisitorRequest.fromJson(Map<String, dynamic> json) {
+    return VisitorRequest(
+      photo: json['visitor_photo'] ?? '',
+      name: json['visitor_name'] ?? '',
+      phone: json['visitor_phone'] ?? '',
+      email: json['visitor_email'] ?? '',
+      companyName: json['visitor_company_name'] ?? '',
+      date: _formatDate(json['date'] ?? ''),
+      checkInTime: _formatDateTime(json['check_in'] ?? ''),
+      walkinId: json['id'].toString(), // Fetch and store the 'id' as Walkin ID
     );
+  }
+
+  static String _formatDate(String date) {
+    try {
+      DateTime dateTime = DateTime.parse(date);
+      return DateFormat('dd-MM-yyyy').format(dateTime);
+    } catch (e) {
+      return date;
+    }
+  }
+
+  static String _formatDateTime(String dateTime) {
+    try {
+      DateTime dt = DateTime.parse(dateTime);
+      return DateFormat('dd-MM-yyyy HH:mm').format(dt);
+    } catch (e) {
+      return dateTime;
+    }
   }
 }
 
-class VisitorRequest {
-  final String name;
-  final String purpose;
-  final String date;
-  final String checkInTime;
+class VisitorRequestsPage extends StatefulWidget {
+  final String? hostId;
 
-  VisitorRequest({
-    required this.name,
-    required this.purpose,
-    required this.date,
-    required this.checkInTime,
-  });
-}
-
-class VisitorRequestsPage extends StatelessWidget {
-  final List<VisitorRequest> requests = [
-    VisitorRequest(name: "Praveena M", purpose: "Interview", date: "05/06/2024", checkInTime: "09:00 AM"),
-    VisitorRequest(name: "Pavithra S", purpose: "Business Meeting", date: "05/06/2024", checkInTime: "09:00 AM"),
-    VisitorRequest(name: "Dinesh R", purpose: "Interview", date: "05/06/2024", checkInTime: "09:00 AM"),
-  ];
+  VisitorRequestsPage({this.hostId, required List VisitorRequestsPage});
 
   @override
+  _VisitorRequestsPageState createState() => _VisitorRequestsPageState();
+}
+
+class _VisitorRequestsPageState extends State<VisitorRequestsPage> {
+  List<VisitorRequest> requests = [];
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchVisitorRequests();
+  }
+
+  Future<void> _fetchVisitorRequests() async {
+    final String url =
+        'http://192.168.1.100:3001/api/visitors/waiting-for-approval/${widget.hostId}';
+    print('Fetching data from URL: $url');
+    final response = await http.get(Uri.parse(url));
+
+    if (response.statusCode == 200) {
+      try {
+        final Map<String, dynamic> responseData = json.decode(response.body);
+        if (responseData.containsKey('results') &&
+            responseData['results'] != null) {
+          final List<dynamic> visitorList = responseData['results'];
+          setState(() {
+            requests = visitorList
+                .map((data) => VisitorRequest.fromJson(data))
+                .toList();
+            _isLoading = false;
+          });
+        } else {
+          setState(() {
+            _isLoading = false;
+          });
+        }
+      } catch (e) {
+        print('Error decoding response: $e');
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    } else {
+      print('Failed to load data: ${response.statusCode}');
+      setState(() {
+        _isLoading = false;
+      });
+    }
+  }
+
+  Future<void> updateVisitorApproval(String walkinId) async {
+    final String url =
+        'http://192.168.1.100:3001/api/update/visitors/$walkinId';
+
+    try {
+      // Generate a random alphanumeric token
+      String randomToken = _generateRandomToken();
+
+      final response = await http.put(Uri.parse(url), body: {
+        'is_approved': '1',
+        'token': randomToken,
+      });
+
+      if (response.statusCode == 200) {
+        // Update local state after successful approval
+        setState(() {
+          requests.removeWhere((request) => request.walkinId == walkinId);
+        });
+      } else {
+        print('Failed to update visitor approval');
+      }
+    } catch (e) {
+      print('Error updating visitor approval: $e');
+    }
+  }
+
+  String _generateRandomToken() {
+    const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+    
+    final random = Random();
+    return List.generate(6, (index) => chars[random.nextInt(chars.length)])
+        .join();
+  }
+
+  Future<void> showRejectReasonDialog(String walkinId) async {
+    String rejectionReason = '';
+
+    await showDialog(
+      context: context,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setState) {
+            return AlertDialog(
+              title: Text('Reject Visitor Request'),
+              content: TextField(
+                maxLines: 3,
+                onChanged: (value) {
+                  setState(() {
+                    rejectionReason = value;
+                  });
+                },
+                decoration: InputDecoration(
+                  hintText: 'Enter reason for rejection (at least 5 words)',
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                  child: Text('Cancel'),
+                ),
+                if (rejectionReason.trim().split(' ').length >= 5)
+                  TextButton(
+                    onPressed: () {
+                      Navigator.of(context).pop(rejectionReason);
+                    },
+                    child: Text('Next'),
+                  ),
+              ],
+            );
+          },
+        );
+      },
+    );
+
+    if (rejectionReason.trim().split(' ').length >= 5) {
+      await updateVisitorRejection(walkinId, rejectionReason);
+    }
+  }
+Future<void> updateVisitorRejection(String walkinId, String reason) async {
+  final String url = 'http://192.168.1.100:3001/api/update/visitors/$walkinId';
+
+  try {
+    final response = await http.put(
+      Uri.parse(url),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({
+        'host_reject': 1,
+        'host_reject_reason': reason,
+      }),
+    );
+
+    if (response.statusCode == 200) {
+      // Remove the rejected request from local state
+      setState(() {
+        requests.removeWhere((request) => request.walkinId == walkinId);
+      });
+    } else {
+      print('Failed to update visitor rejection. Status code: ${response.statusCode}');
+      print('Response body: ${response.body}');
+    }
+  } catch (e) {
+    print('Error updating visitor rejection: $e');
+  }
+}  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.indigo[300],
-        title: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              children: [
-                SizedBox(width: 10),
-                Text('Visitor Requests'),
-              ],
-            ),
-            Row(
-              children: [
-                Icon(Icons.notifications),
-                SizedBox(width: 20),
-                Image.asset(
-                  'assets/LOGO_Refex.png',
-                  height: 40,
-                ),
-              ],
-            ),
-          ],
+        title: Text('Visitor Requests'),
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back),
+          onPressed: () {
+            Navigator.pop(context);
+          },
         ),
+        actions: [
+          IconButton(
+            icon: Icon(Icons.notifications),
+            onPressed: () {
+              // Handle notifications
+            },
+          ),
+        ],
         foregroundColor: Colors.white,
       ),
-      drawer: Drawer(
-        child: ListView(
-          padding: EdgeInsets.zero,
-          children: <Widget>[
-            DrawerHeader(
-              decoration: BoxDecoration(
-                color: Colors.blue,
-              ),
-              child: Text(
-                'Menu',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 24,
+      body: _isLoading
+          ? Center(child: CircularProgressIndicator())
+          : requests.isEmpty
+              ? Center(child: Text('No pending visitor requests'))
+              : ListView.builder(
+                  padding: EdgeInsets.all(10),
+                  itemCount: requests.length,
+                  itemBuilder: (context, index) {
+                    return VisitorRequestCard(
+                      request: requests[index],
+                      onApprove: () =>
+                          updateVisitorApproval(requests[index].walkinId),
+                      onReject: () =>
+                          showRejectReasonDialog(requests[index].walkinId),
+                    );
+                  },
                 ),
-              ),
-            ),
-            ListTile(
-              leading: Icon(Icons.dashboard),
-              title: Text('Dashboard'),
-              onTap: () {
-                Navigator.pushReplacementNamed(context, '/dashboard');
-              },
-            ),
-            ListTile(
-              leading: Icon(Icons.request_page),
-              title: Text('Visitor Requests'),
-              onTap: () {
-                Navigator.pop(context); // Close the drawer
-              },
-            ),
-            ListTile(
-              leading: Icon(Icons.history),
-              title: Text('Visit Log'),
-              onTap: () {
-                // Handle Visit Log tap
-              },
-            ),
-          ],
-        ),
-      ),
-      body: ListView.builder(
-        padding: EdgeInsets.all(10),
-        itemCount: requests.length,
-        itemBuilder: (context, index) {
-          return VisitorRequestCard(request: requests[index]);
-        },
-      ),
     );
   }
 }
 
 class VisitorRequestCard extends StatelessWidget {
   final VisitorRequest request;
+  final VoidCallback onApprove;
+  final VoidCallback onReject;
 
-  VisitorRequestCard({required this.request});
+  VisitorRequestCard({
+    required this.request,
+    required this.onApprove,
+    required this.onReject,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -133,27 +284,50 @@ class VisitorRequestCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                CircleAvatar(
-                  child: Icon(Icons.person),
+                FutureBuilder<Image?>(
+                  future: _decodePhoto(request.photo),
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return SizedBox(
+                        width: 50,
+                        height: 50,
+                        child: CircularProgressIndicator(),
+                      );
+                    } else if (snapshot.hasError || !snapshot.hasData) {
+                      return SizedBox(
+                        width: 50,
+                        height: 50,
+                        child: CircleAvatar(
+                          child: Icon(Icons.person),
+                        ),
+                      );
+                    } else {
+                      return SizedBox(
+                        width: 100,
+                        height: 100,
+                        child: CircleAvatar(
+                          backgroundImage: snapshot.data!.image,
+                        ),
+                      );
+                    }
+                  },
                 ),
                 SizedBox(width: 10),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      request.name,
-                      style: TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    Text(request.purpose),
-                  ],
-                ),
-                Spacer(),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(request.date, style: TextStyle(fontWeight: FontWeight.bold)),
-                    Text("Check-In Time: ${request.checkInTime}"),
-                  ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Name: ${request.name}',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      Text('Phone: ${request.phone}'),
+                      Text('Email: ${request.email}'),
+                      Text('Company: ${request.companyName}'),
+                      Text('Date: ${request.date}'),
+                      Text('Check-in Time: ${request.checkInTime}'),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -163,13 +337,14 @@ class VisitorRequestCard extends StatelessWidget {
                 Expanded(
                   child: ElevatedButton(
                     style: ButtonStyle(
+                      padding: MaterialStateProperty.all(
+                          EdgeInsets.symmetric(vertical: 12, horizontal: 8)),
+                      minimumSize: MaterialStateProperty.all(
+                          Size(double.infinity, 40)),
                       backgroundColor: MaterialStateProperty.all(Colors.green),
                       foregroundColor: MaterialStateProperty.all(Colors.white),
                     ),
-                    onPressed: () {
-                      // Handle approve action
-                      print('Approve button pressed for ${request.name}');
-                    },
+                    onPressed: onApprove,
                     child: Text("Approve"),
                   ),
                 ),
@@ -177,13 +352,14 @@ class VisitorRequestCard extends StatelessWidget {
                 Expanded(
                   child: ElevatedButton(
                     style: ButtonStyle(
+                      padding: MaterialStateProperty.all(
+                          EdgeInsets.symmetric(vertical: 12, horizontal: 8)),
+                      minimumSize: MaterialStateProperty.all(
+                          Size(double.infinity, 40)),
                       backgroundColor: MaterialStateProperty.all(Colors.red),
                       foregroundColor: MaterialStateProperty.all(Colors.white),
                     ),
-                    onPressed: () {
-                      // Handle reject action
-                      print('Reject button pressed for ${request.name}');
-                    },
+                    onPressed: onReject,
                     child: Text("Reject"),
                   ),
                 ),
@@ -194,22 +370,17 @@ class VisitorRequestCard extends StatelessWidget {
       ),
     );
   }
-}
 
-class DummyPage extends StatelessWidget {
-  final String title;
-
-  DummyPage({required this.title});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(title),
-      ),
-      body: Center(
-        child: Text(title),
-      ),
-    );
+  Future<Image?> _decodePhoto(String base64String) async {
+    if (base64String.isEmpty) {
+      return null;
+    }
+    try {
+      Uint8List bytes = base64.decode(base64String);
+      return Image.memory(bytes);
+    } catch (e) {
+      print('Error decoding base64 image: $e');
+      return null;
+    }
   }
 }

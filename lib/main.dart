@@ -21,9 +21,7 @@ class VisitorManagementApp extends StatelessWidget {
       routes: {
         '/login': (context) => LoginScreen(), // Add the login screen route
         
-        '/visitor_requests': (context) => VisitorRequestsPage(),
-         '/create_appointment': (context) => CreateAppointmentPage(),
-         '/visitor_log': (context) => VisitorLogPage(),
+
       },
     );
   }

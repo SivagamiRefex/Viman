@@ -1,24 +1,19 @@
-
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:math';
 import 'scheduled_appointments_page.dart';
 
-
 class CreateAppointmentPage extends StatefulWidget {
   final String? hostId;
   final String? hostName;
- 
-
+  
 
   CreateAppointmentPage({this.hostId, this.hostName});
-
 
   @override
   _CreateAppointmentPageState createState() => _CreateAppointmentPageState();
 }
-
 
 class _CreateAppointmentPageState extends State<CreateAppointmentPage> {
   DateTime? _appointmentDate;
@@ -30,17 +25,13 @@ class _CreateAppointmentPageState extends State<CreateAppointmentPage> {
   int? _svId;
 
 
-
-
   TextEditingController _visitorNameController = TextEditingController();
   TextEditingController _companyController = TextEditingController();
   TextEditingController _phoneController = TextEditingController();
   TextEditingController _visitorEmailController = TextEditingController();
   TextEditingController _cityController = TextEditingController();
 
-
   GlobalKey<FormState> _formKey = GlobalKey<FormState>();
-
 
 Future<void> _selectDate(
     BuildContext context, DateTime? initialDate, ValueChanged<DateTime?> onDateSelected) async {
@@ -56,8 +47,6 @@ Future<void> _selectDate(
 }
 
 
-
-
   Future<void> _selectTime(BuildContext context, TimeOfDay? initialTime, ValueChanged<TimeOfDay?> onTimeSelected) async {
     final TimeOfDay? picked = await showTimePicker(
       context: context,
@@ -67,8 +56,6 @@ Future<void> _selectDate(
       onTimeSelected(picked);
     }
   }
-
-
 
 
   @override
@@ -204,7 +191,6 @@ Widget build(BuildContext context) {
                 ),
               ),
             ),
-
 
             // Appointment Details Container (Initially hidden)
             Visibility(
@@ -360,16 +346,12 @@ Widget build(BuildContext context) {
 }
 
 
-
-
 void _submitVisitorDetails() async {
   // Generate random token
   String token = _generateToken(8);
 
-
   // Prepare data to send to API for insertion
   String apiUrl = 'http://192.168.1.100:3001/api/sv_masters';
-
 
   Map<String, dynamic> postData = {
     'name': _visitorNameController.text,
@@ -381,7 +363,6 @@ void _submitVisitorDetails() async {
     'token': token,
   };
 
-
   // Send POST request to insert visitor details
   var response = await http.post(
     Uri.parse(apiUrl),
@@ -391,30 +372,24 @@ void _submitVisitorDetails() async {
     body: json.encode(postData),
   );
 
-
   // Check response status
   if (response.statusCode == 200) {
     // Visitor details inserted successfully
     print('Visitor details saved successfully');
-
 
     // Update UI to show Appointment Details section
     setState(() {
       _visitorDetailsSubmitted = true;
     });
 
-
    String fetchUrl = 'http://192.168.1.100:3001/api/sv_masters/token/$token';
 
-
     var fetchResponse = await http.get(Uri.parse(fetchUrl));
-
 
     // Check fetch response status
     if (fetchResponse.statusCode == 200) {
       // Parse the response JSON
       var responseData = json.decode(fetchResponse.body);
-
 
       // Extract sv_id and other required data
       _svId = responseData['results']['sv_id'];
@@ -422,7 +397,6 @@ void _submitVisitorDetails() async {
       String visitorToken = responseData['results']['token'];
       String visitorEmail = responseData['results']['email'];
       String visitorPhone = responseData['results']['phone'];
-
 
       // Print fetched details
       print('Visitor Details:');
@@ -439,24 +413,19 @@ void _submitVisitorDetails() async {
  // Visitor details inserted successfully
     print('Visitor details saved successfully');
 
-
     // Update UI to show Appointment Details section
     setState(() {
       _visitorDetailsSubmitted = true;
     });
 
-
     String fetchUrl = 'http://192.168.1.100:3001/api/sv_masters/token/$token';
 
-
     var fetchResponse = await http.get(Uri.parse(fetchUrl));
-
 
     // Check fetch response status
     if (fetchResponse.statusCode == 200) {
       // Parse the response JSON
       var responseData = json.decode(fetchResponse.body);
-
 
       // Extract sv_id and other required data
       _svId = responseData['results']['sv_id'];
@@ -464,7 +433,6 @@ void _submitVisitorDetails() async {
       String visitorToken = responseData['results']['token'];
       String visitorEmail = responseData['results']['email'];
       String visitorPhone = responseData['results']['phone'];
-
 
       // Print fetched details
       print('Visitor Details:');
@@ -482,9 +450,6 @@ void _submitVisitorDetails() async {
 
 
 
-
-
-
 void _saveAppointment(BuildContext context) async {
   // Validate form fields
   if (_appointmentDate != null &&
@@ -492,10 +457,8 @@ void _saveAppointment(BuildContext context) async {
       _appointmentTime != null &&
       _selectedPurpose != null) {
 
-
     // Prepare data to send to API
     String apiUrl = 'http://192.168.1.100:3001/api/scheduledvisitors';
-
 
     // Construct appointment data
     Map<String, dynamic> postData = {
@@ -516,7 +479,6 @@ void _saveAppointment(BuildContext context) async {
       'chech_out': null, // Update as per your requirement
     };
 
-
     // Send POST request
     var response = await http.post(
       Uri.parse(apiUrl),
@@ -526,22 +488,25 @@ void _saveAppointment(BuildContext context) async {
       body: json.encode(postData),
     );
 
-
     // Check response status
     if (response.statusCode == 200) {
       // Appointment saved successfully, navigate to scheduled_appointments_page.dart
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) => ScheduledAppointmentsPage(scheduledAppointments: [],),
+           builder: (context) => ScheduledAppointmentsPage(
+            hostId: widget.hostId, scheduledAppointments: [],
+          ),
         ),
       );
     } else {
         Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) => ScheduledAppointmentsPage(scheduledAppointments: [],),
-        ),
+          builder: (context) => ScheduledAppointmentsPage(
+            hostId: widget.hostId, scheduledAppointments: [],
+          ),
+        )
       );
     }
   } else {
@@ -552,12 +517,10 @@ void _saveAppointment(BuildContext context) async {
   }
 }
 
-
 String _formatTime(TimeOfDay time) {
   // Format TimeOfDay to HH:mm:ss
   return '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}:00';
 }
-
 
 String _generateToken(int length) {
   const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
@@ -565,5 +528,3 @@ String _generateToken(int length) {
   return List.generate(length, (index) => chars[rnd.nextInt(chars.length)]).join();
 }
 }
-
-

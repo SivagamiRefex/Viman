@@ -1,23 +1,19 @@
-
 import 'package:flutter/material.dart';
-import 'walk_in_visits.dart';
+import 'walk_in_status.dart';
 import 'scheduled_visits.dart';
 import 'admin_dashboard.dart';
 import '../new_visitor/emailscreen.dart';
 import '../return_visitor_model/ReturningVisitorScreen.dart';
+import 'id_generation_page.dart';
+import 'walk_in_status.dart';
+import 'walkin_approve.dart';
 
-
-class WelcomeAdminHome extends StatefulWidget {
-  @override
-  _WelcomeAdminHomeState createState() => _WelcomeAdminHomeState();
-}
-
-
-class _WelcomeAdminHomeState extends State<WelcomeAdminHome> {
+class WelcomeAdminHome extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: Colors.teal[200], // Set the background color of the AppBar
         leading: Builder(
           builder: (context) => IconButton(
             icon: Icon(Icons.menu),
@@ -26,15 +22,15 @@ class _WelcomeAdminHomeState extends State<WelcomeAdminHome> {
             },
           ),
         ),
-        title: Row(
-          children: [
-            SizedBox(width: 8.0),
-            Image.asset(
-              'assets/LOGO_Refex.png',
-              height: 40,
-            ),
-          ],
-        ),
+        title: Text('Welcome Admin'),
+        actions: [
+          IconButton(
+            icon: Icon(Icons.notifications),
+            onPressed: () {
+              // Handle notifications action
+            },
+          ),
+        ],
       ),
       drawer: Drawer(
         child: ListView(
@@ -53,7 +49,18 @@ class _WelcomeAdminHomeState extends State<WelcomeAdminHome> {
               ),
             ),
             ListTile(
-              title: Text('Walk-in Visits'),
+              leading: Icon(Icons.dashboard),
+              title: Text('Admin Dashboard'),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => AdminDashboard()),
+                );
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.directions_walk),
+              title: Text('Walk-in Status'),
               onTap: () {
                 Navigator.push(
                   context,
@@ -62,6 +69,17 @@ class _WelcomeAdminHomeState extends State<WelcomeAdminHome> {
               },
             ),
             ListTile(
+              leading: Icon(Icons.check),
+              title: Text('Walk-in Approve Model'),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => WalkInApprovePage()),
+                );
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.schedule),
               title: Text('Scheduled Visits'),
               onTap: () {
                 Navigator.push(
@@ -71,89 +89,89 @@ class _WelcomeAdminHomeState extends State<WelcomeAdminHome> {
               },
             ),
             ListTile(
-              title: Text('Dashboard'),
+              leading: Icon(Icons.badge),
+              title: Text('ID Card Generation'),
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => AdminDashboard()),
+                  MaterialPageRoute(builder: (context) => IdGenerationPage()),
+                );
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.accessibility_new), // Add icon for accessibility
+              title: Text('Accessibilities'),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => WelcomeAdminHome()), // Redirect to adminwelcome.dart
                 );
               },
             ),
           ],
         ),
       ),
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          if (constraints.maxWidth < 600) {
-            return Center(
-              child: Container(
-                width: 5.75 * 37.795275591, // 5.75 cm to pixels
-                height: 5.75 * 37.795275591, // 5.75 cm to pixels
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: _buildButtons(context, true),
-                ),
-              ),
-            );
-          } else {
-            return Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: _buildButtons(context, false),
-            );
-          }
-        },
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            SizedBox(height: 20.0), // Adjust vertical spacing
+            _buildButton(context, 'Create New Visitor', Icons.person_add, Colors.redAccent, () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => EmailScreen()),
+              );
+            }),
+            SizedBox(height: 20.0), // Adjust vertical spacing
+            _buildButton(context, 'Create Returning Visitor', Icons.autorenew, Colors.greenAccent, () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => ReturningVisitorScreen()),
+              );
+            }),
+            SizedBox(height: 20.0), // Adjust vertical spacing
+            _buildButton(context, 'CheckOut', Icons.exit_to_app, Colors.blueAccent, () {
+              // Handle check out action
+            }),
+          ],
+        ),
       ),
     );
   }
 
+  Widget _buildButton(BuildContext context, String text, IconData icon, Color color, Function() onTap) {
+    double buttonWidth = MediaQuery.of(context).size.width < 600 ? 250.0 : 300.0;
+    double buttonHeight = 100.0;
 
-  List<Widget> _buildButtons(BuildContext context, bool isVertical) {
-    return [
-      _buildButton(context, 'Create New Visitor', Colors.redAccent, () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => EmailScreen()),
-        );
-      }),
-      SizedBox(width: isVertical ? 0 : 16.0, height: isVertical ? 16.0 : 0),
-      _buildButton(context, 'Create Returning Visitor', Colors.greenAccent, () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => ReturningVisitorScreen()),
-        );
-      }),
-      SizedBox(width: isVertical ? 0 : 16.0, height: isVertical ? 16.0 : 0),
-      _buildButton(context, 'CheckOut', Colors.blueAccent, () {
-      }),
-    ];
-  }
-
-
-  Widget _buildButton(BuildContext context, String text, Color color, Function() onTap) {
-    double buttonHeight = MediaQuery.of(context).size.width < 600 ? 80.0 : 100.0;
-
-
-    return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        child: Card(
-          color: color,
-          elevation: 8,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15.0),
-          ),
-          child: Container(
-            height: buttonHeight,
-            child: Center(
-              child: Text(
+    return GestureDetector(
+      onTap: onTap,
+      child: Card(
+        color: color,
+        elevation: 8,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(15.0),
+        ),
+        child: Container(
+          width: buttonWidth,
+          height: buttonHeight,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                color: Colors.white,
+                size: 40.0, // Adjust icon size as needed
+              ),
+              SizedBox(height: 8.0), // Adjust vertical spacing between icon and text
+              Text(
                 text,
                 style: TextStyle(
                   color: Colors.white,
-                  fontSize: 18,
+                  fontSize: 20, // Increased font size
                   fontWeight: FontWeight.bold,
                 ),
               ),
-            ),
+            ],
           ),
         ),
       ),

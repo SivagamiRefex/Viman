@@ -4,9 +4,12 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:fl_chart/fl_chart.dart';
 
 import 'create_appointment_page.dart';
 import 'scheduled_appointments_page.dart';
+import 'visitor_pending.dart';
+import 'visitor_requests_page.dart';
 import 'visitor_log_page.dart';
 
 class DashboardPage extends StatefulWidget {
@@ -28,6 +31,20 @@ class _DashboardPageState extends State<DashboardPage> {
   int _scheduledVisitorsToday = 0;
   int _totalVisitors = 0;
 
+  Map<String, int> _purposeOfVisits = {
+    'Meeting': 0,
+    'Interview': 0,
+    'Discussion': 0,
+    'Vendor': 0,
+  };
+
+  Map<String, int> _scheduledPurposeOfVisits = {
+    'Meeting': 0,
+    'Interview': 0,
+    'Discussion': 0,
+    'Vendor': 0,
+  };
+
   @override
   void initState() {
     super.initState();
@@ -36,8 +53,7 @@ class _DashboardPageState extends State<DashboardPage> {
 
   Future<void> _fetchHostProfile(String email) async {
     try {
-      final response =
-          await http.get(Uri.parse('http://192.168.1.100:3001/api/host_name/$email'));
+      final response = await http.get(Uri.parse('http://192.168.1.100:3001/api/host_name/$email'));
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
@@ -53,10 +69,7 @@ class _DashboardPageState extends State<DashboardPage> {
                   _hostProfileImage = image;
                 });
               });
-            } else {
-              // Handle case where host profile image is empty or null
             }
-            // Once _hostId is set, fetch visitor counts
             _fetchVisitorCounts();
           });
         } else {
@@ -70,46 +83,21 @@ class _DashboardPageState extends State<DashboardPage> {
     }
   }
 
-  Future<Image?> _decodePhoto(String base64Photo) async {
-    try {
-      if (base64Photo.startsWith('data:image')) {
-        base64Photo = base64Photo.split(',')[1];
-      }
-
-      base64Photo = base64Photo.replaceAll(RegExp(r'[^A-Za-z0-9+/=]'), '');
-      base64Photo = _addPadding(base64Photo);
-      Uint8List bytes = base64Decode(base64Photo);
-      return Image.memory(bytes);
-    } catch (error) {
-      print('Error decoding base64 string: $error');
-      return null;
-    }
-  }
-
-  String _addPadding(String base64String) {
-    int missingPadding = (4 - base64String.length % 4) % 4;
-    return base64String.padRight(base64String.length + missingPadding, '=');
-  }
-
   Future<void> _fetchVisitorCounts() async {
     try {
-      // Ensure _hostId is not null or empty
       if (_hostId == null || _hostId!.isEmpty) {
         print('Host ID is not set correctly.');
         return;
       }
 
-      // Fetch Walk-ins Today
       final walkInsUrl = 'http://192.168.1.100:3001/api/visitorscount/$_hostId';
-      print('Walk-ins API URL: $walkInsUrl');
       final walkInsResponse = await http.get(Uri.parse(walkInsUrl));
 
       if (walkInsResponse.statusCode == 200) {
         final data = json.decode(walkInsResponse.body);
-        print('Walk-ins API Response: $data');
         if (data['status'] == true) {
           setState(() {
-            _walkInsToday = data['results']['totalVisitors'];
+            _walkInsToday = data['results']['totalVisitors'] ?? 0;
           });
         } else {
           print('API returned status false');
@@ -118,63 +106,98 @@ class _DashboardPageState extends State<DashboardPage> {
         print('Failed to fetch walk-ins today: ${walkInsResponse.statusCode}');
       }
 
-      // Fetch Scheduled Visitors Today
-      final scheduledVisitorsUrl =
-          'http://192.168.1.100:3001/api/scheduled-visitors/today/$_hostId';
-      print('Scheduled Visitors API URL: $scheduledVisitorsUrl');
-      final scheduledVisitorsResponse =
-          await http.get(Uri.parse(scheduledVisitorsUrl));
+      final scheduledVisitorsUrl = 'http://192.168.1.100:3001/api/scheduled-visitors/today/$_hostId';
+      final scheduledVisitorsResponse = await http.get(Uri.parse(scheduledVisitorsUrl));
 
       if (scheduledVisitorsResponse.statusCode == 200) {
         final data = json.decode(scheduledVisitorsResponse.body);
-        print('Scheduled Visitors API Response: $data');
         if (data['status'] == true) {
           setState(() {
-            _scheduledVisitorsToday =
-                data['results']['totalScheduledVisitors'];
+            _scheduledVisitorsToday = data['results']['totalScheduledVisitors'] ?? 0;
           });
         } else {
           print('API returned status false');
         }
       } else {
-        print(
-            'Failed to fetch scheduled visitors today: ${scheduledVisitorsResponse.statusCode}');
+        print('Failed to fetch scheduled visitors today: ${scheduledVisitorsResponse.statusCode}');
       }
 
-      // Fetch Overall Total Visitors
-      final overallVisitorsUrl =
-          'http://192.168.1.100:3001/api/visitors/overall/$_hostId';
-      final overallScheduledVisitorsUrl =
-          'http://192.168.1.100:3001/api/scheduled-visitors/overall/$_hostId';
-      print('Overall Visitors API URL: $overallVisitorsUrl');
-      print('Overall Scheduled Visitors API URL: $overallScheduledVisitorsUrl');
-      final overallVisitorsResponse =
-          await http.get(Uri.parse(overallVisitorsUrl));
-      final overallScheduledVisitorsResponse =
-          await http.get(Uri.parse(overallScheduledVisitorsUrl));
+      final overallVisitorsUrl = 'http://192.168.1.100:3001/api/visitors/overall/$_hostId';
+      final overallScheduledVisitorsUrl = 'http://192.168.1.100:3001/api/scheduled-visitors/overall/$_hostId';
+      final overallVisitorsResponse = await http.get(Uri.parse(overallVisitorsUrl));
+      final overallScheduledVisitorsResponse = await http.get(Uri.parse(overallScheduledVisitorsUrl));
 
-      if (overallVisitorsResponse.statusCode == 200 &&
-          overallScheduledVisitorsResponse.statusCode == 200) {
+      if (overallVisitorsResponse.statusCode == 200 && overallScheduledVisitorsResponse.statusCode == 200) {
         final data1 = json.decode(overallVisitorsResponse.body);
         final data2 = json.decode(overallScheduledVisitorsResponse.body);
-        print('Overall Visitors API Response: $data1');
-        print('Overall Scheduled Visitors API Response: $data2');
         if (data1['status'] == true && data2['status'] == true) {
           setState(() {
-            _totalVisitors = data1['results']['totalVisitors'] +
-                data2['results']['totalScheduledVisitors'];
+            _totalVisitors = (data1['results']['totalVisitors'] ?? 0) + (data2['results']['totalScheduledVisitors'] ?? 0);
           });
         } else {
           print('API returned status false');
         }
       } else {
-        print(
-            'Failed to fetch total visitors: ${overallVisitorsResponse.statusCode}');
-        print(
-            'Failed to fetch scheduled visitors: ${overallScheduledVisitorsResponse.statusCode}');
+        print('Failed to fetch total visitors: ${overallVisitorsResponse.statusCode}');
+        print('Failed to fetch scheduled visitors: ${overallScheduledVisitorsResponse.statusCode}');
+      }
+
+      final purposeOfVisitsUrl = 'http://192.168.1.100:3001/api/visitors/purpose_count/$_hostId';
+      final purposeOfVisitsResponse = await http.get(Uri.parse(purposeOfVisitsUrl));
+
+      if (purposeOfVisitsResponse.statusCode == 200) {
+        final data = json.decode(purposeOfVisitsResponse.body);
+        if (data['status'] == true) {
+          _purposeOfVisits.forEach((key, value) {
+            _purposeOfVisits[key] = 0;
+          });
+
+          List<dynamic> results = data['results'];
+          results.forEach((entry) {
+            String purpose = entry['purpose_of_visit'];
+            int count = entry['count'] ?? 0;
+            if (_purposeOfVisits.containsKey(purpose)) {
+              _purposeOfVisits[purpose] = count;
+            }
+          });
+
+          setState(() {});
+        } else {
+          print('API returned status false');
+        }
+      } else {
+        print('Failed to fetch purpose of visits: ${purposeOfVisitsResponse.statusCode}');
+      }
+
+      final scheduledPurposeOfVisitsUrl = 'http://192.168.1.100:3001/api/scheduled_visitors/purpose_count/$_hostId';
+      final scheduledPurposeOfVisitsResponse = await http.get(Uri.parse(scheduledPurposeOfVisitsUrl));
+      print(scheduledPurposeOfVisitsUrl); // Print the URL for debugging
+
+      if (scheduledPurposeOfVisitsResponse.statusCode == 200) {
+        final data = json.decode(scheduledPurposeOfVisitsResponse.body);
+        if (data['status'] == true) {
+          _scheduledPurposeOfVisits.forEach((key, value) {
+            _scheduledPurposeOfVisits[key] = 0;
+          });
+
+          List<dynamic> results = data['results'];
+          results.forEach((entry) {
+            String purpose = entry['purpose_of_visit'];
+            int count = entry['count'] ?? 0;
+            if (_scheduledPurposeOfVisits.containsKey(purpose)) {
+              _scheduledPurposeOfVisits[purpose] = count;
+            }
+          });
+
+          setState(() {});
+        } else {
+          print('API returned status false');
+        }
+      } else {
+        print('Failed to fetch scheduled purpose of visits: ${scheduledPurposeOfVisitsResponse.statusCode}');
       }
     } catch (error) {
-      print('Error fetching visitor counts: $error');
+      print('Error fetching data: $error');
     }
   }
 
@@ -183,74 +206,126 @@ class _DashboardPageState extends State<DashboardPage> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.indigo[300],
-        leading: Builder(
-          builder: (context) => IconButton(
-            icon: Icon(Icons.menu),
-            onPressed: () => Scaffold.of(context).openDrawer(),
-          ),
-        ),
-        title: Image.asset(
-          'assets/LOGO_Refex.png', // Replace with your logo asset
-          height: 40,
-        ),
-        actions: [
-          Row(
-            children: [
-              if (_hostProfileImage != null)
-                CircleAvatar(
-                  radius: 20,
-                  backgroundImage: _hostProfileImage!.image,
-                ),
-              SizedBox(width: 10),
-              Text(
+        title: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            if (_hostProfileImage != null)
+              CircleAvatar(
+                radius: 20,
+                backgroundImage: _hostProfileImage!.image,
+              ),
+            SizedBox(width: 10),
+            Expanded(
+              // Wrap the Text widget with Expanded to prevent overflow
+              child: Text(
                 'Hi, ${_hostName ?? 'Hostname'}',
                 style: TextStyle(fontSize: 18),
+                overflow: TextOverflow.ellipsis,
               ),
-              SizedBox(width: 10),
-            ],
+            ),
+            DropdownButton<String>(
+              hint: Text('Set your status'),
+              value: _selectedStatus,
+              items: <String>['Available', 'In a Meeting', 'On Leave'].map((String value) {
+                return DropdownMenuItem<String>(
+                  value: value,
+                  child: Row(
+                    children: <Widget>[
+                      _getStatusIcon(value),
+                      SizedBox(width: 10),
+                      Text(value),
+                    ],
+                  ),
+                );
+              }).toList(),
+              onChanged: (String? newValue) {
+                setState(() {
+                  _selectedStatus = newValue;
+                });
+                if (_selectedStatus != null) {
+                  _updateAvailabilityStatus(_selectedStatus!);
+                }
+              },
+            ),
+          ],
+        ),
+        foregroundColor: Colors.white,
+        actions: [
+          IconButton(
+            icon: Icon(Icons.notifications),
+            onPressed: () {},
+          ),
+          IconButton(
+            icon: Icon(Icons.logout),
+            onPressed: () {
+              Navigator.pop(context);
+            },
           ),
         ],
-        foregroundColor: Colors.white,
       ),
       drawer: Drawer(
         child: ListView(
           padding: EdgeInsets.zero,
           children: <Widget>[
-            UserAccountsDrawerHeader(
-              accountName: Text(_hostName ?? 'Hostname'),
-              accountEmail: Text(widget.userEmail),
-              currentAccountPicture: CircleAvatar(
-                backgroundImage:
-                    _hostProfileImage?.image ?? AssetImage('assets/default_profile.png'),
-              ),
+            DrawerHeader(
               decoration: BoxDecoration(
-                color: Colors.blue,
+                color: Colors.indigo[300],
               ),
-            ),
-            ListTile(
-              leading: Icon(Icons.dashboard),
-              title: Text('Dashboard'),
-              onTap: () {
-                Navigator.pushReplacementNamed(context, '/dashboard');
-              },
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (_hostProfileImage != null)
+                    CircleAvatar(
+                      radius: 30,
+                      backgroundImage: _hostProfileImage!.image,
+                    ),
+                  SizedBox(height: 10),
+                  Text(
+                    'Hi, ${_hostName ?? 'Hostname'}',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                    ),
+                  ),
+                  SizedBox(height: 4),
+                  Text(
+                    '${widget.userEmail}',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
+                    ),
+                  ),
+                ],
+              ),
             ),
             ListTile(
               leading: Icon(Icons.request_page),
               title: Text('Visitor Requests'),
               onTap: () {
-                Navigator.pushReplacementNamed(context, '/visitor_requests');
+                 Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => VisitorRequestsPage(
+
+                       hostId: _hostId ?? '', VisitorRequestsPage: [],
+                    ),
+                  ),
+               );
+                 
               },
             ),
             ListTile(
               leading: Icon(Icons.history),
               title: Text('Visit Log'),
               onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => VisitorLogPage(),
+                    Navigator.push(
+                      context,
+                        MaterialPageRoute(
+                            builder: (context) => VisitorLogPage(
+                              hostId: _hostId ?? '', VisitorLogPage: [],
+                    ),
                   ),
-                );
+               );
               },
             ),
             ListTile(
@@ -268,6 +343,20 @@ class _DashboardPageState extends State<DashboardPage> {
                 );
               },
             ),
+            ListTile(
+              leading: Icon(Icons.event),
+              title: Text('Visitors Pending'),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => VisitorPendingPage(
+                      hostId: _hostId ?? '',
+                    ),
+                  ),
+                );
+              },
+            ),
           ],
         ),
       ),
@@ -279,202 +368,224 @@ class _DashboardPageState extends State<DashboardPage> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'Dashboard',
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-                ),
-                DropdownButton<String>(
-                  hint: Text('Set your status'),
-                  value: _selectedStatus,
-                  items: <String>['Available', 'In a Meeting', 'On Leave']
-                      .map((String value) {
-                    return DropdownMenuItem<String>(
-                      value: value,
-                      child: Row(
-                        children: <Widget>[
-                          _getStatusIcon(value), // Status icon
-                          SizedBox(width: 10),
-                          Text(value),
-                        ],
-                      ),
-                    );
-                  }).toList(),
-                  onChanged: (String? newValue) {
-                    setState(() {
-                      _selectedStatus = newValue;
-                    });
-                    if (_selectedStatus != null) {
-                      _updateAvailabilityStatus(_selectedStatus!);
-                    }
-                  },
-                ),
-              ],
-            ),
-            SizedBox(height: 20),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
                 _buildStatisticCard('Total Visitors', _totalVisitors, Colors.lightBlue),
-                _buildStatisticCard(
-                    'Today\'s Visitors',
-                    _walkInsToday + _scheduledVisitorsToday,
-                    Colors.orange),
-                _buildStatisticCard(
-                    'Walk-ins Today', _walkInsToday, Colors.purple),
-                _buildStatisticCard('Scheduled Visitors', _scheduledVisitorsToday,
-                    Colors.green),
+                _buildStatisticCard('Today\'s Visitors', _walkInsToday + _scheduledVisitorsToday, Colors.orange),
+                _buildStatisticCard('Walk-ins Today', _walkInsToday, Colors.purple),
+                _buildStatisticCard('Scheduled Visitors', _scheduledVisitorsToday, Colors.green),
               ],
             ),
-            SizedBox(height: 20),
-            Text(
-              'Upcoming Events',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-            ),
             SizedBox(height: 16),
-            Expanded(
-              child: SingleChildScrollView(
-                child: Table(
-                  columnWidths: {
-                    0: FlexColumnWidth(2),
-                    1: FlexColumnWidth(2),
-                    2: FlexColumnWidth(2),
-                    3: FlexColumnWidth(2),
-                    4: FlexColumnWidth(1),
-                  },
-                  border: TableBorder(
-                    horizontalInside:
-                        BorderSide(width: 1, color: Colors.grey),
-                  ),
-                  children: [
-                    TableRow(
-                      decoration: BoxDecoration(
-                        color: Colors.grey[200],
-                      ),
-                      children: [
-                        TableCell(
-                          child: Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: Text('Name',
-                                style: TextStyle(
-                                    fontWeight: FontWeight.bold)),
-                          ),
-                        ),
-                        TableCell(
-                          child: Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: Text('Email',
-                                style: TextStyle(
-                                    fontWeight: FontWeight.bold)),
-                          ),
-                        ),
-                        TableCell(
-                          child: Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: Text('Phone',
-                                style: TextStyle(
-                                    fontWeight: FontWeight.bold)),
-                          ),
-                        ),
-                        TableCell(
-                          child: Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: Text('Purpose',
-                                style: TextStyle(
-                                    fontWeight: FontWeight.bold)),
-                          ),
-                        ),
-                        TableCell(
-                          child: Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: Text('Status',
-                                style: TextStyle(
-                                    fontWeight: FontWeight.bold)),
-                          ),
-                        ),
-                      ],
+
+            Row(
+              children: [
+                Expanded(
+                  child: Container(
+                    constraints: BoxConstraints(maxWidth: 400, maxHeight: 400),
+                    decoration: BoxDecoration(
+                      border: Border.all(color: Colors.grey),
+                      borderRadius: BorderRadius.circular(10),
                     ),
-                    // Example row, replace with your own data
-                    TableRow(
+                    padding: EdgeInsets.all(8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        TableCell(
-                          child: Padding(
-                            padding:
-                                const EdgeInsets.symmetric(vertical: 8.0),
-                            child: Row(
-                              children: [
-                                CircleAvatar(
-                                  radius: 15,
-                                  backgroundImage: AssetImage(
-                                      'assets/default_profile.png'),
+                        SizedBox(
+                          height: 300,
+                          width: 300,
+                          child: _purposeOfVisits.isNotEmpty
+                              ? PieChart(
+                                  PieChartData(
+                                    sections: _purposeOfVisits.keys.map((purpose) {
+                                      return PieChartSectionData(
+                                        value: _purposeOfVisits[purpose]!.toDouble(),
+                                        title: '${_purposeOfVisits[purpose]} - $purpose',
+                                        radius: 150,
+                                        color: _getPieChartColor(purpose),
+                                        titleStyle: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.bold,
+                                          color: Colors.white,
+                                        ),
+                                        showTitle: true,
+                                      );
+                                    }).toList(),
+                                    sectionsSpace: 4,
+                                    centerSpaceRadius: 2,
+                                    borderData: FlBorderData(
+                                      show: false,
+                                    ),
+                                  ),
+                                )
+                              : Center(child: Text('No data to display')), // Display message if no data
+                        ),
+                        SizedBox(height: 16),
+                        Padding(
+                          padding: const EdgeInsets.only(left: 8.0),
+                          child: Text(
+                            'Walk-in Visitors Purpose of Visits:',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        SizedBox(height: 4),
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          children: _purposeOfVisits.keys.map((purpose) {
+                            return Container(
+                              padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                              margin: EdgeInsets.symmetric(horizontal: 4),
+                              decoration: BoxDecoration(
+                                color: _getPieChartColor(purpose),
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                              child: Text(
+                                '$purpose: ${_purposeOfVisits[purpose]}',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
                                 ),
-                                SizedBox(width: 8),
-                                Text('John Doe'),
-                              ],
-                            ),
-                          ),
-                        ),
-                        TableCell(
-                          child: Padding(
-                            padding:
-                                const EdgeInsets.symmetric(vertical: 8.0),
-                            child: Text('john.doe@example.com'),
-                          ),
-                        ),
-                        TableCell(
-                          child: Padding(
-                            padding:
-                                const EdgeInsets.symmetric(vertical: 8.0),
-                            child: Text('+1234567890'),
-                          ),
-                        ),
-                        TableCell(
-                          child: Padding(
-                            padding:
-                                const EdgeInsets.symmetric(vertical: 8.0),
-                            child: Text('Meeting'),
-                          ),
-                        ),
-                        TableCell(
-                          child: Padding(
-                            padding:
-                                const EdgeInsets.symmetric(vertical: 8.0),
-                            child: Row(
-                              mainAxisAlignment:
-                                  MainAxisAlignment.center,
-                              children: [
-                                Icon(Icons.check_circle,
-                                    color: Colors.green),
-                                SizedBox(width: 5),
-                                Text('Checked In'),
-                              ],
-                            ),
-                          ),
+                              ),
+                            );
+                          }).toList(),
                         ),
                       ],
                     ),
-                  ],
+                  ),
                 ),
-              ),
-            ),
-            SizedBox(height: 16),
-            Center(
-              child: ElevatedButton(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) =>
-                          CreateAppointmentPage(hostId: _hostId),
+                SizedBox(width: 16),
+                Expanded(
+                  child: Container(
+                    constraints: BoxConstraints(maxWidth: 400, maxHeight: 400),
+                    decoration: BoxDecoration(
+                      border: Border.all(color: Colors.grey),
+                      borderRadius: BorderRadius.circular(10),
                     ),
-                  );
-                },
-                child: Text('Create Appointment'),
-              ),
+                    padding: EdgeInsets.all(8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SizedBox(
+                          height: 300,
+                          width: 300,
+                          child: _scheduledPurposeOfVisits.isNotEmpty
+                              ? PieChart(
+                                  PieChartData(
+                                    sections: _scheduledPurposeOfVisits.keys.map((purpose) {
+                                      return PieChartSectionData(
+                                        value: _scheduledPurposeOfVisits[purpose]!.toDouble(),
+                                        title: '${_scheduledPurposeOfVisits[purpose]} - $purpose',
+                                        radius: 150,
+                                        color: _getPieChartColor(purpose),
+                                        titleStyle: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.bold,
+                                          color: Colors.white,
+                                        ),
+                                        showTitle: true,
+                                      );
+                                    }).toList(),
+                                    sectionsSpace: 4,
+                                    centerSpaceRadius: 2,
+                                    borderData: FlBorderData(
+                                      show: false,
+                                    ),
+                                  ),
+                                )
+                              : Center(child: Text('No data to display')), // Display message if no data
+                        ),
+                        SizedBox(height: 16),
+                        Padding(
+                          padding: const EdgeInsets.only(left: 8.0),
+                          child: Text(
+                            'Scheduled Visitors Purpose of Visits:',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        SizedBox(height: 4),
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          children: _scheduledPurposeOfVisits.keys.map((purpose) {
+                            return Container(
+                              padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                              margin: EdgeInsets.symmetric(horizontal: 4),
+                              decoration: BoxDecoration(
+                                color: _getPieChartColor(purpose),
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                              child: Text(
+                                '$purpose: ${_scheduledPurposeOfVisits[purpose]}',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
+
+  
+SizedBox(height: 22),
+                Center(
+  child: ElevatedButton.icon(
+    onPressed: () {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => CreateAppointmentPage(hostId: _hostId),
+        ),
+      );
+    },
+    icon: Icon(Icons.add, color: Colors.white), // Add an icon
+    label: Text(
+      'Create Appointment',
+      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+    ),
+    style: ElevatedButton.styleFrom(
+      foregroundColor: Colors.white, backgroundColor: Colors.indigo, // Text and icon color
+      shadowColor: Colors.indigoAccent, // Shadow color
+      elevation: 5, // Elevation
+      padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12), // Padding
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(30), // Rounded corners
+      ),
+    ),
+  ),
+),
           ],
+          
         ),
       ),
     );
+  }
+
+  Color _getPieChartColor(String purpose) {
+    switch (purpose) {
+      case 'Meeting':
+        return Colors.blue;
+      case 'Interview':
+        return Colors.green;
+      case 'Discussion':
+        return Colors.orange;
+      case 'Vendor':
+        return Colors.purple;
+      default:
+        return Colors.grey;
+    }
   }
 
   Future<void> _updateAvailabilityStatus(String status) async {
@@ -501,8 +612,7 @@ class _DashboardPageState extends State<DashboardPage> {
     }
   }
 
-  Widget _buildStatisticCard(
-      String title, int count, Color color) {
+  Widget _buildStatisticCard(String title, int count, Color color) {
     return Expanded(
       child: Card(
         elevation: 2,
@@ -510,23 +620,24 @@ class _DashboardPageState extends State<DashboardPage> {
         child: Padding(
           padding: const EdgeInsets.all(16.0),
           child: Column(
-            crossAxisAlignment:
-                CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 title,
                 style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white),
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
               ),
               SizedBox(height: 8),
               Text(
                 '$count',
                 style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white),
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
               ),
             ],
           ),
@@ -538,23 +649,27 @@ class _DashboardPageState extends State<DashboardPage> {
   Icon _getStatusIcon(String status) {
     switch (status) {
       case 'Checked In':
-        return Icon(Icons.check_circle,
-            color: Colors.green);
+        return Icon(Icons.check_circle, color: Colors.green);
       case 'Scheduled':
-        return Icon(Icons.schedule,
-            color: Colors.orange);
+        return Icon(Icons.schedule, color: Colors.orange);
       case 'Available':
-        return Icon(Icons.check_circle,
-            color: Colors.green);
+        return Icon(Icons.check_circle, color: Colors.green);
       case 'In a Meeting':
-        return Icon(Icons.meeting_room,
-            color: Colors.blue);
+        return Icon(Icons.meeting_room, color: Colors.blue);
       case 'On Leave':
-        return Icon(Icons.beach_access,
-            color: Colors.red);
+        return Icon(Icons.beach_access, color: Colors.red);
       default:
-        return Icon(Icons.error,
-            color: Colors.grey);
+        return Icon(Icons.help);
+    }
+  }
+
+  Future<Image?> _decodePhoto(String base64Photo) async {
+    try {
+      final decodedBytes = base64Decode(base64Photo);
+      return Image.memory(Uint8List.fromList(decodedBytes));
+    } catch (e) {
+      print('Error decoding photo: $e');
+      return null;
     }
   }
 }
