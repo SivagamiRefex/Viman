@@ -458,7 +458,7 @@ void _saveAppointment(BuildContext context) async {
       _selectedPurpose != null) {
 
     // Prepare data to send to API
-    String apiUrl = 'http://192.168.1.100:3001/api/scheduledvisitors';
+    String apiUrl = 'http://192.168.1.100:3001/api/create/scheduledvisitors';
 
     // Construct appointment data
     Map<String, dynamic> postData = {
@@ -476,7 +476,11 @@ void _saveAppointment(BuildContext context) async {
       'valid_till': _validTillDate!.toString(), // Valid Till Date
       'appointment_time': _formatTime(_appointmentTime!), // Appointment Time
       'check_in': null, // Update as per your requirement
-      'chech_out': null, // Update as per your requirement
+      'check_out': null, // Update as per your requirement
+      'send_for_approval': 0, // Default value
+      'is_admin_approved': 0, // Default value
+      'is_rejected_by_admin': 0, // Default value
+      'rejected_reason': null, // Update as per your requirement
     };
 
     // Send POST request
@@ -495,8 +499,8 @@ void _saveAppointment(BuildContext context) async {
         context,
         MaterialPageRoute(
            builder: (context) => ScheduledAppointmentsPage(
-            hostId: widget.hostId, scheduledAppointments: [],
-          ),
+             scheduledAppointments: [],hostId: widget.hostId
+          )
         ),
       );
     } else {
@@ -504,7 +508,7 @@ void _saveAppointment(BuildContext context) async {
         context,
         MaterialPageRoute(
           builder: (context) => ScheduledAppointmentsPage(
-            hostId: widget.hostId, scheduledAppointments: [],
+            scheduledAppointments: [], hostId: widget.hostId
           ),
         )
       );

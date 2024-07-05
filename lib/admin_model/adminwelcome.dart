@@ -3,6 +3,7 @@ import 'walk_in_status.dart';
 import 'scheduled_visits.dart';
 import 'admin_dashboard.dart';
 import '../new_visitor/emailscreen.dart';
+import '../checkout_screen.dart';
 import '../return_visitor_model/ReturningVisitorScreen.dart';
 import 'id_generation_page.dart';
 import 'walk_in_status.dart';
@@ -131,7 +132,10 @@ class WelcomeAdminHome extends StatelessWidget {
             }),
             SizedBox(height: 20.0), // Adjust vertical spacing
             _buildButton(context, 'CheckOut', Icons.exit_to_app, Colors.blueAccent, () {
-              // Handle check out action
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => CheckoutScreen()),
+              );
             }),
           ],
         ),

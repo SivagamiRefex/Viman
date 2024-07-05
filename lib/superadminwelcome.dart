@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 
-
 void main() {
   runApp(WelcomeSuperAdminApp());
 }
-
 
 class WelcomeSuperAdminApp extends StatelessWidget {
   @override

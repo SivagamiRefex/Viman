@@ -7,8 +7,6 @@ import 'id_generation_page.dart';
 import 'walk_in_status.dart';
 import 'scheduled_visits.dart';
 import 'walkin_approve.dart';
-import '../new_visitor/emailscreen.dart';
-import '../return_visitor_model/ReturningVisitorScreen.dart';
 import 'adminwelcome.dart'; // Import the new page
 
 class AdminDashboard extends StatefulWidget {
@@ -66,6 +64,8 @@ class _AdminDashboardState extends State<AdminDashboard> {
     }
   }
 
+
+
   Future<void> fetchVisitorData() async {
     try {
       List<Map<String, dynamic>> walkInCheckin = await fetchVisitors(
@@ -113,13 +113,20 @@ class _AdminDashboardState extends State<AdminDashboard> {
     base64String = base64String.split(',').last;
     return base64.decode(base64String);
   }
-
-  String formatDateTime(String dateTimeString) {
-    DateTime dateTime = DateTime.parse(dateTimeString);
-    String formattedTime = DateFormat.jm().format(dateTime); // Formats time with AM/PM
-    String formattedDate = DateFormat.yMd().format(dateTime); // Formats date
-    return '$formattedTime, $formattedDate';
+String formatDateTime(String? dateTimeString) {
+  if (dateTimeString == null || dateTimeString.isEmpty) {
+    return ''; // Return empty string or some default value if dateTimeString is null or empty
   }
+
+  try {
+    DateTime dateTime = DateTime.parse(dateTimeString); // Attempt to parse date string
+    return DateFormat('yyyy-MM-dd HH:mm:ss').format(dateTime); // Format the parsed date as desired
+  } catch (e) {
+    print('Error parsing date: $e');
+    return ''; // Return empty string or handle the error case appropriately
+  }
+}
+
 
   IconData getTagIcon(String tag) {
     switch (tag) {
@@ -325,28 +332,35 @@ class _AdminDashboardState extends State<AdminDashboard> {
     );
   }
 
-  Widget _buildVisitorsTable(String title, List<Map<String, dynamic>> visitors, Color color) {
-    return Card(
-      elevation: 2,
-      child: Column(
-        children: [
-          Container(
-            color: color,
-            padding: EdgeInsets.all(16),
-            child: Row(
-              children: [
-                Icon(Icons.person, color: Colors.black54),
-                SizedBox(width: 8),
-                Text(
-                  title,
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.black54),
-                ),
-              ],
-            ),
+Widget _buildVisitorsTable(String title, List<Map<String, dynamic>> visitors, Color color) {
+  if (visitors.isEmpty) {
+    return SizedBox(); // Return an empty widget or a placeholder if the list is empty
+  }
+
+  return Card(
+    elevation: 2,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          color: color,
+          padding: EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Icon(Icons.person, color: Colors.black54),
+              SizedBox(width: 8),
+              Text(
+                title,
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.black54),
+              ),
+            ],
           ),
-          Padding(
-            padding: const EdgeInsets.all(16.0),
+        ),
+        Expanded(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.vertical,
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: visitors.map((visitor) {
                 Uint8List? photo = decodeBase64(visitor['photo']);
                 return Padding(
@@ -358,17 +372,21 @@ class _AdminDashboardState extends State<AdminDashboard> {
                         backgroundImage: photo != null ? MemoryImage(photo) : AssetImage('assets/LOGO_Refex.png') as ImageProvider,
                       ),
                       SizedBox(width: 10),
-                      Expanded(child: Text(visitor['name'])),
-                      Text(formatDateTime(visitor['time'])), // Use formatted date time
-                      Icon(getTagIcon(visitor['tag']), color: getTagColor(visitor['tag'])), // Use colored icon based on tag
+                      Expanded(child: Text(visitor['name'] ?? 'Unknown')),
+                      Text(formatDateTime(visitor['time'] ?? '')), // Use formatted date time
+                      Icon(getTagIcon(visitor['tag'] ?? ''), color: getTagColor(visitor['tag'] ?? '')), // Use colored icon based on tag
                     ],
                   ),
                 );
               }).toList(),
             ),
           ),
-        ],
-      ),
-    );
-  }
+        ),
+      ],
+    ),
+  );
+}
+
+
+
 }

@@ -107,11 +107,11 @@ class _VisitTypeScreenState extends State<VisitTypeScreen> {
 
   void _navigateToFormActivity() {
     if (_selectedVisitType == 'Interview') {
-      Navigator.push(context, MaterialPageRoute(builder: (context) => InterviewFormActivity()));
+      Navigator.push(context, MaterialPageRoute(builder: (context) => InterviewFormActivity(email: widget.email)));
     } else if (_selectedVisitType == 'Vendor') {
       Navigator.push(context, MaterialPageRoute(builder: (context) => VendorFormActivity(email: widget.email)));
     } else if (_selectedVisitType == 'Discussion') {
-      Navigator.push(context, MaterialPageRoute(builder: (context) => DiscussionFormActivity()));
+      Navigator.push(context, MaterialPageRoute(builder: (context) => DiscussionFormActivity(email: widget.email)));
     }
   }
 
@@ -121,6 +121,9 @@ class _VisitTypeScreenState extends State<VisitTypeScreen> {
         Map<String, dynamic> data = {
           'visitor_id': _visitorId,
           'host_id': _hostId,
+          'is_approved': '0',
+          'host_reject': '0',
+
           'date': DateTime.now().toIso8601String(), // Capture current date
         };
 

@@ -1,13 +1,52 @@
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
-
-import '../invite_code/welcome_screen.dart';
+import 'checkout_screen.dart'; // Import your checkout screen
 import 'new_visitor/emailscreen.dart';
 import '../return_visitor_model/ReturningVisitorScreen.dart';
+import 'already_have_invite_screen.dart'; // Import your new screen
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import 'welcome_screen.dart'; // Import the welcome screen
 
-class HomeScreen extends StatelessWidget {
-  final TextEditingController tokenController = TextEditingController();
+class HomeScreen extends StatefulWidget {
+  @override
+  _HomeScreenState createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  final TextEditingController _tokenController = TextEditingController();
+
+  Future<void> _checkToken() async {
+    final token = _tokenController.text;
+    if (token.length != 6) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Token must be exactly 6 digits')),
+      );
+      return;
+    }
+
+    final url = Uri.parse('http://192.168.1.100:3001/api/find/scheduled-visitor/$token');
+    final response = await http.get(url);
+
+    if (response.statusCode == 200) {
+      final data = json.decode(response.body);
+      if (data['status']) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => WelcomeScreen(visitorData: data['results'], token: token),
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(data['message'])),
+        );
+      }
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to fetch data')),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -35,24 +74,15 @@ class HomeScreen extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.all(8.0),
               child: TextField(
-                controller: tokenController,
+                controller: _tokenController,
+                maxLength: 6,
+                keyboardType: TextInputType.number,
                 decoration: InputDecoration(
-                  hintText: 'I have an appointment',
+                  hintText: 'Enter your 6-digit token',
+                  counterText: '',
                   suffixIcon: IconButton(
                     icon: Icon(Icons.arrow_forward),
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => WelcomeScreen(
-                            visitorDetails: {
-                              'token': tokenController.text,
-                              // Add other necessary details if needed
-                            },
-                          ),
-                        ),
-                      );
-                    },
+                    onPressed: _checkToken,
                   ),
                   border: OutlineInputBorder(),
                 ),
@@ -109,7 +139,12 @@ class HomeScreen extends StatelessWidget {
               padding: const EdgeInsets.all(8.0),
               child: ElevatedButton.icon(
                 onPressed: () {
-                  // Define checkout logic here
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => CheckoutScreen(),
+                    ),
+                  );
                 },
                 icon: Icon(Icons.exit_to_app),
                 label: Text('I wish to checkout'),

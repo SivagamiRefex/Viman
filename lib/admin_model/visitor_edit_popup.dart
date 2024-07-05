@@ -5,8 +5,9 @@ import 'print_card_popup.dart'; // Import the print card popup widget
 
 class VisitorEditPopup extends StatefulWidget {
   final dynamic visitor;
+  final bool isWalkIn; // New parameter to indicate if the visitor is a walk-in
 
-  VisitorEditPopup({required this.visitor});
+  VisitorEditPopup({required this.visitor, required this.isWalkIn});
 
   @override
   _VisitorEditPopupState createState() => _VisitorEditPopupState();
@@ -33,8 +34,10 @@ class _VisitorEditPopupState extends State<VisitorEditPopup> {
       'visitor_card_no': selectedIdCard,
     };
 
-    // API endpoint URL with visitor id
-    String apiUrl = 'http://192.168.1.100:3001/api/update/visitors/${widget.visitor['id']}';
+    // Determine the API endpoint based on the visitor type
+    String apiUrl = widget.isWalkIn
+        ? 'http://192.168.1.100:3001/api/update/visitors/${widget.visitor['id']}'
+        : 'http://192.168.1.100:3001/api/update/scheduledvisitors/${widget.visitor['id']}';
 
     try {
       final response = await http.put(
@@ -192,7 +195,7 @@ class _VisitorEditPopupState extends State<VisitorEditPopup> {
                     print('Please fill in all fields');
                   }
                 },
-child: Text('Preview Pass'),
+                child: Text('Preview Pass'),
               ),
             ],
           ),

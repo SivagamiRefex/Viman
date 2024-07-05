@@ -107,6 +107,9 @@ class _SelectHostPageState extends State<SelectHostPage> {
       body: {
         'host_id': hostId.toString(),
         'visitor_id': widget.visitorId.toString(),
+        'is_approved': '0',
+        'host_reject': '0',
+        'check_in': DateTime.now().toLocal().toString().split('.')[0],
         'date': currentDate, // Add current date to the body
       },
     );

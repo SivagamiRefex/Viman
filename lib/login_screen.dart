@@ -1,25 +1,19 @@
 
-import 'dart:convert';
-
-
-import 'package:bcrypt/bcrypt.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-
-
+import 'dart:convert';
+import 'package:bcrypt/bcrypt.dart';
 import 'home_screen.dart';
-import 'admin_model/adminwelcome.dart';
+import 'admin_model/admin_dashboard.dart';
+import 'admin_model/id_generation_page.dart';
 import '../host_module/hostwelcome.dart';
 import 'superadminwelcome.dart';
-import '../admin_model/admin_dashboard.dart';
-
-
+import 'admin_model/admin_dashboard.dart';
 
 class LoginScreen extends StatefulWidget {
   @override
   _LoginScreenState createState() => _LoginScreenState();
 }
-
 
 class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController _emailController = TextEditingController();
@@ -27,34 +21,30 @@ class _LoginScreenState extends State<LoginScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   bool _obscurePassword = true;
 
-
   Future<void> _login() async {
     final email = _emailController.text;
     final password = _passwordController.text;
 
-
     try {
-      // Fetch user data from the API
       final response = await http.get(Uri.parse('http://192.168.1.100:3001/api/users'));
-
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        if (data['status'] == true) {
-          final users = data['results'];
+
+        if (data is Map<String, dynamic> && data['status'] == true) {
+          final List<dynamic> users = data['results'];
+
           final user = users.firstWhere(
-            (user) => user['email'] == email,
+            (dynamic user) => user is Map<String, dynamic> && user['email'] == email,
             orElse: () => null,
           );
 
-
-          if (user != null) {
-            final hashedPassword = user['password'];
-            final passwordMatches = BCrypt.checkpw(password, hashedPassword);
-
+          if (user != null && user is Map<String, dynamic>) {
+            final String? hashedPassword = user['password'] as String?;
+            final passwordMatches = hashedPassword != null && BCrypt.checkpw(password, hashedPassword);
 
             if (passwordMatches) {
-              // Navigate based on user_type
+              print('Logged in user email: $email');
               switch (user['user_type']) {
                 case 'Visitor':
                   Navigator.pushReplacement(
@@ -65,13 +55,13 @@ class _LoginScreenState extends State<LoginScreen> {
                 case 'Admin':
                   Navigator.pushReplacement(
                     context,
-                    MaterialPageRoute(builder: (context) =>  AdminDashboard()),
+                    MaterialPageRoute(builder: (context) =>AdminDashboard()),
                   );
                   break;
                 case 'Host':
                   Navigator.pushReplacement(
                     context,
-                    MaterialPageRoute(builder: (context) => DashboardPage(userEmail:email)),
+                    MaterialPageRoute(builder: (context) => DashboardPage(userEmail: email)),
                   );
                   break;
                 case 'SuperAdmin':
@@ -102,7 +92,6 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-
   void _showError(String message) {
     showDialog(
       context: context,
@@ -118,7 +107,6 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
     );
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -136,6 +124,12 @@ class _LoginScreenState extends State<LoginScreen> {
               TextFormField(
                 controller: _emailController,
                 decoration: InputDecoration(labelText: 'Email'),
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please enter your email';
+                  }
+                  return null;
+                },
               ),
               SizedBox(height: 16),
               TextFormField(
@@ -154,10 +148,20 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
                 obscureText: _obscurePassword,
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please enter your password';
+                  }
+                  return null;
+                },
               ),
               SizedBox(height: 16),
               ElevatedButton(
-                onPressed: _login,
+                onPressed: () {
+                  if (_formKey.currentState!.validate()) {
+                    _login();
+                  }
+                },
                 child: Text('Login'),
               ),
             ],
@@ -167,5 +171,3 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 }
-
-

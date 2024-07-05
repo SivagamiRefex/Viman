@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'login_screen.dart';
-import '../host_module/hostwelcome.dart';
-import '../host_module/visitor_requests_page.dart';
-import '../host_module/create_appointment_page.dart'; // Ensure the path is correct
-import '../host_module/visitor_log_page.dart';
+//import './new_visitor/emailscreen.dart';
+//import './return_visitor_model/ReturningVisitorScreen.dart';
+//import './admin_model/adminwelcome.dart';
 
 void main() {
   runApp(VisitorManagementApp());
@@ -17,12 +16,7 @@ class VisitorManagementApp extends StatelessWidget {
       theme: ThemeData(
         primarySwatch: Colors.blue,
       ),
-      initialRoute: '/login',
-      routes: {
-        '/login': (context) => LoginScreen(), // Add the login screen route
-        
-
-      },
+      home: LoginScreen(),
     );
   }
 }

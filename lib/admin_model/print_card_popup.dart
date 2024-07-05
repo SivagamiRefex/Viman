@@ -1,105 +1,182 @@
 import 'dart:convert';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:universal_html/html.dart' as html;
 
 class PrintCardPopup extends StatelessWidget {
-  final dynamic visitor;
+final dynamic visitor;
 
-  PrintCardPopup({required this.visitor});
+PrintCardPopup({required this.visitor});
 
-  @override
-  Widget build(BuildContext context) {
-    return Dialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20.0),
-      ),
-      elevation: 0.0,
-      backgroundColor: Colors.transparent,
-      child: SingleChildScrollView(
-        child: Container(
-          padding: EdgeInsets.all(20.0),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            shape: BoxShape.rectangle,
-            borderRadius: BorderRadius.circular(20.0),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black,
-                blurRadius: 10.0,
-                offset: const Offset(0.0, 10.0),
-              ),
-            ],
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: <Widget>[
-              Image.asset(
-                'assets/LOGO_Refex.png',
-                width: 100, // Adjust size as needed
-                height: 100, // Adjust size as needed
-              ),
-              SizedBox(height: 16.0),
-              CircleAvatar(
-                radius: 50,
-                backgroundImage: MemoryImage(base64Decode(visitor['visitor_photo'] ?? '')),
-              ),
-              SizedBox(height: 16.0),
-              Text(
-                visitor['visitor_name'] ?? '',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18.0),
-              ),
-              SizedBox(height: 8.0),
-              Text(
-                visitor['visitor_phone'] ?? '',
-                style: TextStyle(fontSize: 16.0),
-              ),
-              SizedBox(height: 8.0),
-              Text(
-                visitor['visitor_email'] ?? 'Email not provided',
-                style: TextStyle(fontSize: 16.0),
-              ),
-              SizedBox(height: 16.0),
-              Text(
-                'Host: ${visitor['host_name'] ?? ''}',
-                style: TextStyle(fontSize: 16.0),
-              ),
-              SizedBox(height: 8.0),
-              Text(
-                  'Date & Time: ${_formatDateTime(visitor['check_in'])}',
-                    style: TextStyle(fontSize: 16.0),
-              ),
-              SizedBox(height: 16.0),
-              Text(
-                'Check Out Token: ${visitor['token'] ?? ''}',
-                style: TextStyle(fontSize: 16.0),
-              ),
-              SizedBox(height: 16.0),
-              Text(
-                'Please Return the Card to the Admin When Returning',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 14.0, fontStyle: FontStyle.italic),
-              ),
-              SizedBox(height: 24.0),
-              ElevatedButton(
-                onPressed: () {
-                  // Implement printing logic or close the dialog
-                  Navigator.pop(context);
-                },
-                child: Text('Print'),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+@override
+Widget build(BuildContext context) {
+return Dialog(
+shape: RoundedRectangleBorder(
+borderRadius: BorderRadius.circular(20.0),
+),
+elevation: 0.0,
+backgroundColor: Colors.transparent,
+child: SingleChildScrollView(
+child: Container(
+padding: EdgeInsets.all(20.0),
+decoration: BoxDecoration(
+color: Colors.white,
+shape: BoxShape.rectangle,
+borderRadius: BorderRadius.circular(20.0),
+boxShadow: [
+BoxShadow(
+color: Colors.black,
+blurRadius: 10.0,
+offset: const Offset(0.0, 10.0),
+),
+],
+),
+child: Column(
+mainAxisSize: MainAxisSize.min,
+crossAxisAlignment: CrossAxisAlignment.center,
+children: <Widget>[
+Image.asset(
+'assets/LOGO_Refex.png',
+width: 100, // Adjust size as needed
+height: 100, // Adjust size as needed
+),
+SizedBox(height: 16.0),
+FutureBuilder<Uint8List>(
+future: _convertBase64ToImage(visitor['visitor_photo']),
+builder: (context, snapshot) {
+if (snapshot.connectionState == ConnectionState.done && snapshot.hasData) {
+return CircleAvatar(
+radius: 50,
+backgroundImage: MemoryImage(snapshot.data!),
+);
+} else {
+return CircularProgressIndicator(); // Show loading indicator while decoding
+}
+},
+),
+SizedBox(height: 16.0),
+Text(
+visitor['visitor_name'] ?? '',
+style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18.0),
+),
+SizedBox(height: 8.0),
+Text(
+visitor['visitor_phone'] ?? '',
+style: TextStyle(fontSize: 16.0),
+),
+SizedBox(height: 8.0),
+Text(
+visitor['visitor_email'] ?? 'Email not provided',
+style: TextStyle(fontSize: 16.0),
+),
+SizedBox(height: 16.0),
+Text(
+'Host: ${visitor['host_name'] ?? ''}',
+style: TextStyle(fontSize: 16.0),
+),
+SizedBox(height: 8.0),
+Text(
+'Date & Time: ${_formatDateTime(visitor['check_in'])}',
+style: TextStyle(fontSize: 16.0),
+),
+SizedBox(height: 16.0),
+Text(
+'Check Out Token: ${visitor['token'] ?? ''}',
+style: TextStyle(fontSize: 16.0),
+),
+SizedBox(height: 16.0),
+Text(
+'Please Return the Card to the Admin When Returning',
+textAlign: TextAlign.center,
+style: TextStyle(fontSize: 14.0, fontStyle: FontStyle.italic),
+),
+SizedBox(height: 24.0),
+ElevatedButton(
+onPressed: () {
+_print(context);
+},
+child: Text('Print'),
+),
+],
+),
+),
+),
+);
 }
 
-String _formatDateTime(String dateTimeString) {
-  if (dateTimeString != null && dateTimeString.isNotEmpty) {
-    DateTime dateTime = DateTime.parse(dateTimeString);
-    return DateFormat('yyyy-MM-dd hh:mm:ss a').format(dateTime);
-  }
-  return '';
+Future<Uint8List> _convertBase64ToImage(String? base64String) async {
+if (base64String != null && base64String.isNotEmpty) {
+try {
+Uint8List bytes = base64Decode(base64String);
+return bytes;
+} catch (e) {
+print('Error decoding base64 image: $e');
+return Uint8List(0);
 }
+}
+return Uint8List(0);
+}
+
+void _print(BuildContext context) async {
+final ByteData byteData = await rootBundle.load('assets/LOGO_Refex.png');
+final Uint8List logoBytes = byteData.buffer.asUint8List();
+
+final Uint8List visitorPhotoData = await _convertBase64ToImage(visitor['visitor_photo']);
+
+final Map<String, dynamic> printData = {
+  'logo': base64Encode(logoBytes),
+  'visitor_photo': base64Encode(visitorPhotoData),
+  'visitor_name': visitor['visitor_name'] ?? '',
+  'visitor_phone': visitor['visitor_phone'] ?? '',
+  'visitor_email': visitor['visitor_email'] ?? 'Email not provided',
+  'host_name': visitor['host_name'] ?? '',
+  'check_in': _formatDateTime(visitor['check_in']),
+  'token': visitor['token'] ?? '',
+};
+_openPrintWindow(printData);
+}
+
+String _formatDateTime(String? dateTimeString) {
+if (dateTimeString != null && dateTimeString.isNotEmpty) {
+DateTime dateTime = DateTime.parse(dateTimeString);
+return DateFormat('yyyy-MM-dd hh:mm:ss a').format(dateTime);
+}
+return '';
+}
+
+void _openPrintWindow(Map<String, dynamic> data) {
+var script = '''
+var printWindow = window.open('', 'Print Window');
+printWindow.document.write('<html><head><title>Print Card</title></head><body>');
+printWindow.document.write('<div style="width: 3in; height: 4in; padding: 20px; background-color: white; border: 1px solid black; border-radius: 20px; display: flex; flex-direction: column; align-items: center;">');
+printWindow.document.write('<img src="data:image/png;base64,${data['logo']}" width="100" height="100"/><br/>');
+printWindow.document.write('<img src="data:image/png;base64,${data['visitor_photo']}" width="100" height="100"/><br/>');
+printWindow.document.write('<br/><div style="text-align: center; font-weight: bold;">Visitor Details:</div><br/>');
+printWindow.document.write('<div>${data['visitor_name']}</div>');
+printWindow.document.write('<div>${data['visitor_phone']}</div>');
+printWindow.document.write('<div>${data['visitor_email']}</div>');
+printWindow.document.write('<br/><div style="text-align: center; font-weight: bold;">Host Details:</div><br/>');
+printWindow.document.write('<div>Host: ${data['host_name']}</div>');
+printWindow.document.write('<div>Date & Time: ${data['check_in']}</div>');
+printWindow.document.write('<div>Check Out Token: ${data['token']}</div>');
+printWindow.document.write('<br/><div style="font-style: italic; text-align: center;">Please Return the Card to the Admin When Returning</div>');
+printWindow.document.write('</div></body></html>');
+printWindow.document.close();
+printWindow.focus();
+printWindow.print();
+printWindow.close();
+''';
+
+var scriptElement = html.ScriptElement()
+  ..type = 'text/javascript'
+  ..innerHtml = script;
+html.document.body!.append(scriptElement);
+}
+}
+
+
+
+
