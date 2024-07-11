@@ -6,7 +6,7 @@ import '../new_visitor/emailscreen.dart';
 import '../checkout_screen.dart';
 import '../return_visitor_model/ReturningVisitorScreen.dart';
 import 'id_generation_page.dart';
-import 'walk_in_status.dart';
+
 import 'walkin_approve.dart';
 
 class WelcomeAdminHome extends StatelessWidget {

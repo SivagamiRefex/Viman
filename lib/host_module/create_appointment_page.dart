@@ -289,7 +289,7 @@ Widget build(BuildContext context) {
                     DropdownButtonFormField<String>(
                       value: _selectedPurpose,
                       decoration: InputDecoration(labelText: 'Purpose'),
-                      items: <String>['Interview', 'Meeting', 'Other']
+                      items: <String>['Interview', 'Meeting', 'Discussion', 'Vendor']
                           .map<DropdownMenuItem<String>>((String value) {
                         return DropdownMenuItem<String>(
                           value: value,
@@ -449,7 +449,6 @@ void _submitVisitorDetails() async {
 }
 
 
-
 void _saveAppointment(BuildContext context) async {
   // Validate form fields
   if (_appointmentDate != null &&
@@ -495,23 +494,56 @@ void _saveAppointment(BuildContext context) async {
     // Check response status
     if (response.statusCode == 200) {
       // Appointment saved successfully, navigate to scheduled_appointments_page.dart
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-           builder: (context) => ScheduledAppointmentsPage(
-             scheduledAppointments: [],hostId: widget.hostId
-          )
-        ),
-      );
-    } else {
-        Navigator.push(
+      Navigator.pushReplacement(
         context,
         MaterialPageRoute(
           builder: (context) => ScheduledAppointmentsPage(
-            scheduledAppointments: [], hostId: widget.hostId
+            scheduledAppointments: [],
+            hostId: widget.hostId,
           ),
-        )
+        ),
       );
+
+      // Reset form fields after navigation
+      setState(() {
+        _appointmentDate = null;
+        _validTillDate = null;
+        _appointmentTime = null;
+        _selectedPurpose = null;
+        _isVip = false;
+        _visitorDetailsSubmitted = false;
+        _visitorNameController.clear();
+        _companyController.clear();
+        _phoneController.clear();
+        _visitorEmailController.clear();
+        _cityController.clear();
+      });
+    } else {
+      // Show error message if failed to save
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (context) => ScheduledAppointmentsPage(
+            scheduledAppointments: [],
+            hostId: widget.hostId,
+          ),
+        ),
+      );
+
+      // Reset form fields after navigation
+      setState(() {
+        _appointmentDate = null;
+        _validTillDate = null;
+        _appointmentTime = null;
+        _selectedPurpose = null;
+        _isVip = false;
+        _visitorDetailsSubmitted = false;
+        _visitorNameController.clear();
+        _companyController.clear();
+        _phoneController.clear();
+        _visitorEmailController.clear();
+        _cityController.clear();
+      });
     }
   } else {
     // Show error or validation message if needed
@@ -520,6 +552,8 @@ void _saveAppointment(BuildContext context) async {
     );
   }
 }
+
+
 
 String _formatTime(TimeOfDay time) {
   // Format TimeOfDay to HH:mm:ss

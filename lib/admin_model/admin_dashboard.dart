@@ -8,6 +8,7 @@ import 'walk_in_status.dart';
 import 'scheduled_visits.dart';
 import 'walkin_approve.dart';
 import 'adminwelcome.dart'; // Import the new page
+import 'package:visitor_management_app/login_screen.dart';
 
 class AdminDashboard extends StatefulWidget {
   @override
@@ -161,6 +162,15 @@ String formatDateTime(String? dateTimeString) {
             padding: const EdgeInsets.all(8.0),
             child: Icon(Icons.admin_panel_settings), // Add an icon instead of an image view
           ),
+
+ IconButton(
+            icon: Icon(Icons.logout),
+            onPressed: () {
+              _showLogoutConfirmationDialog(context);
+            },
+          ),
+
+
         ],
       ),
       drawer: Drawer(
@@ -332,11 +342,8 @@ String formatDateTime(String? dateTimeString) {
     );
   }
 
-Widget _buildVisitorsTable(String title, List<Map<String, dynamic>> visitors, Color color) {
-  if (visitors.isEmpty) {
-    return SizedBox(); // Return an empty widget or a placeholder if the list is empty
-  }
 
+Widget _buildVisitorsTable(String title, List<Map<String, dynamic>> visitors, Color color) {
   return Card(
     elevation: 2,
     child: Column(
@@ -361,24 +368,29 @@ Widget _buildVisitorsTable(String title, List<Map<String, dynamic>> visitors, Co
             scrollDirection: Axis.vertical,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: visitors.map((visitor) {
-                Uint8List? photo = decodeBase64(visitor['photo']);
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4.0),
-                  child: Row(
-                    children: [
-                      CircleAvatar(
-                        radius: 20,
-                        backgroundImage: photo != null ? MemoryImage(photo) : AssetImage('assets/LOGO_Refex.png') as ImageProvider,
-                      ),
-                      SizedBox(width: 10),
-                      Expanded(child: Text(visitor['name'] ?? 'Unknown')),
-                      Text(formatDateTime(visitor['time'] ?? '')), // Use formatted date time
-                      Icon(getTagIcon(visitor['tag'] ?? ''), color: getTagColor(visitor['tag'] ?? '')), // Use colored icon based on tag
-                    ],
-                  ),
-                );
-              }).toList(),
+              children: visitors.isNotEmpty 
+                  ? visitors.map((visitor) {
+                      Uint8List? photo = decodeBase64(visitor['photo']);
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4.0),
+                        child: Row(
+                          children: [
+                            CircleAvatar(
+                              radius: 20,
+                              backgroundImage: photo != null ? MemoryImage(photo) : AssetImage('assets/LOGO_Refex.png') as ImageProvider,
+                            ),
+                            SizedBox(width: 10),
+                            Expanded(child: Text(visitor['name'] ?? 'Unknown')),
+                            Text(formatDateTime(visitor['time'] ?? '')), // Use formatted date time
+                            Icon(getTagIcon(visitor['tag'] ?? ''), color: getTagColor(visitor['tag'] ?? '')), // Use colored icon based on tag
+                          ],
+                        ),
+                      );
+                    }).toList()
+                  : [Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Text('No data available', style: TextStyle(color: Colors.black54, fontSize: 16)),
+                    )],
             ),
           ),
         ),
@@ -386,7 +398,33 @@ Widget _buildVisitorsTable(String title, List<Map<String, dynamic>> visitors, Co
     ),
   );
 }
-
-
-
 }
+void _showLogoutConfirmationDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text("Logout Confirmation"),
+          content: Text("Are you sure you want to logout?"),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop(); // Dismiss the dialog
+              },
+              child: Text("Cancel"),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop(); // Dismiss the dialog
+                Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (context) => LoginScreen()),
+              );
+              },
+              child: Text("Logout"),
+            ),
+          ],
+        );
+      },
+    );
+  }

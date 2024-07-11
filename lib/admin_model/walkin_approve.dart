@@ -73,26 +73,31 @@ fetchWalkInVisitors();
 }
 
 Future<void> fetchWalkInVisitors() async {
-final walkInUrl = 'http://192.168.1.100:3001/api/walkin-visitors/today';
+  final walkInUrl = 'http://192.168.1.100:3001/api/walkin-visitors/today';
 
-try {
-  final response = await http.get(Uri.parse(walkInUrl));
+  try {
+    final response = await http.get(Uri.parse(walkInUrl));
 
-  if (response.statusCode == 200) {
-    final walkInData = json.decode(response.body);
+    if (response.statusCode == 200) {
+      final walkInData = json.decode(response.body);
 
-    setState(() {
-      walkInVisitors = (walkInData['results'] as List)
+      // Extract visitors and map to Visitor objects
+      List<Visitor> newVisitors = (walkInData['results'] as List)
           .map((visitor) => Visitor.fromJson(visitor, true))
           .toList();
-    });
-  } else {
-    print('Failed to fetch walk-in visitor data');
+
+      // Update state to prepend new visitors to the existing list
+      setState(() {
+        walkInVisitors.insertAll(0, newVisitors);
+      });
+    } else {
+      print('Failed to fetch walk-in visitor data');
+    }
+  } catch (e) {
+    print('Error fetching walk-in visitor data: $e');
   }
-} catch (e) {
-  print('Error fetching walk-in visitor data: $e');
 }
-}
+
 
 Future<void> updateVisitorApproval(String walkinVisitorId) async {
 final String url =
@@ -199,112 +204,121 @@ return List.generate(6, (index) => chars[random.nextInt(chars.length)]).join();
 
 @override
 Widget build(BuildContext context) {
-return Scaffold(
-appBar: AppBar(
-backgroundColor: Colors.teal[200], // Customize app bar color
-title: Text('Walk-in Visits'),
-leading: Builder(
-builder: (context) => IconButton(
-icon: Icon(Icons.menu),
-onPressed: () {
-Scaffold.of(context).openDrawer();
-},
-),
-),
-),
-drawer: Drawer(
-child: ListView(
-padding: EdgeInsets.zero,
-children: [
-DrawerHeader(
-child: Text(
-'Navigation',
-style: TextStyle(
-color: Colors.white,
-fontSize: 24,
-),
-),
-decoration: BoxDecoration(
-color: Colors.blue,
-),
-),
-ListTile(
-leading: Icon(Icons.dashboard),
-title: Text('Admin Dashboard'),
-onTap: () {
-Navigator.push(
-context,
-MaterialPageRoute(builder: (context) => AdminDashboard()),
-);
-},
-),
-ListTile(
-leading: Icon(Icons.directions_walk),
-title: Text('Walk-in Status'),
-onTap: () {
-Navigator.pushReplacement(
-context,
-MaterialPageRoute(builder: (context) => WalkInVisitsPage()),
-);
-},
-),
-ListTile(
-leading: Icon(Icons.check),
-title: Text('Walk-in Approve Model'),
-onTap: () {
-Navigator.push(
-context,
-MaterialPageRoute(builder: (context) => WalkInApprovePage()),
-);
-},
-),
-ListTile(
-leading: Icon(Icons.schedule),
-title: Text('Scheduled Visits'),
-onTap: () {
-Navigator.pushReplacement(
-context,
-MaterialPageRoute(builder: (context) => ScheduledVisitsPage()),
-);
-},
-),
-ListTile(
-leading: Icon(Icons.badge),
-title: Text('ID Card Generation'),
-onTap: () {
-Navigator.pushReplacement(
-context,
-MaterialPageRoute(builder: (context) => IdGenerationPage()),
-);
-},
-),
-ListTile(
-leading: Icon(Icons.accessibility_new),
-title: Text('Accessibilities'),
-onTap: () {
-Navigator.pushReplacement(
-context,
-MaterialPageRoute(builder: (context) => WelcomeAdminHome()),
-);
-},
-),
-],
-),
-),
-body: Column(
-children: [
-Expanded(
-child: ListView.builder(
-itemCount: walkInVisitors.length,
-itemBuilder: (context, index) {
-return buildVisitorApprovalCard(walkInVisitors[index]);
-},
-),
-),
-],
-),
-);
+  return Scaffold(
+    appBar: AppBar(
+      backgroundColor: Colors.teal[200], // Customize app bar color
+      title: Text('Walk-in Visits'),
+      leading: Builder(
+        builder: (context) => IconButton(
+          icon: Icon(Icons.menu),
+          onPressed: () {
+            Scaffold.of(context).openDrawer();
+          },
+        ),
+      ),
+    ),
+    drawer: Drawer(
+      child: ListView(
+        padding: EdgeInsets.zero,
+        children: [
+          DrawerHeader(
+            child: Text(
+              'Navigation',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 24,
+              ),
+            ),
+            decoration: BoxDecoration(
+              color: Colors.blue,
+            ),
+          ),
+          ListTile(
+            leading: Icon(Icons.dashboard),
+            title: Text('Admin Dashboard'),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => AdminDashboard()),
+              );
+            },
+          ),
+          ListTile(
+            leading: Icon(Icons.directions_walk),
+            title: Text('Walk-in Status'),
+            onTap: () {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (context) => WalkInVisitsPage()),
+              );
+            },
+          ),
+          ListTile(
+            leading: Icon(Icons.check),
+            title: Text('Walk-in Approve Model'),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => WalkInApprovePage()),
+              );
+            },
+          ),
+          ListTile(
+            leading: Icon(Icons.schedule),
+            title: Text('Scheduled Visits'),
+            onTap: () {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (context) => ScheduledVisitsPage()),
+              );
+            },
+          ),
+          ListTile(
+            leading: Icon(Icons.badge),
+            title: Text('ID Card Generation'),
+            onTap: () {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (context) => IdGenerationPage()),
+              );
+            },
+          ),
+          ListTile(
+            leading: Icon(Icons.accessibility_new),
+            title: Text('Accessibilities'),
+            onTap: () {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (context) => WelcomeAdminHome()),
+              );
+            },
+          ),
+        ],
+      ),
+    ),
+    body: Column(
+      children: [
+        Expanded(
+          child: walkInVisitors.isEmpty
+              ? Center(
+                  child: Text(
+                    'No walk-in visitors today.',
+                    style: TextStyle(fontSize: 18.0),
+                  ),
+                )
+              : ListView.builder(
+                  itemCount: walkInVisitors.length,
+                  itemBuilder: (context, index) {
+                    return buildVisitorApprovalCard(walkInVisitors[index]);
+                  },
+                ),
+        ),
+      ],
+    ),
+  );
 }
+
+
 
 Widget buildVisitorApprovalCard(Visitor visitor) {
 return Card(

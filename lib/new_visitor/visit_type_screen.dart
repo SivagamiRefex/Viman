@@ -149,22 +149,23 @@ class _VisitTypeScreenState extends State<VisitTypeScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    print('Email in VisitTypeScreen: ${widget.email}'); // Print email in terminal
+Widget build(BuildContext context) {
+  print('Email in VisitTypeScreen: ${widget.email}'); // Print email in terminal
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Image.asset('assets/LOGO_Refex.png', height: 40),
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: Colors.black),
-          onPressed: () {
-            // Handle back action
-          },
-        ),
+  return Scaffold(
+    appBar: AppBar(
+      title: Image.asset('assets/LOGO_Refex.png', height: 40),
+      backgroundColor: Colors.white,
+      elevation: 0,
+      leading: IconButton(
+        icon: Icon(Icons.arrow_back, color: Colors.black),
+        onPressed: () {
+          // Handle back action
+        },
       ),
-      body: Padding(
+    ),
+    body: SingleChildScrollView(
+      child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
@@ -269,8 +270,9 @@ class _VisitTypeScreenState extends State<VisitTypeScreen> {
           ],
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 }
 
 class Office {

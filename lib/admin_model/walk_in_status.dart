@@ -46,7 +46,7 @@ class WalkInVisitsPage extends StatefulWidget {
 }
 
 class _WalkInVisitsPageState extends State<WalkInVisitsPage> {
-  List<Visitor> approvedVisitors = [];
+List<Visitor> approvedVisitors = [];
   List<Visitor> rejectedVisitors = [];
 
   @override
@@ -67,13 +67,21 @@ class _WalkInVisitsPageState extends State<WalkInVisitsPage> {
         final approvedData = json.decode(approvedResponse.body);
         final rejectedData = json.decode(rejectedResponse.body);
 
+        List<Visitor> newApprovedVisitors = (approvedData['results'] as List)
+            .map((visitor) => Visitor.fromJson(visitor, true))
+            .toList();
+
+        List<Visitor> newRejectedVisitors = (rejectedData['results'] as List)
+            .map((visitor) => Visitor.fromJson(visitor, false))
+            .toList();
+
+        // Sort lists in descending order based on check-in time or any other criteria
+        newApprovedVisitors.sort((a, b) => b.checkIn.compareTo(a.checkIn));
+        newRejectedVisitors.sort((a, b) => b.checkIn.compareTo(a.checkIn));
+
         setState(() {
-          approvedVisitors = (approvedData['results'] as List)
-              .map((visitor) => Visitor.fromJson(visitor, true))
-              .toList();
-          rejectedVisitors = (rejectedData['results'] as List)
-              .map((visitor) => Visitor.fromJson(visitor, false))
-              .toList();
+          approvedVisitors = newApprovedVisitors;
+          rejectedVisitors = newRejectedVisitors;
         });
       } else {
         print('Failed to fetch visitor data');
@@ -108,7 +116,7 @@ class _WalkInVisitsPageState extends State<WalkInVisitsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.teal[200], // Set the background color of the AppBar
+        backgroundColor: Colors.teal[200],
         title: Text('Walk-in Visits'),
         leading: Builder(
           builder: (context) => IconButton(
@@ -118,8 +126,7 @@ class _WalkInVisitsPageState extends State<WalkInVisitsPage> {
             },
           ),
         ),
-      ),
-      drawer: Drawer(
+      ),    drawer: Drawer(
         child: ListView(
           padding: EdgeInsets.zero,
           children: [
@@ -198,7 +205,7 @@ class _WalkInVisitsPageState extends State<WalkInVisitsPage> {
           ],
         ),
       ),
-      body: Container(
+body: Container(
         padding: EdgeInsets.all(10.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

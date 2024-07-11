@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:visitor_management_app/login_screen.dart';
 import 'checkout_screen.dart'; // Import your checkout screen
 import 'new_visitor/emailscreen.dart';
 import '../return_visitor_model/ReturningVisitorScreen.dart';
@@ -7,13 +8,16 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'welcome_screen.dart'; // Import the welcome screen
 
+
 class HomeScreen extends StatefulWidget {
   @override
   _HomeScreenState createState() => _HomeScreenState();
 }
 
+
 class _HomeScreenState extends State<HomeScreen> {
   final TextEditingController _tokenController = TextEditingController();
+
 
   Future<void> _checkToken() async {
     final token = _tokenController.text;
@@ -24,8 +28,10 @@ class _HomeScreenState extends State<HomeScreen> {
       return;
     }
 
+
     final url = Uri.parse('http://192.168.1.100:3001/api/find/scheduled-visitor/$token');
     final response = await http.get(url);
+
 
     if (response.statusCode == 200) {
       final data = json.decode(response.body);
@@ -48,6 +54,74 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+
+  void _confirmLogout() {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text('Confirm Logout'),
+          content: Text('Are you sure you want to logout?'),
+          actions: <Widget>[
+            TextButton(
+              child: Text('Cancel'),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+            TextButton(
+              child: Text('Yes'),
+              onPressed: () {
+                Navigator.of(context).pop();
+                Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => LoginScreen(), // Assuming WelcomeScreen is your login screen
+                  ),
+                  (Route<dynamic> route) => false,
+                );
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+
+  void _confirmCheckout() {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text('Confirm Checkout'),
+          content: Text('Are you sure you want to checkout?'),
+          actions: <Widget>[
+            TextButton(
+              child: Text('Cancel'),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+            TextButton(
+              child: Text('Yes'),
+              onPressed: () {
+                Navigator.of(context).pop();
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => CheckoutScreen(),
+                  ),
+                );
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -67,6 +141,12 @@ class _HomeScreenState extends State<HomeScreen> {
             Text('Welcome to Refex'),
           ],
         ),
+        actions: [
+          IconButton(
+            icon: Icon(Icons.logout),
+            onPressed: _confirmLogout,
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         child: Column(
@@ -138,14 +218,7 @@ class _HomeScreenState extends State<HomeScreen> {
             Padding(
               padding: const EdgeInsets.all(8.0),
               child: ElevatedButton.icon(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => CheckoutScreen(),
-                    ),
-                  );
-                },
+                onPressed: _confirmCheckout,
                 icon: Icon(Icons.exit_to_app),
                 label: Text('I wish to checkout'),
                 style: ElevatedButton.styleFrom(

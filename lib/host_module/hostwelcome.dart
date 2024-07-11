@@ -1,25 +1,31 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:fl_chart/fl_chart.dart';
+import 'package:path/path.dart';
+
 
 import 'create_appointment_page.dart';
 import 'scheduled_appointments_page.dart';
 import 'visitor_pending.dart';
 import 'visitor_requests_page.dart';
 import 'visitor_log_page.dart';
+import 'package:visitor_management_app/login_screen.dart';
+
 
 class DashboardPage extends StatefulWidget {
   final String userEmail;
 
+
   DashboardPage({required this.userEmail});
+
 
   @override
   _DashboardPageState createState() => _DashboardPageState();
 }
+
 
 class _DashboardPageState extends State<DashboardPage> {
   String? _selectedStatus;
@@ -27,9 +33,11 @@ class _DashboardPageState extends State<DashboardPage> {
   String? _hostName;
   Image? _hostProfileImage;
 
+
   int _walkInsToday = 0;
   int _scheduledVisitorsToday = 0;
   int _totalVisitors = 0;
+
 
   Map<String, int> _purposeOfVisits = {
     'Meeting': 0,
@@ -38,6 +46,7 @@ class _DashboardPageState extends State<DashboardPage> {
     'Vendor': 0,
   };
 
+
   Map<String, int> _scheduledPurposeOfVisits = {
     'Meeting': 0,
     'Interview': 0,
@@ -45,15 +54,18 @@ class _DashboardPageState extends State<DashboardPage> {
     'Vendor': 0,
   };
 
+
   @override
   void initState() {
     super.initState();
     _fetchHostProfile(widget.userEmail);
   }
 
+
   Future<void> _fetchHostProfile(String email) async {
     try {
       final response = await http.get(Uri.parse('http://192.168.1.100:3001/api/host_name/$email'));
+
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
@@ -83,6 +95,7 @@ class _DashboardPageState extends State<DashboardPage> {
     }
   }
 
+
   Future<void> _fetchVisitorCounts() async {
     try {
       if (_hostId == null || _hostId!.isEmpty) {
@@ -90,8 +103,10 @@ class _DashboardPageState extends State<DashboardPage> {
         return;
       }
 
+
       final walkInsUrl = 'http://192.168.1.100:3001/api/visitorscount/$_hostId';
       final walkInsResponse = await http.get(Uri.parse(walkInsUrl));
+
 
       if (walkInsResponse.statusCode == 200) {
         final data = json.decode(walkInsResponse.body);
@@ -106,8 +121,10 @@ class _DashboardPageState extends State<DashboardPage> {
         print('Failed to fetch walk-ins today: ${walkInsResponse.statusCode}');
       }
 
+
       final scheduledVisitorsUrl = 'http://192.168.1.100:3001/api/scheduled-visitors/today/$_hostId';
       final scheduledVisitorsResponse = await http.get(Uri.parse(scheduledVisitorsUrl));
+
 
       if (scheduledVisitorsResponse.statusCode == 200) {
         final data = json.decode(scheduledVisitorsResponse.body);
@@ -122,10 +139,12 @@ class _DashboardPageState extends State<DashboardPage> {
         print('Failed to fetch scheduled visitors today: ${scheduledVisitorsResponse.statusCode}');
       }
 
+
       final overallVisitorsUrl = 'http://192.168.1.100:3001/api/visitors/overall/$_hostId';
       final overallScheduledVisitorsUrl = 'http://192.168.1.100:3001/api/scheduled-visitors/overall/$_hostId';
       final overallVisitorsResponse = await http.get(Uri.parse(overallVisitorsUrl));
       final overallScheduledVisitorsResponse = await http.get(Uri.parse(overallScheduledVisitorsUrl));
+
 
       if (overallVisitorsResponse.statusCode == 200 && overallScheduledVisitorsResponse.statusCode == 200) {
         final data1 = json.decode(overallVisitorsResponse.body);
@@ -142,8 +161,10 @@ class _DashboardPageState extends State<DashboardPage> {
         print('Failed to fetch scheduled visitors: ${overallScheduledVisitorsResponse.statusCode}');
       }
 
+
       final purposeOfVisitsUrl = 'http://192.168.1.100:3001/api/visitors/purpose_count/$_hostId';
       final purposeOfVisitsResponse = await http.get(Uri.parse(purposeOfVisitsUrl));
+
 
       if (purposeOfVisitsResponse.statusCode == 200) {
         final data = json.decode(purposeOfVisitsResponse.body);
@@ -151,6 +172,7 @@ class _DashboardPageState extends State<DashboardPage> {
           _purposeOfVisits.forEach((key, value) {
             _purposeOfVisits[key] = 0;
           });
+
 
           List<dynamic> results = data['results'];
           results.forEach((entry) {
@@ -161,6 +183,7 @@ class _DashboardPageState extends State<DashboardPage> {
             }
           });
 
+
           setState(() {});
         } else {
           print('API returned status false');
@@ -169,9 +192,11 @@ class _DashboardPageState extends State<DashboardPage> {
         print('Failed to fetch purpose of visits: ${purposeOfVisitsResponse.statusCode}');
       }
 
+
       final scheduledPurposeOfVisitsUrl = 'http://192.168.1.100:3001/api/scheduled_visitors/purpose_count/$_hostId';
       final scheduledPurposeOfVisitsResponse = await http.get(Uri.parse(scheduledPurposeOfVisitsUrl));
       print(scheduledPurposeOfVisitsUrl); // Print the URL for debugging
+
 
       if (scheduledPurposeOfVisitsResponse.statusCode == 200) {
         final data = json.decode(scheduledPurposeOfVisitsResponse.body);
@@ -179,6 +204,7 @@ class _DashboardPageState extends State<DashboardPage> {
           _scheduledPurposeOfVisits.forEach((key, value) {
             _scheduledPurposeOfVisits[key] = 0;
           });
+
 
           List<dynamic> results = data['results'];
           results.forEach((entry) {
@@ -188,6 +214,7 @@ class _DashboardPageState extends State<DashboardPage> {
               _scheduledPurposeOfVisits[purpose] = count;
             }
           });
+
 
           setState(() {});
         } else {
@@ -200,6 +227,7 @@ class _DashboardPageState extends State<DashboardPage> {
       print('Error fetching data: $error');
     }
   }
+
 
   @override
   Widget build(BuildContext context) {
@@ -258,7 +286,10 @@ class _DashboardPageState extends State<DashboardPage> {
           IconButton(
             icon: Icon(Icons.logout),
             onPressed: () {
-              Navigator.pop(context);
+             
+             
+              _showLogoutConfirmationDialog(context);
+           
             },
           ),
         ],
@@ -306,6 +337,7 @@ class _DashboardPageState extends State<DashboardPage> {
                   context,
                   MaterialPageRoute(
                     builder: (context) => VisitorRequestsPage(
+
 
                        hostId: _hostId ?? '', VisitorRequestsPage: [],
                     ),
@@ -375,6 +407,7 @@ class _DashboardPageState extends State<DashboardPage> {
               ],
             ),
             SizedBox(height: 16),
+
 
             Row(
               children: [
@@ -538,7 +571,8 @@ class _DashboardPageState extends State<DashboardPage> {
               ],
             ),
 
-  
+
+ 
 SizedBox(height: 22),
                 Center(
   child: ElevatedButton.icon(
@@ -567,11 +601,12 @@ SizedBox(height: 22),
   ),
 ),
           ],
-          
+         
         ),
       ),
     );
   }
+
 
   Color _getPieChartColor(String purpose) {
     switch (purpose) {
@@ -588,6 +623,7 @@ SizedBox(height: 22),
     }
   }
 
+
   Future<void> _updateAvailabilityStatus(String status) async {
     try {
       final url = Uri.parse('http://192.168.1.100:3001/api/hosts/$_hostId');
@@ -602,6 +638,7 @@ SizedBox(height: 22),
         }),
       );
 
+
       if (response.statusCode == 200) {
         print('Status updated successfully');
       } else {
@@ -611,6 +648,7 @@ SizedBox(height: 22),
       print('Error updating status: $error');
     }
   }
+
 
   Widget _buildStatisticCard(String title, int count, Color color) {
     return Expanded(
@@ -646,6 +684,7 @@ SizedBox(height: 22),
     );
   }
 
+
   Icon _getStatusIcon(String status) {
     switch (status) {
       case 'Checked In':
@@ -663,6 +702,7 @@ SizedBox(height: 22),
     }
   }
 
+
   Future<Image?> _decodePhoto(String base64Photo) async {
     try {
       final decodedBytes = base64Decode(base64Photo);
@@ -673,3 +713,34 @@ SizedBox(height: 22),
     }
   }
 }
+ void _showLogoutConfirmationDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text("Logout Confirmation"),
+          content: Text("Are you sure you want to logout?"),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop(); // Dismiss the dialog
+              },
+              child: Text("Cancel"),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop(); // Dismiss the dialog
+                Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (context) => LoginScreen()),
+              );
+              },
+              child: Text("Logout"),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+

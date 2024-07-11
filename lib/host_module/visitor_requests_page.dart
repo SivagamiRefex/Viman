@@ -77,42 +77,45 @@ class _VisitorRequestsPageState extends State<VisitorRequestsPage> {
     _fetchVisitorRequests();
   }
 
-  Future<void> _fetchVisitorRequests() async {
-    final String url =
-        'http://192.168.1.100:3001/api/visitors/waiting-for-approval/${widget.hostId}';
-    print('Fetching data from URL: $url');
-    final response = await http.get(Uri.parse(url));
+ Future<void> _fetchVisitorRequests() async {
+  final String url =
+      'http://192.168.1.100:3001/api/visitors/waiting-for-approval/${widget.hostId}';
+  print('Fetching data from URL: $url');
+  final response = await http.get(Uri.parse(url));
 
-    if (response.statusCode == 200) {
-      try {
-        final Map<String, dynamic> responseData = json.decode(response.body);
-        if (responseData.containsKey('results') &&
-            responseData['results'] != null) {
-          final List<dynamic> visitorList = responseData['results'];
-          setState(() {
-            requests = visitorList
-                .map((data) => VisitorRequest.fromJson(data))
-                .toList();
-            _isLoading = false;
-          });
-        } else {
-          setState(() {
-            _isLoading = false;
-          });
-        }
-      } catch (e) {
-        print('Error decoding response: $e');
+  if (response.statusCode == 200) {
+    try {
+      final Map<String, dynamic> responseData = json.decode(response.body);
+      if (responseData.containsKey('results') &&
+          responseData['results'] != null) {
+        final List<dynamic> visitorList = responseData['results'];
+        setState(() {
+          requests = visitorList
+              .map((data) => VisitorRequest.fromJson(data))
+              .toList();
+          // Sort the list to display the newest entries first
+          requests.sort((a, b) => b.date.compareTo(a.date));
+          _isLoading = false;
+        });
+      } else {
         setState(() {
           _isLoading = false;
         });
       }
-    } else {
-      print('Failed to load data: ${response.statusCode}');
+    } catch (e) {
+      print('Error decoding response: $e');
       setState(() {
         _isLoading = false;
       });
     }
+  } else {
+    print('Failed to load data: ${response.statusCode}');
+    setState(() {
+      _isLoading = false;
+    });
   }
+}
+
 
   Future<void> updateVisitorApproval(String walkinId) async {
     final String url =

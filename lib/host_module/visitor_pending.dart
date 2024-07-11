@@ -41,45 +41,50 @@ class _VisitorPendingPageState extends State<VisitorPendingPage> {
     _timer.cancel();
   }
 
-  Future<void> _fetchPendingVisitors() async {
-    final String url = 'http://192.168.1.100:3001/api/scheduled-visitors/pending/${widget.hostId}';
-    print('Fetching data from URL: $url');
-    final response = await http.get(Uri.parse(url));
+Future<void> _fetchPendingVisitors() async {
+  final String url = 'http://192.168.1.100:3001/api/scheduled-visitors/pending/${widget.hostId}';
+  print('Fetching data from URL: $url');
+  final response = await http.get(Uri.parse(url));
 
-    if (response.statusCode == 200) {
-      try {
-        final responseData = json.decode(response.body);
-        
-        // If the response is a map, extract the relevant data
-        if (responseData is Map<String, dynamic> && responseData.containsKey('results')) {
-          setState(() {
-            _visitors = responseData['results'];
-            _isLoading = false;
-          });
-        } else if (responseData is List) {
-          setState(() {
-            _visitors = responseData;
-            _isLoading = false;
-          });
-        } else {
-          print('Unexpected JSON format: $responseData');
-          setState(() {
-            _isLoading = false;
-          });
-        }
-      } catch (e) {
-        print('Error decoding response: $e');
+  if (response.statusCode == 200) {
+    try {
+      final responseData = json.decode(response.body);
+      
+      // If the response is a map, extract the relevant data
+      if (responseData is Map<String, dynamic> && responseData.containsKey('results')) {
+        setState(() {
+          // Reverse the order to display new entries first
+          _visitors = List.from(responseData['results']).reversed.toList();
+          _isLoading = false;
+        });
+      } else if (responseData is List) {
+        setState(() {
+          // Reverse the order to display new entries first
+          _visitors = List.from(responseData).reversed.toList();
+          _isLoading = false;
+        });
+      } else {
+        print('Unexpected JSON format: $responseData');
         setState(() {
           _isLoading = false;
         });
       }
-    } else {
-      print('Failed to load data: ${response.statusCode}');
+    } catch (e) {
+      print('Error decoding response: $e');
       setState(() {
         _isLoading = false;
       });
     }
+  } else {
+    print('Failed to load data: ${response.statusCode}');
+    setState(() {
+      _isLoading = false;
+    });
   }
+}
+
+
+
 
   @override
   Widget build(BuildContext context) {

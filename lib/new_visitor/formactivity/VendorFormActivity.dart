@@ -1,9 +1,13 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:camera/camera.dart';
 import 'package:http/http.dart' as http;
 import '../nda_form.dart';
+import 'dart:math' as math;
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 
 class VendorFormActivity extends StatefulWidget {
   final String email;
@@ -16,7 +20,6 @@ class VendorFormActivity extends StatefulWidget {
 
 class _VendorFormActivityState extends State<VendorFormActivity> {
   CameraController? _controller;
-  bool _isCameraInitialized = false;
   Uint8List? _imageBytes;
 
   TextEditingController _nameController = TextEditingController();
@@ -29,6 +32,8 @@ class _VendorFormActivityState extends State<VendorFormActivity> {
   String _selectedIdProof = 'Aadhar Card';
 
   bool _isFormValid = false;
+  bool _isCameraOpen = false;
+  bool _isLoading = false;
 
   @override
   void initState() {
@@ -36,18 +41,25 @@ class _VendorFormActivityState extends State<VendorFormActivity> {
   }
 
   Future<void> _initializeCamera() async {
+    setState(() {
+      _isLoading = true;
+    });
+
     final cameras = await availableCameras();
-    if (cameras.isNotEmpty) {
-      _controller = CameraController(cameras[0], ResolutionPreset.high);
-      try {
-        await _controller!.initialize();
-        setState(() {
-          _isCameraInitialized = true;
-        });
-      } catch (e) {
-        print('Error initializing camera: $e');
-      }
+    final frontCamera = cameras.firstWhere((camera) => camera.lensDirection == CameraLensDirection.front);
+    _controller = CameraController(frontCamera, ResolutionPreset.high);
+    try {
+      await _controller!.initialize();
+      setState(() {
+        _isCameraOpen = true; // Set camera open state
+      });
+    } catch (e) {
+      print('Error initializing camera: $e');
     }
+  
+    setState(() {
+      _isLoading = false;
+    });
   }
 
   @override
@@ -67,14 +79,24 @@ class _VendorFormActivityState extends State<VendorFormActivity> {
       final imageBytes = await picture.readAsBytes();
       setState(() {
         _imageBytes = imageBytes;
+        _isCameraOpen = false; // Close camera after capturing image
       });
     } catch (e) {
       print('Error occurred while taking picture: $e');
+    } finally {
+      _controller?.dispose();
+      setState(() {
+        _controller = null;
+      });
     }
   }
 
   Future<void> _submitForm() async {
     if (_isFormValid && _imageBytes != null) {
+      setState(() {
+        _isLoading = true;
+      });
+
       // Convert image to base64
       String base64Image = base64Encode(_imageBytes!);
 
@@ -85,12 +107,15 @@ class _VendorFormActivityState extends State<VendorFormActivity> {
         'company_name': _companyNameController.text,
         'company_location': _companyLocationController.text,
         'photo': base64Image,
-        'id_proof_type': _selectedIdProof == 'Other' ? _otherIdProofController.text : _selectedIdProof,
+        'id_proof_type': _selectedIdProof == 'Other'
+            ? _otherIdProofController.text
+            : _selectedIdProof,
         'id_proof_no': _idProofNumberController.text,
       };
 
       // Construct API endpoint with email
-      String apiUrl = 'http://192.168.1.100:3001/api/visitors_master/updateByEmail/${widget.email}';
+      String apiUrl =
+          'http://192.168.1.100:3001/api/visitors_master/updateByEmail/${widget.email}';
 
       try {
         // Send PUT request to API
@@ -116,6 +141,10 @@ class _VendorFormActivityState extends State<VendorFormActivity> {
       } catch (e) {
         print('Error submitting data: $e');
       }
+
+      setState(() {
+        _isLoading = false;
+      });
     }
   }
 
@@ -131,121 +160,130 @@ class _VendorFormActivityState extends State<VendorFormActivity> {
     });
   }
 
-  Widget _buildCameraPreview() {
-    if (_isCameraInitialized) {
-      return Stack(
-        children: [
-          Container(
-            height: 300,
-            width: double.infinity,
-            color: Colors.grey[200],
-            child: _imageBytes != null
-                ? Image.memory(_imageBytes!, fit: BoxFit.cover)
-                : (_controller != null && _controller!.value.isInitialized)
-                    ? CameraPreview(_controller!)
-                    : Center(child: CircularProgressIndicator()),
-          ),
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: ElevatedButton(
-                onPressed: _takePicture,
-                child: Icon(Icons.camera_alt),
-              ),
-            ),
-          ),
-        ],
-      );
-    } else {
-      return Container();
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     print('Email in VendorFormActivity: ${widget.email}'); // Print email in terminal
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Vendor Form'),
+        title: Text('Discussion Form'),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            // Show Camera Button
-            ElevatedButton(
-              onPressed: () {
-                _initializeCamera();
-              },
-              child: Text('Show Camera'),
-            ),
-            SizedBox(height: 20),
-            // Camera Preview and Captured Image Display
-            _buildCameraPreview(),
-            SizedBox(height: 20),
-            // Form fields for user details
-            TextFormField(
-              controller: _nameController,
-              decoration: InputDecoration(labelText: 'Name'),
-              onChanged: (_) => _validateForm(),
-            ),
-            TextFormField(
-              controller: _phoneNumberController,
-              decoration: InputDecoration(labelText: 'Phone Number'),
-              keyboardType: TextInputType.phone,
-              onChanged: (_) => _validateForm(),
-            ),
-            TextFormField(
-              controller: _companyNameController,
-              decoration: InputDecoration(labelText: 'Company Name'),
-              onChanged: (_) => _validateForm(),
-            ),
-            TextFormField(
-              controller: _companyLocationController,
-              decoration: InputDecoration(labelText: 'Company Location'),
-              onChanged: (_) => _validateForm(),
-            ),
-            DropdownButtonFormField<String>(
-              value: _selectedIdProof,
-              items: ['Aadhar Card', 'Pan Card', 'Driving Licence', 'Voter ID', 'Other']
-                  .map((label) => DropdownMenuItem(
-                        child: Text(label),
-                        value: label,
-                      ))
-                  .toList(),
-              onChanged: (value) {
-                setState(() {
-                  _selectedIdProof = value!;
-                  _validateForm();
-                });
-              },
-              decoration: InputDecoration(labelText: 'ID Proof Name'),
-            ),
-            if (_selectedIdProof == 'Other')
-              TextFormField(
-                controller: _otherIdProofController,
-                decoration: InputDecoration(labelText: 'Specify Other ID Proof'),
-                onChanged: (_) => _validateForm(),
-              ),
-            TextFormField(
-              controller: _idProofNumberController,
-              decoration: InputDecoration(labelText: 'ID Proof Number'),
-              onChanged: (_) => _validateForm(),
-            ),
-            SizedBox(height: 20),
-            // Submit button (conditionally displayed)
-            if (_isFormValid)
-              ElevatedButton(
-                onPressed: _submitForm,
-                child: Text('Submit'),
-              ),
-            SizedBox(height: 20),
-          ],
+      body: _isLoading
+          ? Center(child: CircularProgressIndicator())
+          : Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    if (!_isCameraOpen) // Show "Take Picture" button if camera is closed
+                      ElevatedButton(
+                        onPressed: _initializeCamera,
+                        child: Text('Take Picture'),
+                      ),
+if (_isCameraOpen)
+  Stack(
+    alignment: Alignment.bottomCenter,
+    children: [
+      Transform.rotate(
+        angle: kIsWeb ? 0 : (Platform.isAndroid ? math.pi : 0),
+        child: AspectRatio(
+          aspectRatio: _controller!.value.aspectRatio,
+          child: CameraPreview(_controller!),
         ),
       ),
+      Positioned(
+        bottom: 16.0,
+        child: ElevatedButton.icon(
+          onPressed: _takePicture,
+          icon: Icon(Icons.camera_alt),
+          label: Text('Capture'),
+        ),
+      ),
+    ],
+  ),
+
+if (_imageBytes != null)
+  Container(
+    height: 300,
+    width: double.infinity,
+    child: Image.memory(
+      _imageBytes!,
+      fit: BoxFit.cover,
+    ),
+  ),
+
+if (_imageBytes != null && !_isCameraOpen) // Show form fields if image is captured and camera is closed
+  Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      TextFormField(
+        controller: _nameController,
+        decoration: InputDecoration(labelText: 'Name'),
+        onChanged: (_) => _validateForm(),
+      ),
+      TextFormField(
+        controller: _phoneNumberController,
+        decoration: InputDecoration(labelText: 'Phone Number'),
+        keyboardType: TextInputType.phone,
+        onChanged: (_) => _validateForm(),
+      ),
+      TextFormField(
+        controller: _companyNameController,
+        decoration: InputDecoration(labelText: 'Company Name'),
+        onChanged: (_) => _validateForm(),
+      ),
+      TextFormField(
+        controller: _companyLocationController,
+        decoration: InputDecoration(labelText: 'Company Location'),
+        onChanged: (_) => _validateForm(),
+      ),
+      DropdownButtonFormField<String>(
+        value: _selectedIdProof,
+        items: [
+          'Aadhar Card',
+          'Pan Card',
+          'Driving Licence',
+          'Voter ID',
+          'Other'
+        ]
+            .map((label) => DropdownMenuItem(
+                  child: Text(label),
+                  value: label,
+                ))
+            .toList(),
+        onChanged: (value) {
+          setState(() {
+            _selectedIdProof = value!;
+            _validateForm();
+          });
+        },
+        decoration: InputDecoration(labelText: 'ID Proof Name'),
+      ),
+      if (_selectedIdProof == 'Other')
+        TextFormField(
+          controller: _otherIdProofController,
+          decoration: InputDecoration(
+              labelText: 'Specify Other ID Proof'),
+          onChanged: (_) => _validateForm(),
+        ),
+      TextFormField(
+        controller: _idProofNumberController,
+        decoration: InputDecoration(labelText: 'ID Proof Number'),
+        onChanged: (_) => _validateForm(),
+      ),
+      SizedBox(height: 20),
+      if (_isFormValid)
+        ElevatedButton(
+          onPressed: _submitForm,
+          child: Text('Submit'),
+        ),
+    ],
+  ),
+                  ],
+                ),
+              ),
+            ),
     );
   }
 }
