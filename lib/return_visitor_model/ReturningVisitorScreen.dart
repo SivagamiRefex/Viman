@@ -61,41 +61,68 @@ class _ReturningVisitorScreenState extends State<ReturningVisitorScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isLargeScreen = MediaQuery.of(context).size.width > 600;
+
     return Scaffold(
       appBar: AppBar(
         title: Text('Returning Visitor'),
       ),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(20.0),
-          child: _isLoading
-              ? CircularProgressIndicator()
-              : Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    TextField(
-                      controller: _mobileController,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [
-                        LengthLimitingTextInputFormatter(10),
-                        FilteringTextInputFormatter.digitsOnly,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Positioned.fill(
+            child: Image.asset(
+              'assets/Enter-Email.jpg', // Replace with your background image path
+              fit: BoxFit.cover,
+            ),
+          ),
+          Center(
+            child: Padding(
+              padding: const EdgeInsets.all(20.0),
+              child: _isLoading
+                  ? CircularProgressIndicator()
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        TextField(
+                          controller: _mobileController,
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [
+                            LengthLimitingTextInputFormatter(10),
+                            FilteringTextInputFormatter.digitsOnly,
+                          ],
+                          decoration: InputDecoration(
+                            filled: true,
+                            fillColor: Colors.white.withOpacity(0.9),
+                            hintText: 'Enter Registered Mobile Number',
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8.0),
+                            ),
+                            prefixIcon: Icon(Icons.phone),
+                            contentPadding: EdgeInsets.symmetric(
+                                vertical: 16.0, horizontal: 16.0),
+                          ),
+                          style: TextStyle(fontSize: 18.0),
+                        ),
+                        SizedBox(height: 20),
+                        ElevatedButton(
+                          onPressed: () {
+                            String phone = _mobileController.text;
+                            _fetchVisitorData(phone);
+                          },
+                          style: ElevatedButton.styleFrom(
+                            padding: EdgeInsets.symmetric(
+                                horizontal: 30, vertical: 10),
+                            textStyle: TextStyle(fontSize: 20),
+                          ),
+                          child: Text('Proceed'),
+                        ),
                       ],
-                      decoration: InputDecoration(
-                        hintText: 'Enter Registered Mobile Number',
-                        border: OutlineInputBorder(),
-                      ),
                     ),
-                    SizedBox(height: 20),
-                    ElevatedButton(
-                      onPressed: () {
-                        String phone = _mobileController.text;
-                        _fetchVisitorData(phone);
-                      },
-                      child: Text('Proceed'),
-                    ),
-                  ],
-                ),
-        ),
+            ),
+          ),
+        ],
       ),
     );
   }

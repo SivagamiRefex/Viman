@@ -130,98 +130,109 @@ class _SelectHostPageState extends State<SelectHostPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Select Host Data'),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: SizedBox(
-              width: 200,
-              child: TextField(
-                onChanged: filterHosts,
-                decoration: InputDecoration(
-                  hintText: 'Search by name (min 3 characters)',
-                  border: OutlineInputBorder(),
-                ),
-              ),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          // Background image
+          Positioned.fill(
+            child: Image.asset(
+              'assets/Enter-Email.jpg', // Replace with your image path
+              fit: BoxFit.cover,
             ),
           ),
+          // Content on top of the background
+          LayoutBuilder(
+            builder: (context, constraints) {
+              return Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    // Search bar
+                    Container(
+                      width: constraints.maxWidth < 800 ? double.infinity : 400, // Adjust width based on screen size
+                      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                      child: TextField(
+                        onChanged: filterHosts,
+                        decoration: InputDecoration(
+                          hintText: 'Search by name (min 3 characters)',
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10.0),
+                            borderSide: BorderSide.none,
+                          ),
+                          filled: true,
+                          fillColor: Colors.white,
+                          contentPadding: EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10.0),
+                            borderSide: BorderSide(color: Colors.blue, width: 2.0),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10.0),
+                            borderSide: BorderSide(color: Colors.grey, width: 1.0),
+                          ),
+                          prefixIcon: Icon(Icons.search, color: Colors.grey),
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: 20),
+                    // List of hosts
+                    Expanded(
+                      child: filteredHosts.isEmpty
+                          ? Center(
+                              child: Text('Enter at least 3 characters to search'),
+                            )
+                          : ListView.builder(
+                              itemCount: filteredHosts.length,
+                              itemBuilder: (context, index) {
+                                return GestureDetector(
+                                  onTap: () => showConfirmationDialog(
+                                      context, filteredHosts[index].id, filteredHosts[index].name),
+                                  child: Container(
+                                    padding: EdgeInsets.all(8.0),
+                                    margin: EdgeInsets.symmetric(vertical: 4.0),
+                                    decoration: BoxDecoration(
+                                      border: Border.all(color: Colors.grey),
+                                      borderRadius: BorderRadius.circular(8.0),
+                                      color: Colors.white.withOpacity(0.8), // Semi-transparent background for cards
+                                    ),
+                                    child: constraints.maxWidth >= 600
+                                        ? Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text(
+                                                'Name: ${filteredHosts[index].name}',
+                                                style: TextStyle(fontWeight: FontWeight.bold),
+                                              ),
+                                              Text('Email: ${filteredHosts[index].email}'),
+                                              Text(
+                                                  'Department: ${filteredHosts[index].department}'),
+                                            ],
+                                          )
+                                        : Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                'Name: ${filteredHosts[index].name}',
+                                                style: TextStyle(fontWeight: FontWeight.bold),
+                                              ),
+                                              SizedBox(height: 4),
+                                              Text('Email: ${filteredHosts[index].email}'),
+                                              SizedBox(height: 4),
+                                              Text(
+                                                  'Department: ${filteredHosts[index].department}'),
+                                            ],
+                                          ),
+                                  ),
+                                );
+                              },
+                            ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
         ],
-      ),
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          if (filteredHosts.isEmpty) {
-            return Center(
-              child: Text('Enter at least 3 characters to search'),
-            );
-          } else if (constraints.maxWidth >= 600) {
-            // Laptop and tablet layout
-            return ListView.builder(
-              itemCount: filteredHosts.length,
-              itemBuilder: (context, index) {
-                return GestureDetector(
-                  onTap: () => showConfirmationDialog(
-                      context, filteredHosts[index].id, filteredHosts[index].name),
-                  child: Container(
-                    padding: EdgeInsets.all(8.0),
-                    margin: EdgeInsets.symmetric(vertical: 4.0),
-                    decoration: BoxDecoration(
-                      border: Border.all(color: Colors.grey),
-                      borderRadius: BorderRadius.circular(8.0),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Name: ${filteredHosts[index].name}',
-                          style: TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        Text('Email: ${filteredHosts[index].email}'),
-                        Text(
-                            'Department: ${filteredHosts[index].department}'),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            );
-          } else {
-            // Mobile layout
-            return ListView.builder(
-              itemCount: filteredHosts.length,
-              itemBuilder: (context, index) {
-                return GestureDetector(
-                  onTap: () => showConfirmationDialog(
-                      context, filteredHosts[index].id, filteredHosts[index].name),
-                  child: Container(
-                    padding: EdgeInsets.all(8.0),
-                    margin: EdgeInsets.symmetric(vertical: 4.0),
-                    width: double.infinity,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      border: Border.all(color: Colors.grey),
-                      borderRadius: BorderRadius.circular(8.0),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Name: ${filteredHosts[index].name}',
-                          style: TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        SizedBox(height: 4),
-                        Text('Email: ${filteredHosts[index].email}'),
-                        SizedBox(height: 4),
-                        Text(
-                            'Department: ${filteredHosts[index].department}'),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            );
-          }
-        },
       ),
     );
   }
