@@ -8,6 +8,7 @@ import 'scheduled_visits.dart';
 import 'walkin_approve.dart';
 import 'admin_dashboard.dart';
 import 'adminwelcome.dart';
+
 class Visitor {
   final String visitorName;
   final String visitorPhoto;
@@ -29,11 +30,11 @@ class Visitor {
 
   factory Visitor.fromJson(Map<String, dynamic> json, bool isApproved) {
     return Visitor(
-      visitorName: json['visitor_name'],
-      visitorPhoto: json['visitor_photo'],
-      hostName: json['host_name'],
-      hostProfile: json['host_profile'],
-      checkIn: DateTime.parse(json['check_in']),
+      visitorName: json['visitor_name'] ?? '',
+      visitorPhoto: json['visitor_photo'] ?? '',
+      hostName: json['host_name'] ?? '',
+      hostProfile: json['host_profile'] ?? '',
+      checkIn: DateTime.parse(json['check_in'] ?? DateTime.now().toIso8601String()),
       isApproved: isApproved,
       rejectionReason: json['host_reject_reason'] ?? '',
     );
@@ -46,7 +47,7 @@ class WalkInVisitsPage extends StatefulWidget {
 }
 
 class _WalkInVisitsPageState extends State<WalkInVisitsPage> {
-List<Visitor> approvedVisitors = [];
+  List<Visitor> approvedVisitors = [];
   List<Visitor> rejectedVisitors = [];
 
   @override
@@ -91,22 +92,6 @@ List<Visitor> approvedVisitors = [];
     }
   }
 
-  Future<Image?> decodePhoto(String base64Photo) async {
-    try {
-      if (base64Photo.startsWith('data:image')) {
-        base64Photo = base64Photo.split(',')[1];
-      }
-
-      base64Photo = base64Photo.replaceAll(RegExp(r'[^A-Za-z0-9+/=]'), '');
-      base64Photo = addPadding(base64Photo);
-      Uint8List bytes = base64Decode(base64Photo);
-      return Image.memory(bytes);
-    } catch (error) {
-      print('Error decoding base64 string: $error');
-      return null;
-    }
-  }
-
   String addPadding(String base64String) {
     int missingPadding = (4 - base64String.length % 4) % 4;
     return base64String.padRight(base64String.length + missingPadding, '=');
@@ -126,7 +111,8 @@ List<Visitor> approvedVisitors = [];
             },
           ),
         ),
-      ),    drawer: Drawer(
+      ),
+      drawer: Drawer(
         child: ListView(
           padding: EdgeInsets.zero,
           children: [
@@ -142,7 +128,7 @@ List<Visitor> approvedVisitors = [];
                 color: Colors.blue,
               ),
             ),
-              ListTile(
+            ListTile(
               leading: Icon(Icons.dashboard),
               title: Text('Admin Dashboard'),
               onTap: () {
@@ -205,7 +191,7 @@ List<Visitor> approvedVisitors = [];
           ],
         ),
       ),
-body: Container(
+      body: Container(
         padding: EdgeInsets.all(10.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -233,108 +219,107 @@ body: Container(
     );
   }
 
-  Widget buildApprovedVisitorCard(Visitor visitor) {
-    return FutureBuilder<Image?>(
-      future: decodePhoto(visitor.visitorPhoto),
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return Center(child: CircularProgressIndicator());
-        } else if (snapshot.hasError) {
-          return Center(child: Text('Error: ${snapshot.error}'));
-        } else if (snapshot.data != null) {
-          return Card(
-            color: Colors.green,
-            child: ListTile(
-              leading: snapshot.data!,
-              title: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    visitor.visitorName,
-                    style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
-                  ),
-                  Text(
-                    'was approved by ${visitor.hostName}',
-                    style: TextStyle(color: Colors.white),
-                  ),
-                ],
-              ),
-              subtitle: Text(
-                'Check-in: ${formatDateTime(visitor.checkIn)}',
-                style: TextStyle(color: Colors.white),
-              ),
-            ),
-          );
-        } else {
-          return Center(child: Text('Failed to load image'));
-        }
-      },
-    );
-  }
+  Future<Image?> decodePhoto(String base64Photo) async {
+  try {
+    if (base64Photo.isEmpty) {
+      return Image.asset('assets/default_profile.png');
+    }
 
-  Widget buildRejectedVisitorCard(Visitor visitor) {
-    return FutureBuilder<Image?>(
-      future: decodePhoto(visitor.visitorPhoto),
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return Center(child: CircularProgressIndicator());
-        } else if (snapshot.hasError) {
-          return Center(child: Text('Error: ${snapshot.error}'));
-        } else if (snapshot.data != null) {
-          return Card(
-            color: Colors.red,
-            child: ListTile(
-              leading: snapshot.data!,
-              title: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    visitor.visitorName,
-                    style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
-                  ),
-                  Text(
-                    'was rejected by ${visitor.hostName}',
-                    style: TextStyle(color: Colors.white),
-                  ),
-                ],
-              ),
-              trailing: IconButton(
-                icon: Icon(Icons.info_outline, color: Colors.yellow),
-                onPressed: () {
-                  showDialog(
-                    context: context,
-                    builder: (context) {
-                      return AlertDialog(
-                        title: Text('Rejection Reason'),
-                        content: Text(visitor.rejectionReason),
-                        actions: [
-                          TextButton(
-                            onPressed: () {
-                              Navigator.of(context).pop();
-                            },
-                            child: Text('Close'),
-                          ),
-                        ],
-                      );
-                    },
-                  );
-                },
-              ),
-              subtitle: Text(
-                'Check-in: ${formatDateTime(visitor.checkIn)}',
-                style: TextStyle(color: Colors.white),
-              ),
-            ),
-          );
-        } else {
-          return Center(child: Text('Failed to load image'));
-        }
-      },
-    );
-  }
+    if (base64Photo.startsWith('data:image')) {
+      base64Photo = base64Photo.split(',')[1];
+    }
 
-  String formatDateTime(DateTime dateTime) {
-    return '${dateTime.year}-${dateTime.month.toString().padLeft(2, '0')}-${dateTime.day.toString().padLeft(2, '0')} '
-        '${dateTime.hour.toString().padLeft(2, '0')}:${dateTime.minute.toString().padLeft(2, '0')} ${dateTime.hour < 12 ? 'AM' : 'PM'}';
+    base64Photo = base64Photo.replaceAll(RegExp(r'[^A-Za-z0-9+/=]'), '');
+    base64Photo = addPadding(base64Photo);
+    Uint8List bytes = base64Decode(base64Photo);
+    return Image.memory(bytes);
+  } catch (error) {
+    print('Error decoding base64 string: $error');
+    return Image.asset('assets/default_profile.png');
+  }
+}
+
+Widget buildApprovedVisitorCard(Visitor visitor) {
+  return FutureBuilder<Image?>(
+    future: decodePhoto(visitor.visitorPhoto),
+    builder: (context, snapshot) {
+      if (snapshot.connectionState == ConnectionState.waiting) {
+        return Center(child: CircularProgressIndicator());
+      } else if (snapshot.hasError) {
+        return Center(child: Text('Error: ${snapshot.error}'));
+      } else {
+        Image image = snapshot.data ?? Image.asset('assets/default_profile.png');
+        return Card(
+          color: Colors.green,
+          child: ListTile(
+            leading: image,
+            title: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  visitor.visitorName,
+                  style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
+                ),
+                Text(
+                  'was approved by ${visitor.hostName}',
+                  style: TextStyle(color: Colors.white),
+                ),
+              ],
+            ),
+            subtitle: Text(
+              'Check-in: ${formatDateTime(visitor.checkIn)}',
+              style: TextStyle(color: Colors.white),
+            ),
+          ),
+        );
+      }
+    },
+  );
+}
+
+Widget buildRejectedVisitorCard(Visitor visitor) {
+  return FutureBuilder<Image?>(
+    future: decodePhoto(visitor.visitorPhoto),
+    builder: (context, snapshot) {
+      if (snapshot.connectionState == ConnectionState.waiting) {
+        return Center(child: CircularProgressIndicator());
+      } else if (snapshot.hasError) {
+        return Center(child: Text('Error: ${snapshot.error}'));
+      } else {
+        Image image = snapshot.data ?? Image.asset('assets/default_profile.png');
+        return Card(
+          color: Colors.red,
+          child: ListTile(
+            leading: image,
+            title: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  visitor.visitorName,
+                  style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
+                ),
+                Text(
+                  'was rejected by ${visitor.hostName}',
+                  style: TextStyle(color: Colors.white),
+                ),
+              ],
+            ),
+            subtitle: Text(
+              'Check-in: ${formatDateTime(visitor.checkIn)}',
+              style: TextStyle(color: Colors.white),
+            ),
+            trailing: Text(
+              'Reason: ${visitor.rejectionReason}',
+              style: TextStyle(color: Colors.white),
+            ),
+          ),
+        );
+      }
+    },
+  );
+}
+
+String formatDateTime(DateTime dateTime) {
+    return '${dateTime.day}/${dateTime.month}/${dateTime.year} ${dateTime.hour}:${dateTime.minute}';
   }
 }

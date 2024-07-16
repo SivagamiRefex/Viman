@@ -67,7 +67,7 @@ Future<void> _fetchPendingApprovalVisitors() async {
 
   Future<void> _sendForApproval(String svId) async {
     final String url =
-        'http://192.168.1.100:3001/api/update/scheduledvisitors/$svId';
+        'http://192.168.1.100:3001/api/update/sendforapproval/scheduledvisitors/$svId';
     final Map<String, dynamic> body = {
       'send_for_approval': 1,
     };
@@ -124,121 +124,122 @@ Future<void> _fetchPendingApprovalVisitors() async {
         ),
       )
     : ListView.builder(
-        itemCount: _appointments.length,
-        itemBuilder: (context, index) {
-          final appointment = _appointments[index];
-          DateTime appointmentDate =
-              DateTime.parse(appointment['appointment_date']);
-          DateTime validTillDate = DateTime.parse(appointment['valid_till']);
-          DateFormat dateFormat = DateFormat('MMM dd, yyyy');
-          DateFormat timeFormat = DateFormat('hh:mm a');
+  itemCount: _appointments.length,
+  itemBuilder: (context, index) {
+    final appointment = _appointments[index];
+    DateTime appointmentDate = DateTime.parse(appointment['appointment_date']);
+    DateTime validTillDate = DateTime.parse(appointment['valid_till']);
+    
+    // Parse the time in 24-hour format from the appointment data
+    DateTime appointmentTime = DateFormat('HH:mm:ss').parse(appointment['appointment_time']);
 
-          return Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-            child: Card(
-              elevation: 5,
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'SV ID: ${appointment['id']}',
-                      style:
-                          TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                    ),
-                    SizedBox(height: 8),
-                    Text(
-                      'Visitor Name: ${appointment['visitor_name']}',
-                      style:
-                          TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                    ),
-                    SizedBox(height: 8),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Appointment Date:',
-                              style: TextStyle(fontWeight: FontWeight.bold),
-                            ),
-                            Text(
-                              dateFormat.format(appointmentDate),
-                            ),
-                          ],
-                        ),
-                        SizedBox(width: 24),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Valid Till Date:',
-                              style: TextStyle(fontWeight: FontWeight.bold),
-                            ),
-                            Text(
-                              dateFormat.format(validTillDate),
-                            ),
-                          ],
-                        ),
-                        SizedBox(width: 24),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Appointment Time:',
-                              style: TextStyle(fontWeight: FontWeight.bold),
-                            ),
-                            Text(
-                              timeFormat.format(appointmentDate),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 16),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        ElevatedButton(
-                          onPressed: () {
-                            _sendForApproval(appointment['id'].toString());
-                          },
-                          style: ButtonStyle(
-                            backgroundColor:
-                                MaterialStateProperty.all<Color>(Colors.green),
-                            foregroundColor:
-                                MaterialStateProperty.all<Color>(Colors.white),
-                          ),
-                          child: Text(
-                            'Send for Approval',
-                            style: TextStyle(color: Colors.white),
-                          ),
-                        ),
-                        SizedBox(width: 16),
-                        ElevatedButton(
-                          onPressed: () {
-                            _cancelAppointment(appointment['id'].toString());
-                          },
-                          style: ButtonStyle(
-                            backgroundColor:
-                                MaterialStateProperty.all<Color>(Colors.red),
-                            foregroundColor:
-                                MaterialStateProperty.all<Color>(Colors.white),
-                          ),
-                          child: Text(
-                            'Cancel',
-                            style: TextStyle(color: Colors.white),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+    DateFormat dateFormat = DateFormat('MMM dd, yyyy');
+    DateFormat timeFormat = DateFormat('h:mm a'); // Use 12-hour format with AM/PM
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+      child: Card(
+        elevation: 5,
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'SV ID: ${appointment['id']}',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
               ),
-            ),
-          );
+              SizedBox(height: 8),
+              Text(
+                'Visitor Name: ${appointment['visitor_name']}',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+              ),
+              SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Appointment Date:',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      Text(
+                        dateFormat.format(appointmentDate),
+                      ),
+                    ],
+                  ),
+                  SizedBox(width: 24),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Valid Till Date:',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      Text(
+                        dateFormat.format(validTillDate),
+                      ),
+                    ],
+                  ),
+                  SizedBox(width: 24),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Appointment Time:',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      Text(
+                        timeFormat.format(appointmentTime), // Display formatted time
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  ElevatedButton(
+                    onPressed: () {
+                      _sendForApproval(appointment['id'].toString());
+                    },
+                    style: ButtonStyle(
+                      backgroundColor:
+                          MaterialStateProperty.all<Color>(Colors.green),
+                      foregroundColor:
+                          MaterialStateProperty.all<Color>(Colors.white),
+                    ),
+                    child: Text(
+                      'Send for Approval',
+                      style: TextStyle(color: Colors.white),
+                    ),
+                  ),
+                  SizedBox(width: 16),
+                  ElevatedButton(
+                    onPressed: () {
+                      _cancelAppointment(appointment['id'].toString());
+                    },
+                    style: ButtonStyle(
+                      backgroundColor:
+                          MaterialStateProperty.all<Color>(Colors.red),
+                      foregroundColor:
+                          MaterialStateProperty.all<Color>(Colors.white),
+                    ),
+                    child: Text(
+                      'Cancel',
+                      style: TextStyle(color: Colors.white),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+                );
         },
       ),
     );

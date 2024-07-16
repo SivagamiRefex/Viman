@@ -50,7 +50,7 @@ class _EditVisitorDataPageState extends State<EditVisitorDataPage> {
     );
     if (response.statusCode == 200) {
       // Data updated successfully
-      Navigator.pop(context); // Navigate back to the previous screen
+      Navigator.pop(context, updatedData); // Pass updated data back to VisitorInfoScreen
     } else {
       // Error occurred while updating data
       showDialog(

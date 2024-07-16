@@ -9,10 +9,12 @@ import '../host_module/hostwelcome.dart';
 import 'superadminwelcome.dart';
 import 'admin_model/admin_dashboard.dart';
 
+
 class LoginScreen extends StatefulWidget {
   @override
   _LoginScreenState createState() => _LoginScreenState();
 }
+
 
 class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController _emailController = TextEditingController();
@@ -20,27 +22,34 @@ class _LoginScreenState extends State<LoginScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   bool _obscurePassword = true;
 
+
   Future<void> _login() async {
     final email = _emailController.text;
     final password = _passwordController.text;
 
+
     try {
       final response = await http.get(Uri.parse('http://192.168.1.100:3001/api/users'));
+
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
 
+
         if (data is Map<String, dynamic> && data['status'] == true) {
           final List<dynamic> users = data['results'];
+
 
           final user = users.firstWhere(
             (dynamic user) => user is Map<String, dynamic> && user['email'] == email,
             orElse: () => null,
           );
 
+
           if (user != null && user is Map<String, dynamic>) {
             final String? hashedPassword = user['password'] as String?;
             final passwordMatches = hashedPassword != null && BCrypt.checkpw(password, hashedPassword);
+
 
             if (passwordMatches) {
               print('Logged in user email: $email');
@@ -91,6 +100,7 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+
   void _showError(String message) {
     showDialog(
       context: context,
@@ -107,10 +117,12 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
+
   @override
   Widget build(BuildContext context) {
     final screenSize = MediaQuery.of(context).size;
     final isLargeScreen = screenSize.width > 600; // Define the threshold for large screens
+
 
     return Scaffold(
       appBar: AppBar(
@@ -132,7 +144,7 @@ class _LoginScreenState extends State<LoginScreen> {
             child: Padding(
               padding: const EdgeInsets.all(16.0),
               child: Card(
-                
+               
                 elevation: 8.0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16.0),
@@ -206,3 +218,7 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 }
+
+
+
+

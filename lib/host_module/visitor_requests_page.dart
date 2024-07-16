@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:math';
 import 'package:intl/intl.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 
 class VisitorRequest {
   final String photo;
@@ -13,7 +14,7 @@ class VisitorRequest {
   final String companyName;
   final String date;
   final String checkInTime;
-  final String walkinId; // New field to store Walkin ID
+  final String walkinId;
 
   VisitorRequest({
     required this.photo,
@@ -35,7 +36,7 @@ class VisitorRequest {
       companyName: json['visitor_company_name'] ?? '',
       date: _formatDate(json['date'] ?? ''),
       checkInTime: _formatDateTime(json['check_in'] ?? ''),
-      walkinId: json['id'].toString(), // Fetch and store the 'id' as Walkin ID
+      walkinId: json['id'].toString(),
     );
   }
 
@@ -48,10 +49,11 @@ class VisitorRequest {
     }
   }
 
-  static String _formatDateTime(String dateTime) {
+static String _formatDateTime(String dateTime) {
     try {
       DateTime dt = DateTime.parse(dateTime);
-      return DateFormat('dd-MM-yyyy HH:mm').format(dt);
+      String formattedTime = DateFormat('dd-MM-yyyy hh:mm a').format(dt);
+      return formattedTime;
     } catch (e) {
       return dateTime;
     }
@@ -77,52 +79,52 @@ class _VisitorRequestsPageState extends State<VisitorRequestsPage> {
     _fetchVisitorRequests();
   }
 
- Future<void> _fetchVisitorRequests() async {
-  final String url =
-      'http://192.168.1.100:3001/api/visitors/waiting-for-approval/${widget.hostId}';
-  print('Fetching data from URL: $url');
-  final response = await http.get(Uri.parse(url));
+  Future<void> _fetchVisitorRequests() async {
+    final String url =
+        'http://192.168.1.100:3001/api/visitors/waiting-for-approval/${widget.hostId}';
+    print('Fetching data from URL: $url');
+    final response = await http.get(Uri.parse(url));
 
-  if (response.statusCode == 200) {
-    try {
-      final Map<String, dynamic> responseData = json.decode(response.body);
-      if (responseData.containsKey('results') &&
-          responseData['results'] != null) {
-        final List<dynamic> visitorList = responseData['results'];
-        setState(() {
-          requests = visitorList
-              .map((data) => VisitorRequest.fromJson(data))
-              .toList();
-          // Sort the list to display the newest entries first
-          requests.sort((a, b) => b.date.compareTo(a.date));
-          _isLoading = false;
-        });
-      } else {
+    if (response.statusCode == 200) {
+      try {
+        final Map<String, dynamic> responseData = json.decode(response.body);
+        if (responseData.containsKey('results') &&
+            responseData['results'] != null) {
+          final List<dynamic> visitorList = responseData['results'];
+          setState(() {
+            // Add new requests to the beginning of the list
+            requests = visitorList
+                .map((data) => VisitorRequest.fromJson(data))
+                .toList()
+                .reversed
+                .toList();
+            _isLoading = false;
+          });
+        } else {
+          setState(() {
+            _isLoading = false;
+          });
+        }
+      } catch (e) {
+        print('Error decoding response: $e');
         setState(() {
           _isLoading = false;
         });
       }
-    } catch (e) {
-      print('Error decoding response: $e');
+    } else {
+      print('Failed to load data: ${response.statusCode}');
       setState(() {
         _isLoading = false;
       });
     }
-  } else {
-    print('Failed to load data: ${response.statusCode}');
-    setState(() {
-      _isLoading = false;
-    });
   }
-}
-
 
   Future<void> updateVisitorApproval(String walkinId) async {
     final String url =
-        'http://192.168.1.100:3001/api/update/visitors/$walkinId';
+        'http://192.168.1.100:3001/api/update/visitors/approval/$walkinId';
+         print('Fetching data from URL: $url');
 
     try {
-      // Generate a random alphanumeric token
       String randomToken = _generateRandomToken();
 
       final response = await http.put(Uri.parse(url), body: {
@@ -131,10 +133,17 @@ class _VisitorRequestsPageState extends State<VisitorRequestsPage> {
       });
 
       if (response.statusCode == 200) {
-        // Update local state after successful approval
         setState(() {
           requests.removeWhere((request) => request.walkinId == walkinId);
         });
+        Fluttertoast.showToast(
+          msg: "Approval has been sent to the admin",
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+          backgroundColor: Colors.green,
+          textColor: Colors.white,
+          fontSize: 16.0,
+        );
       } else {
         print('Failed to update visitor approval');
       }
@@ -144,8 +153,8 @@ class _VisitorRequestsPageState extends State<VisitorRequestsPage> {
   }
 
   String _generateRandomToken() {
-    const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
-    
+    const chars = '0123456789';
+
     final random = Random();
     return List.generate(6, (index) => chars[random.nextInt(chars.length)])
         .join();
@@ -169,7 +178,7 @@ class _VisitorRequestsPageState extends State<VisitorRequestsPage> {
                   });
                 },
                 decoration: InputDecoration(
-                  hintText: 'Enter reason for rejection (at least 5 words)',
+                  hintText: 'Enter reason for rejection (at least 5 letters)',
                 ),
               ),
               actions: [
@@ -179,7 +188,7 @@ class _VisitorRequestsPageState extends State<VisitorRequestsPage> {
                   },
                   child: Text('Cancel'),
                 ),
-                if (rejectionReason.trim().split(' ').length >= 5)
+                if (rejectionReason.trim().length >= 5)
                   TextButton(
                     onPressed: () {
                       Navigator.of(context).pop(rejectionReason);
@@ -193,36 +202,56 @@ class _VisitorRequestsPageState extends State<VisitorRequestsPage> {
       },
     );
 
-    if (rejectionReason.trim().split(' ').length >= 5) {
+    if (rejectionReason.trim().length >= 5) {
       await updateVisitorRejection(walkinId, rejectionReason);
     }
   }
-Future<void> updateVisitorRejection(String walkinId, String reason) async {
-  final String url = 'http://192.168.1.100:3001/api/update/visitors/$walkinId';
 
-  try {
-    final response = await http.put(
-      Uri.parse(url),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({
-        'host_reject': 1,
-        'host_reject_reason': reason,
-      }),
-    );
+  Future<void> updateVisitorRejection(String walkinId, String reason) async {
+    setState(() {
+      _isLoading = true; // Show loading indicator
+    });
 
-    if (response.statusCode == 200) {
-      // Remove the rejected request from local state
+    final String url = 'http://192.168.1.100:3001/api/update/visitors/rejection/$walkinId';
+     print('Fetching data from URL: $url');
+
+    try {
+      final response = await http.put(
+        Uri.parse(url),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'host_reject': 1,
+          'host_reject_reason': reason,
+        }),
+      );
+
+      if (response.statusCode == 200) {
+        setState(() {
+          requests.removeWhere((request) => request.walkinId == walkinId);
+          _isLoading = false; // Hide loading indicator
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Visitor request rejected'),
+            duration: Duration(seconds: 3),
+          ),
+        );
+      } else {
+        print('Failed to update visitor rejection. Status code: ${response.statusCode}');
+        print('Response body: ${response.body}');
+        setState(() {
+          _isLoading = false; // Hide loading indicator on error
+        });
+      }
+    } catch (e) {
+      print('Error updating visitor rejection: $e');
       setState(() {
-        requests.removeWhere((request) => request.walkinId == walkinId);
+        _isLoading = false; // Hide loading indicator on error
       });
-    } else {
-      print('Failed to update visitor rejection. Status code: ${response.statusCode}');
-      print('Response body: ${response.body}');
     }
-  } catch (e) {
-    print('Error updating visitor rejection: $e');
   }
-}  @override
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(

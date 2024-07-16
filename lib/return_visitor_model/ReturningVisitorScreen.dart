@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
+import 'package:fluttertoast/fluttertoast.dart';
 import 'VisitorInfoScreen.dart';
 
 class ReturningVisitorScreen extends StatefulWidget {
@@ -13,6 +14,7 @@ class _ReturningVisitorScreenState extends State<ReturningVisitorScreen> {
   TextEditingController _mobileController = TextEditingController();
   bool _isLoading = false;
   late Map<String, dynamic> _visitorData;
+  String _errorMessage = '';
 
   @override
   void initState() {
@@ -23,6 +25,7 @@ class _ReturningVisitorScreenState extends State<ReturningVisitorScreen> {
   Future<void> _fetchVisitorData(String phone) async {
     setState(() {
       _isLoading = true;
+      _errorMessage = '';
     });
     try {
       final response = await http.get(
@@ -30,32 +33,65 @@ class _ReturningVisitorScreenState extends State<ReturningVisitorScreen> {
       );
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        setState(() {
-          _visitorData = data['results'][0];
-          _isLoading = false;
-        });
-        // Navigate to new page or display data
-        if (_visitorData.isNotEmpty) {
+        if (data['results'].isNotEmpty) {
+          setState(() {
+            _visitorData = data['results'][0];
+            _isLoading = false;
+          });
+          // Navigate to new page or display data
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) => VisitorInfoScreen(visitorData: _visitorData),
+              builder: (context) => VisitorInfoScreen(
+                visitorData: _visitorData,
+                onEditComplete: () => _fetchVisitorData(phone), // Add this line
+              ),
             ),
+          );
+        } else {
+          // Handle no data found
+          setState(() {
+            _isLoading = false;
+            _errorMessage = 'You are a new visitor. Your phone number is not registered. Please do a new check-in.';
+          });
+          Fluttertoast.showToast(
+            msg: _errorMessage,
+            toastLength: Toast.LENGTH_LONG,
+            gravity: ToastGravity.BOTTOM,
+            backgroundColor: Colors.red,
+            textColor: Colors.white,
+            fontSize: 16.0,
           );
         }
       } else {
         // Handle error
         setState(() {
           _isLoading = false;
+          _errorMessage = 'Your Phone number is not registered , Please do New Check-in';
         });
-        print('Failed to fetch visitor data');
+        Fluttertoast.showToast(
+          msg: _errorMessage,
+          toastLength: Toast.LENGTH_LONG,
+          gravity: ToastGravity.BOTTOM,
+          backgroundColor: Colors.red,
+          textColor: Colors.white,
+          fontSize: 16.0,
+        );
       }
     } catch (error) {
       // Handle error
       setState(() {
         _isLoading = false;
+        _errorMessage = 'Error: $error';
       });
-      print('Error: $error');
+      Fluttertoast.showToast(
+        msg: _errorMessage,
+        toastLength: Toast.LENGTH_LONG,
+        gravity: ToastGravity.BOTTOM,
+        backgroundColor: Colors.red,
+        textColor: Colors.white,
+        fontSize: 16.0,
+      );
     }
   }
 
@@ -72,7 +108,7 @@ class _ReturningVisitorScreenState extends State<ReturningVisitorScreen> {
         children: [
           Positioned.fill(
             child: Image.asset(
-              'assets/Enter-Email.jpg', // Replace with your background image path
+              'assets/Enter-Email.jpg',
               fit: BoxFit.cover,
             ),
           ),
@@ -118,6 +154,18 @@ class _ReturningVisitorScreenState extends State<ReturningVisitorScreen> {
                           ),
                           child: Text('Proceed'),
                         ),
+                        if (_errorMessage.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 20.0),
+                            child: Text(
+                              _errorMessage,
+                              style: TextStyle(
+                                color: Colors.red,
+                                fontSize: 16.0,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
                       ],
                     ),
             ),

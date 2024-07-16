@@ -377,7 +377,7 @@ Widget _buildVisitorsTable(String title, List<Map<String, dynamic>> visitors, Co
                           children: [
                             CircleAvatar(
                               radius: 20,
-                              backgroundImage: photo != null ? MemoryImage(photo) : AssetImage('assets/LOGO_Refex.png') as ImageProvider,
+                              backgroundImage: photo != null ? MemoryImage(photo) : AssetImage('assets/default_profile.png') as ImageProvider,
                             ),
                             SizedBox(width: 10),
                             Expanded(child: Text(visitor['name'] ?? 'Unknown')),

@@ -1,16 +1,15 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
-
-import 'selecthost.dart';
 import 'edit_visitor_data_page.dart';
+import 'selecthost.dart';
 
 class VisitorInfoScreen extends StatelessWidget {
   final Map<String, dynamic> visitorData;
+  final VoidCallback onEditComplete;
 
-  VisitorInfoScreen({required this.visitorData});
+  VisitorInfoScreen({required this.visitorData, required this.onEditComplete});
 
   Future<Image?> _decodePhoto(String base64Photo) async {
     try {
@@ -88,13 +87,14 @@ class VisitorInfoScreen extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             ElevatedButton(
-                              onPressed: () {
-                                Navigator.push(
+                              onPressed: () async {
+                                await Navigator.push(
                                   context,
                                   MaterialPageRoute(
                                     builder: (context) => EditVisitorDataPage(visitorData: visitorData),
                                   ),
                                 );
+                                onEditComplete();
                               },
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.blue,

@@ -4,14 +4,17 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'OtpValidatorScreen.dart';
 
+
 class EmailScreen extends StatefulWidget {
   @override
   _EmailScreenState createState() => _EmailScreenState();
 }
 
+
 class _EmailScreenState extends State<EmailScreen> {
   final _emailController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
+
 
   Future<void> _checkEmailAndSendEmail() async {
     if (_formKey.currentState!.validate()) {
@@ -19,6 +22,7 @@ class _EmailScreenState extends State<EmailScreen> {
       final response = await http.get(
         Uri.parse('http://192.168.1.100:3001/api/getId/$email'),
       );
+
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
@@ -35,6 +39,7 @@ class _EmailScreenState extends State<EmailScreen> {
     }
   }
 
+
   Future<void> _sendEmail(String email) async {
     final token = _generateToken();
     final response = await http.post(
@@ -47,6 +52,7 @@ class _EmailScreenState extends State<EmailScreen> {
         'token': token,
       }),
     );
+
 
     if (response.statusCode == 201) {
       Navigator.push(
@@ -62,10 +68,12 @@ class _EmailScreenState extends State<EmailScreen> {
     }
   }
 
+
   String _generateToken() {
     var rng = Random();
     return (rng.nextInt(900000) + 100000).toString(); // Generates a 6 digit random number
   }
+
 
   @override
   Widget build(BuildContext context) {
@@ -133,6 +141,7 @@ class _EmailScreenState extends State<EmailScreen> {
     );
   }
 
+
   Widget _buildForm() {
     return Form(
       key: _formKey,
@@ -191,3 +200,6 @@ class _EmailScreenState extends State<EmailScreen> {
     );
   }
 }
+
+
+

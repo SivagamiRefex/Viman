@@ -14,7 +14,6 @@ class VisitorEditPopup extends StatefulWidget {
 }
 
 class _VisitorEditPopupState extends State<VisitorEditPopup> {
-  String selectedPurpose = '';
   String selectedFloor = '';
   String selectedIdCard = '';
 
@@ -29,7 +28,6 @@ class _VisitorEditPopupState extends State<VisitorEditPopup> {
   void updateVisitorDetails() async {
     // Prepare data for update
     Map<String, dynamic> updateData = {
-      'purpose_of_visit': selectedPurpose,
       'floor': selectedFloor,
       'visitor_card_no': selectedIdCard,
     };
@@ -123,27 +121,6 @@ class _VisitorEditPopupState extends State<VisitorEditPopup> {
               ),
               SizedBox(height: 16.0),
               ListTile(
-                leading: Icon(Icons.assignment),
-                title: Text('Purpose of Visit'),
-                trailing: DropdownButton<String>(
-                  value: selectedPurpose.isEmpty ? null : selectedPurpose,
-                  hint: Text('Select purpose'),
-                  onChanged: (String? newValue) {
-                    setState(() {
-                      selectedPurpose = newValue!;
-                    });
-                  },
-                  items: ['Meeting', 'Vendor', 'Interview', 'Discussion']
-                      .map<DropdownMenuItem<String>>((String value) {
-                    return DropdownMenuItem<String>(
-                      value: value,
-                      child: Text(value),
-                    );
-                  }).toList(),
-                ),
-              ),
-              if (selectedPurpose.isNotEmpty) SizedBox(height: 16.0),
-              ListTile(
                 leading: Icon(Icons.home),
                 title: Text('Floor Number'),
                 trailing: DropdownButton<String>(
@@ -188,7 +165,7 @@ class _VisitorEditPopupState extends State<VisitorEditPopup> {
               ElevatedButton(
                 onPressed: () {
                   // Validate if all fields are filled
-                  if (selectedPurpose.isNotEmpty && selectedFloor.isNotEmpty && selectedIdCard.isNotEmpty) {
+                  if (selectedFloor.isNotEmpty && selectedIdCard.isNotEmpty) {
                     updateVisitorDetails();
                   } else {
                     // Show a message or handle according to your app's logic

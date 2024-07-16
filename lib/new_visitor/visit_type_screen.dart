@@ -123,7 +123,7 @@ class _VisitTypeScreenState extends State<VisitTypeScreen> {
           'host_id': _hostId,
           'is_approved': '0',
           'host_reject': '0',
-
+          'purpose_of_visit': _selectedVisitType,
           'date': DateTime.now().toIso8601String(), // Capture current date
         };
 

@@ -97,100 +97,93 @@ Future<void> _fetchPendingVisitors() async {
           : _visitors.isEmpty
               ? Center(child: Text('No pending visitors'))
               : ListView.builder(
-                  itemCount: _visitors.length,
-                  itemBuilder: (context, index) {
-                    final visitor = _visitors[index];
-                    DateTime appointmentDate =
-                        DateTime.parse(visitor['appointment_date']);
-                    DateTime validTillDate =
-                        DateTime.parse(visitor['valid_till']);
-                    DateFormat dateFormat = DateFormat('MMM dd, yyyy');
-                    DateFormat timeFormat = DateFormat('hh:mm a');
+  itemCount: _visitors.length,
+  itemBuilder: (context, index) {
+    final visitor = _visitors[index];
+    DateTime appointmentDate = DateTime.parse(visitor['appointment_date']);
+    DateTime validTillDate = DateTime.parse(visitor['valid_till']);
+    
+    // Parse the time in 24-hour format from the appointment data
+    DateTime appointmentTime = DateFormat('HH:mm:ss').parse(visitor['appointment_time']);
 
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(
-                          vertical: 8, horizontal: 16),
-                      child: Card(
-                        elevation: 5,
-                        child: Padding(
-                          padding: const EdgeInsets.all(16.0),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(
-                                    'SV ID: ${visitor['id']}',
-                                    style: TextStyle(
-                                        fontWeight: FontWeight.bold, fontSize: 16),
-                                  ),
-                                  Icon(Icons.pending, color: Colors.orange),
-                                ],
-                              ),
-                              SizedBox(height: 8),
-                              Text(
-                                'Visitor Name: ${visitor['visitor_name']}',
-                                style: TextStyle(
-                                    fontWeight: FontWeight.bold, fontSize: 16),
-                              ),
-                              SizedBox(height: 8),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                children: [
-                                  Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        'Appointment Date:',
-                                        style: TextStyle(
-                                            fontWeight: FontWeight.bold),
-                                      ),
-                                      Text(
-                                        dateFormat.format(appointmentDate),
-                                      ),
-                                    ],
-                                  ),
-                                  SizedBox(width: 24),
-                                  Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        'Valid Till Date:',
-                                        style: TextStyle(
-                                            fontWeight: FontWeight.bold),
-                                      ),
-                                      Text(
-                                        dateFormat.format(validTillDate),
-                                      ),
-                                    ],
-                                  ),
-                                  SizedBox(width: 24),
-                                  Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        'Appointment Time:',
-                                        style: TextStyle(
-                                            fontWeight: FontWeight.bold),
-                                      ),
-                                      Text(
-                                        timeFormat.format(appointmentDate),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
+    DateFormat dateFormat = DateFormat('MMM dd, yyyy');
+    DateFormat timeFormat = DateFormat('h:mm a'); // Use 12-hour format with AM/PM
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+      child: Card(
+        elevation: 5,
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'SV ID: ${visitor['id']}',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                  ),
+                  Icon(Icons.pending, color: Colors.orange),
+                ],
+              ),
+              SizedBox(height: 8),
+              Text(
+                'Visitor Name: ${visitor['visitor_name']}',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+              ),
+              SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Appointment Date:',
+                        style: TextStyle(fontWeight: FontWeight.bold),
                       ),
-                    );
-                  },
-                ),
+                      Text(
+                        dateFormat.format(appointmentDate),
+                      ),
+                    ],
+                  ),
+                  SizedBox(width: 24),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Valid Till Date:',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      Text(
+                        dateFormat.format(validTillDate),
+                      ),
+                    ],
+                  ),
+                  SizedBox(width: 24),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Appointment Time:',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      Text(
+                        timeFormat.format(appointmentTime), // Display formatted time
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  },
+),
     );
   }
 }

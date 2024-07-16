@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
@@ -13,6 +12,7 @@ class VisitorLog {
   final String purposeOfVisit;
   final DateTime? checkIn;
   final DateTime? checkOut;
+  final String? rejectionReason;
 
   VisitorLog({
     required this.visitorPhoto,
@@ -23,6 +23,7 @@ class VisitorLog {
     required this.purposeOfVisit,
     this.checkIn,
     this.checkOut,
+    this.rejectionReason,
   });
 }
 
@@ -76,6 +77,7 @@ class _VisitorLogPageState extends State<VisitorLogPage> {
                   purposeOfVisit: data['purpose_of_visit'] ?? '',
                   checkIn: _parseDateTime(data['check_in']),
                   checkOut: _parseDateTime(data['check_out']),
+                  rejectionReason: data['host_reject_reason'] ?? 'No reason provided',
                 )),
             ...scheduledData.map((data) => VisitorLog(
                   visitorPhoto: _decodeBase64(data['visitor_photo'] ?? ''),
@@ -86,6 +88,7 @@ class _VisitorLogPageState extends State<VisitorLogPage> {
                   purposeOfVisit: data['purpose_of_visit'] ?? '',
                   checkIn: _parseDateTime(data['check_in']),
                   checkOut: _parseDateTime(data['check_out']),
+                  rejectionReason: data['rejected_reason'] ?? 'No reason provided',
                 )),
           ];
           _isLoading = false;
@@ -185,6 +188,9 @@ class _VisitorLogPageState extends State<VisitorLogPage> {
                       Expanded(
                           child: Text('Check-Out Time & Date',
                               style: TextStyle(fontWeight: FontWeight.bold))),
+                      Expanded(
+                          child: Text('Rejection Reason',
+                              style: TextStyle(fontWeight: FontWeight.bold))),
                     ],
                   ),
                 ),
@@ -210,9 +216,10 @@ class VisitorLogRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    bool hasRejectionReason = log.rejectionReason != 'No reason provided';
+
     return Container(
-      color:
-          log.inviteType == 'Scheduled' ? Colors.green[100] : Colors.orange[100],
+      color: hasRejectionReason ? Colors.red[100] : log.inviteType == 'Scheduled' ? Colors.green[100] : Colors.orange[100],
       child: Padding(
         padding: const EdgeInsets.all(8.0),
         child: Row(
@@ -279,6 +286,15 @@ class VisitorLogRow extends StatelessWidget {
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
+            Expanded(
+              child: Text(
+                log.rejectionReason ?? 'No reason provided',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: hasRejectionReason ? Colors.red : Colors.black,
+                ),
+              ),
+            ),
           ],
         ),
       ),
@@ -307,6 +323,11 @@ class VisitorLogRow extends StatelessWidget {
   }
 
   String _formatDateTime(DateTime dateTime) {
-    return '${dateTime.day}/${dateTime.month}/${dateTime.year}, ${dateTime.hour}:${dateTime.minute}';
+    return '${dateTime.day}/${dateTime.month}/${dateTime.year}, ${_formatTime(dateTime)}';
+  }
+
+  String _formatTime(DateTime dateTime) {
+    return '${dateTime.hour > 12 ? dateTime.hour - 12 : dateTime.hour}:${dateTime.minute.toString().padLeft(2, '0')} ${dateTime.hour >= 12 ? 'PM' : 'AM'}';
   }
 }
+

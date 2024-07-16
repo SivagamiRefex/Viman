@@ -348,7 +348,7 @@ Widget build(BuildContext context) {
 
 void _submitVisitorDetails() async {
   // Generate random token
-  String token = _generateToken(8);
+  String token = _generateToken(6);
 
   // Prepare data to send to API for insertion
   String apiUrl = 'http://192.168.1.100:3001/api/sv_masters';
@@ -561,8 +561,12 @@ String _formatTime(TimeOfDay time) {
 }
 
 String _generateToken(int length) {
-  const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
   Random rnd = Random();
-  return List.generate(length, (index) => chars[rnd.nextInt(chars.length)]).join();
+  // Generate random integer token with 6 digits
+  int min = 100000; // Minimum 6-digit number
+  int max = 999999; // Maximum 6-digit number
+  int randomNumber = min + rnd.nextInt(max - min);
+  return randomNumber.toString();
 }
+
 }
