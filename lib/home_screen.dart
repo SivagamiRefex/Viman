@@ -8,16 +8,13 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'welcome_screen.dart'; // Import the welcome screen
 
-
 class HomeScreen extends StatefulWidget {
   @override
   _HomeScreenState createState() => _HomeScreenState();
 }
 
-
 class _HomeScreenState extends State<HomeScreen> {
   final TextEditingController _tokenController = TextEditingController();
-
 
   Future<void> _checkToken() async {
     final token = _tokenController.text;
@@ -28,10 +25,8 @@ class _HomeScreenState extends State<HomeScreen> {
       return;
     }
 
-
     final url = Uri.parse('http://192.168.1.100:3001/api/find/scheduled-visitor/$token');
     final response = await http.get(url);
-
 
     if (response.statusCode == 200) {
       final data = json.decode(response.body);
@@ -53,7 +48,6 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     }
   }
-
 
   void _confirmLogout() {
     showDialog(
@@ -88,7 +82,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-
   void _confirmCheckout() {
     showDialog(
       context: context,
@@ -120,7 +113,6 @@ class _HomeScreenState extends State<HomeScreen> {
       },
     );
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -170,49 +162,42 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             Padding(
               padding: const EdgeInsets.all(8.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  Expanded(
-                    child: ElevatedButton.icon(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => ReturningVisitorScreen(),
-                          ),
-                        );
-                      },
-                      icon: Icon(Icons.person),
-                      label: Text('I am a returning\nvisitor here'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.grey,
-                        textStyle: TextStyle(fontSize: 14),
-                        minimumSize: Size(double.infinity, 60),
-                      ),
+              child: ElevatedButton.icon(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => ReturningVisitorScreen(),
                     ),
-                  ),
-                  SizedBox(width: 10),
-                  Expanded(
-                    child: ElevatedButton.icon(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => EmailScreen(),
-                          ),
-                        );
-                      },
-                      icon: Icon(Icons.person_add),
-                      label: Text('I am a new visitor\nwithout an appointment'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.grey,
-                        textStyle: TextStyle(fontSize: 14),
-                        minimumSize: Size(double.infinity, 60),
-                      ),
+                  );
+                },
+                icon: Icon(Icons.person),
+                label: Text('I am a returning\nvisitor here'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.grey,
+                  textStyle: TextStyle(fontSize: 14),
+                  minimumSize: Size(double.infinity, 60),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: ElevatedButton.icon(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => EmailScreen(),
                     ),
-                  ),
-                ],
+                  );
+                },
+                icon: Icon(Icons.person_add),
+                label: Text('I am a new visitor\nwithout an appointment'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.grey,
+                  textStyle: TextStyle(fontSize: 14),
+                  minimumSize: Size(double.infinity, 60),
+                ),
               ),
             ),
             Padding(
