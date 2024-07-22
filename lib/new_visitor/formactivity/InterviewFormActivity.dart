@@ -6,7 +6,7 @@ import 'package:camera/camera.dart';
 import 'package:http/http.dart' as http;
 import '../nda_form.dart';
 import 'dart:math' as math;
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/services.dart';
 
 
@@ -52,28 +52,34 @@ class _InterviewFormActivityState extends State<InterviewFormActivity> {
   }
 
 
-  Future<void> _initializeCamera() async {
-    setState(() {
-      _isLoading = true;
-    });
+Future<void> _initializeCamera() async {
+  setState(() {
+    _isLoading = true;
+  });
 
-
-    final cameras = await availableCameras();
-    final frontCamera = cameras.firstWhere((camera) => camera.lensDirection == CameraLensDirection.front);
-    _controller = CameraController(frontCamera, ResolutionPreset.high);
-    try {
-      await _controller!.initialize();
-      setState(() {
-        _isCameraOpen = true; // Set camera open state
-      });
-    } catch (e) {
-      print('Error initializing camera: $e');
+  final cameras = await availableCameras();
+  final frontCamera = cameras.firstWhere((camera) => camera.lensDirection == CameraLensDirection.front);
+  _controller = CameraController(frontCamera, ResolutionPreset.high);
+  try {
+    await _controller!.initialize();
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      // Apply rotation transformation only for Android tablets
+      if (MediaQuery.of(context).size.shortestSide >= 600) { // Check if the device is a tablet
+        _controller!.setZoomLevel(1); // Set zoom level to 1 to fix any zoom issues
+      }
     }
- 
     setState(() {
-      _isLoading = false;
+      _isCameraOpen = true; // Set camera open state
     });
+  } catch (e) {
+    print('Error initializing camera: $e');
   }
+
+  setState(() {
+    _isLoading = false;
+  });
+}
+
 
 
   @override
@@ -197,6 +203,10 @@ class _InterviewFormActivityState extends State<InterviewFormActivity> {
 
     switch (_selectedIdProof) {
       case 'Aadhar Card':
+        if (value.length != 12) {
+          return 'Enter a valid 12-digit Aadhar number';
+        }
+        break;
       case 'Driving Licence':
         if (value.length != 16) {
           return 'Enter a valid 16-digit number';
@@ -215,177 +225,182 @@ class _InterviewFormActivityState extends State<InterviewFormActivity> {
   }
 
 
-  @override
-  Widget build(BuildContext context) {
-    print('Email in InterviewFormActivity: ${widget.email}'); // Print email in terminal
+@override
+Widget build(BuildContext context) {
+  print('Email in DiscussionFormActivity: ${widget.email}'); // Print email in terminal
 
-
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('Discussion Form'),
-      ),
-      body: _isLoading
-          ? Center(child: CircularProgressIndicator())
-          : Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: SingleChildScrollView(
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      if (!_isCameraOpen) // Show "Take Picture" button if camera is closed
-                        ElevatedButton(
-                          onPressed: _initializeCamera,
-                          child: Text('Take Picture'),
-                        ),
-                      if (_isCameraOpen)
-                        Stack(
-                          alignment: Alignment.bottomCenter,
-                          children: [
-                            Transform.rotate(
-                              angle: kIsWeb ? 0 : (Platform.isAndroid ? math.pi : 0),
-                              child: AspectRatio(
-                                aspectRatio: _controller!.value.aspectRatio,
-                                child: CameraPreview(_controller!),
-                              ),
+  return Scaffold(
+    appBar: AppBar(
+      title: Text('Visitor'),
+    ),
+    body: _isLoading
+        ? Center(child: CircularProgressIndicator())
+        : Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: SingleChildScrollView(
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    if (!_isCameraOpen) // Show "Take Picture" button if camera is closed
+                      ElevatedButton(
+                        onPressed: _initializeCamera,
+                        child: Text('Take Picture'),
+                      ),
+                    if (_isCameraOpen)
+                      Stack(
+                        alignment: Alignment.bottomCenter,
+                        children: [
+                          Transform.rotate(
+                            angle: defaultTargetPlatform == TargetPlatform.android
+                                && MediaQuery.of(context).size.shortestSide >= 600
+                                ? -math.pi
+                                : 0,
+                            child: AspectRatio(
+                              
+                              aspectRatio: _controller!.value.aspectRatio,
+                              child: CameraPreview(_controller!),
                             ),
-                            Positioned(
-                              bottom: 16.0,
-                              child: ElevatedButton.icon(
-                                onPressed: _takePicture,
-                                icon: Icon(Icons.camera_alt),
-                                label: Text('Capture'),
-                              ),
-                            ),
-                          ],
-                        ),
-                      if (_imageBytes != null)
-                        Container(
-                          height: 300,
-                          width: double.infinity,
-                          child: Image.memory(
-                            _imageBytes!,
-                            fit: BoxFit.cover,
                           ),
+                          Positioned(
+                            bottom: 16.0,
+                            child: ElevatedButton.icon(
+                              onPressed: _takePicture,
+                              icon: Icon(Icons.camera_alt),
+                              label: Text('Capture'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    if (_imageBytes != null)
+                      Container(
+                        height: 300,
+                        width: double.infinity,
+                        child: Image.memory(
+                          _imageBytes!,
+                          fit: BoxFit.cover,
                         ),
-                      if (_imageBytes != null && !_isCameraOpen) // Show form fields if image is captured and camera is closed
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
+                      ),
+                    if (_imageBytes != null && !_isCameraOpen) // Show form fields if image is captured and camera is closed
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          TextFormField(
+                            controller: _nameController,
+                            decoration: InputDecoration(labelText: 'Name'),
+                            onChanged: (_) => _validateForm(),
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Name is required';
+                              }
+                              return null;
+                            },
+                          ),
+                          TextFormField(
+                            controller: _phoneNumberController,
+                            decoration: InputDecoration(labelText: 'Phone Number'),
+                            keyboardType: TextInputType.phone,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                              LengthLimitingTextInputFormatter(10),
+                            ],
+                            onChanged: (_) => _validateForm(),
+                            validator: _validatePhoneNumber,
+                          ),
+                          TextFormField(
+                            controller: _companyNameController,
+                            decoration: InputDecoration(labelText: 'Company Name'),
+                            onChanged: (_) => _validateForm(),
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Company name is required';
+                              }
+                              return null;
+                            },
+                          ),
+                          TextFormField(
+                            controller: _companyLocationController,
+                            decoration: InputDecoration(labelText: 'Company Location'),
+                            onChanged: (_) => _validateForm(),
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Company location is required';
+                              }
+                              return null;
+                            },
+                          ),
+                          DropdownButtonFormField<String>(
+                            value: _selectedIdProof,
+                            items: [
+                              'Aadhar Card',
+                              'Pan Card',
+                              'Driving Licence',
+                              'Voter ID',
+                              'Other'
+                            ]
+                                .map((label) => DropdownMenuItem(
+                                      child: Text(label),
+                                      value: label,
+                                    ))
+                                .toList(),
+                            onChanged: (value) {
+                              setState(() {
+                                _selectedIdProof = value!;
+                                _validateForm();
+                              });
+                            },
+                            decoration: InputDecoration(labelText: 'ID Proof Name'),
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'ID Proof type is required';
+                              }
+                              return null;
+                            },
+                          ),
+                          if (_selectedIdProof == 'Other')
                             TextFormField(
-                              controller: _nameController,
-                              decoration: InputDecoration(labelText: 'Name'),
+                              controller: _otherIdProofController,
+                              decoration: InputDecoration(labelText: 'Specify Other ID Proof'),
                               onChanged: (_) => _validateForm(),
                               validator: (value) {
                                 if (value == null || value.isEmpty) {
-                                  return 'Name is required';
+                                  return 'Please specify the ID Proof';
                                 }
                                 return null;
                               },
                             ),
-                            TextFormField(
-                              controller: _phoneNumberController,
-                              decoration: InputDecoration(labelText: 'Phone Number'),
-                              keyboardType: TextInputType.phone,
-                              inputFormatters: [
-                                FilteringTextInputFormatter.digitsOnly,
-                                LengthLimitingTextInputFormatter(10),
-                              ],
-                              onChanged: (_) => _validateForm(),
-                              validator: _validatePhoneNumber,
-                            ),
-                            TextFormField(
-                              controller: _companyNameController,
-                              decoration: InputDecoration(labelText: 'Company Name'),
-                              onChanged: (_) => _validateForm(),
-                              validator: (value) {
-                                if (value == null || value.isEmpty) {
-                                  return 'Company name is required';
-                                }
-                                return null;
-                              },
-                            ),
-                            TextFormField(
-                              controller: _companyLocationController,
-                              decoration: InputDecoration(labelText: 'Company Location'),
-                              onChanged: (_) => _validateForm(),
-                              validator: (value) {
-                                if (value == null || value.isEmpty) {
-                                  return 'Company location is required';
-                                }
-                                return null;
-                              },
-                            ),
-                            DropdownButtonFormField<String>(
-                              value: _selectedIdProof,
-                              items: [
-                                'Aadhar Card',
-                                'Pan Card',
-                                'Driving Licence',
-                                'Voter ID',
-                                'Other'
-                              ]
-                                  .map((label) => DropdownMenuItem(
-                                        child: Text(label),
-                                        value: label,
-                                      ))
-                                  .toList(),
-                              onChanged: (value) {
-                                setState(() {
-                                  _selectedIdProof = value!;
-                                  _validateForm();
-                                });
-                              },
-                              decoration: InputDecoration(labelText: 'ID Proof Name'),
-                              validator: (value) {
-                                if (value == null || value.isEmpty) {
-                                  return 'ID Proof type is required';
-                                }
-                                return null;
-                              },
-                            ),
-                            if (_selectedIdProof == 'Other')
-                              TextFormField(
-                                controller: _otherIdProofController,
-                                decoration: InputDecoration(labelText: 'Specify Other ID Proof'),
-                                onChanged: (_) => _validateForm(),
-                                validator: (value) {
-                                  if (value == null || value.isEmpty) {
-                                    return 'Please specify the ID Proof';
-                                  }
-                                  return null;
-                                },
+                          TextFormField(
+                            controller: _idProofNumberController,
+                            decoration: InputDecoration(labelText: 'ID Proof Number'),
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                              LengthLimitingTextInputFormatter(
+                                _selectedIdProof == 'Aadhar Card' ||
+                                _selectedIdProof == 'Driving Licence' ? 16 : 10,
                               ),
-                            TextFormField(
-                              controller: _idProofNumberController,
-                              decoration: InputDecoration(labelText: 'ID Proof Number'),
-                              keyboardType: TextInputType.number,
-                              inputFormatters: [
-                                FilteringTextInputFormatter.digitsOnly,
-                                LengthLimitingTextInputFormatter(
-                                  _selectedIdProof == 'Aadhar Card' ||
-                                  _selectedIdProof == 'Driving Licence' ? 16 : 10,
-                                ),
-                              ],
-                              onChanged: (_) => _validateForm(),
-                              validator: _validateIDProofNumber,
+                            ],
+                            onChanged: (_) => _validateForm(),
+                            validator: _validateIDProofNumber,
+                          ),
+                          SizedBox(height: 20),
+                          if (_isFormValid)
+                            ElevatedButton(
+                              onPressed: _submitForm,
+                              child: Text('Submit'),
                             ),
-                            SizedBox(height: 20),
-                            if (_isFormValid)
-                              ElevatedButton(
-                                onPressed: _submitForm,
-                                child: Text('Submit'),
-                              ),
-                          ],
-                        ),
-                    ],
-                  ),
+                        ],
+                      ),
+                  ],
                 ),
               ),
             ),
-    );
-  }
+          ),
+  );
+}
+
+
 }
 
 

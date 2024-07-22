@@ -100,58 +100,113 @@ class _IdGenerationPageState extends State<IdGenerationPage> {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('Today\'s Visitors'),
-      ),
-      body: Row(
-        children: [
-          // Left half for Walk-in Visitors
-          Expanded(
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: Row(
-                    children: [
-                      Icon(Icons.directions_walk, color: Colors.green), // Icon for walk-in visitors
-                      SizedBox(width: 8),
-                      Text(
-                        'Walk-in Visitors',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                      ),
-                    ],
+@override
+Widget build(BuildContext context) {
+  return Scaffold(
+    appBar: AppBar(
+      title: Text('Today\'s Visitors'),
+    ),
+    body: LayoutBuilder(
+      builder: (context, constraints) {
+        bool isMobile = constraints.maxWidth < 600;
+
+        return isMobile
+            ? Column(
+                children: [
+                  // For Walk-in Visitors
+                  Expanded(
+                    child: Column(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Row(
+                            children: [
+                              Icon(Icons.directions_walk, color: Colors.green),
+                              SizedBox(width: 8),
+                              Text(
+                                'Walk-in Visitors',
+                                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Expanded(child: buildVisitorList(walkInVisitors, Colors.lightGreen, Icons.directions_walk, true)),
+                      ],
+                    ),
                   ),
-                ),
-                Expanded(child: buildVisitorList(walkInVisitors, Colors.lightGreen, Icons.directions_walk, true)),
-              ],
-            ),
-          ),
-          // Right half for Invited Visitors
-          Expanded(
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: Row(
-                    children: [
-                      Icon(Icons.mail_outline, color: Colors.orange), // Icon for invited visitors
-                      SizedBox(width: 8),
-                      Text(
-                        'Invited Visitors',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                      ),
-                    ],
+                  // For Invited Visitors
+                  Expanded(
+                    child: Column(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Row(
+                            children: [
+                              Icon(Icons.mail_outline, color: Colors.orange),
+                              SizedBox(width: 8),
+                              Text(
+                                'Invited Visitors',
+                                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Expanded(child: buildVisitorList(invitedVisitors, Colors.orange, Icons.mail_outline, false)),
+                      ],
+                    ),
                   ),
-                ),
-                Expanded(child: buildVisitorList(invitedVisitors, Colors.orange, Icons.mail_outline, false)),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+                ],
+              )
+            : Row(
+                children: [
+                  // Left half for Walk-in Visitors
+                  Expanded(
+                    child: Column(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Row(
+                            children: [
+                              Icon(Icons.directions_walk, color: Colors.green),
+                              SizedBox(width: 8),
+                              Text(
+                                'Walk-in Visitors',
+                                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Expanded(child: buildVisitorList(walkInVisitors, Colors.lightGreen, Icons.directions_walk, true)),
+                      ],
+                    ),
+                  ),
+                  // Right half for Invited Visitors
+                  Expanded(
+                    child: Column(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Row(
+                            children: [
+                              Icon(Icons.mail_outline, color: Colors.orange),
+                              SizedBox(width: 8),
+                              Text(
+                                'Invited Visitors',
+                                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Expanded(child: buildVisitorList(invitedVisitors, Colors.orange, Icons.mail_outline, false)),
+                      ],
+                    ),
+                  ),
+                ],
+              );
+      },
+    ),
+  );
+}
+
+
 }

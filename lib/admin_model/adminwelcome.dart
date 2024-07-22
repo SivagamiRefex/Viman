@@ -6,8 +6,9 @@ import '../new_visitor/emailscreen.dart';
 import '../checkout_screen.dart';
 import '../return_visitor_model/ReturningVisitorScreen.dart';
 import 'id_generation_page.dart';
-
 import 'walkin_approve.dart';
+import 'mis_report.dart'; // Import the MIS Report Screen
+
 
 class WelcomeAdminHome extends StatelessWidget {
   @override
@@ -137,15 +138,24 @@ class WelcomeAdminHome extends StatelessWidget {
                 MaterialPageRoute(builder: (context) => CheckoutScreen()),
               );
             }),
+            SizedBox(height: 20.0), // Adjust vertical spacing
+            _buildButton(context, 'MIS Report', Icons.pie_chart, Colors.orangeAccent, () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => VisitorReportScreen()), // Navigate to MIS Report Screen
+              );
+            }),
           ],
         ),
       ),
     );
   }
 
+
   Widget _buildButton(BuildContext context, String text, IconData icon, Color color, Function() onTap) {
     double buttonWidth = MediaQuery.of(context).size.width < 600 ? 250.0 : 300.0;
     double buttonHeight = 100.0;
+
 
     return GestureDetector(
       onTap: onTap,
@@ -182,3 +192,6 @@ class WelcomeAdminHome extends StatelessWidget {
     );
   }
 }
+
+
+

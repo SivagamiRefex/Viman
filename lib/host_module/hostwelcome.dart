@@ -228,204 +228,392 @@ class _DashboardPageState extends State<DashboardPage> {
     }
   }
 
+@override
+Widget build(BuildContext context) {
+  // Determine if the screen size is mobile
+  bool isMobile = MediaQuery.of(context).size.width < 600;
+  final double deviceWidth = MediaQuery.of(context).size.width;
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Colors.indigo[300],
-        title: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            if (_hostProfileImage != null)
-              CircleAvatar(
-                radius: 20,
-                backgroundImage: _hostProfileImage!.image,
-              ),
-            SizedBox(width: 10),
-            Expanded(
-              // Wrap the Text widget with Expanded to prevent overflow
-              child: Text(
-                'Hi, ${_hostName ?? 'Hostname'}',
-                style: TextStyle(fontSize: 18),
-                overflow: TextOverflow.ellipsis,
-              ),
+  return Scaffold(
+    appBar: AppBar(
+      backgroundColor: Colors.indigo[300],
+      title: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          if (_hostProfileImage != null)
+            CircleAvatar(
+              radius: 20,
+              backgroundImage: _hostProfileImage!.image,
             ),
-            DropdownButton<String>(
-              hint: Text('Set your status'),
-              value: _selectedStatus,
-              items: <String>['Available', 'In a Meeting', 'On Leave'].map((String value) {
-                return DropdownMenuItem<String>(
-                  value: value,
-                  child: Row(
-                    children: <Widget>[
-                      _getStatusIcon(value),
-                      SizedBox(width: 10),
-                      Text(value),
-                    ],
-                  ),
-                );
-              }).toList(),
-              onChanged: (String? newValue) {
-                setState(() {
-                  _selectedStatus = newValue;
-                });
-                if (_selectedStatus != null) {
-                  _updateAvailabilityStatus(_selectedStatus!);
-                }
-              },
+          SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'Hi, ${_hostName ?? 'Hostname'}',
+              style: TextStyle(fontSize: 18),
+              overflow: TextOverflow.ellipsis,
             ),
-          ],
-        ),
-        foregroundColor: Colors.white,
-        actions: [
-          IconButton(
-            icon: Icon(Icons.notifications),
-            onPressed: () {},
           ),
-          IconButton(
-            icon: Icon(Icons.logout),
-            onPressed: () {
-             
-             
-              _showLogoutConfirmationDialog(context);
-           
+          DropdownButton<String>(
+            hint: Text('Set your status'),
+            value: _selectedStatus,
+            items: <String>['Available', 'In a Meeting', 'On Leave'].map((String value) {
+              return DropdownMenuItem<String>(
+                value: value,
+                child: Row(
+                  children: <Widget>[
+                    _getStatusIcon(value),
+                    SizedBox(width: 10),
+                    Text(value),
+                  ],
+                ),
+              );
+            }).toList(),
+            onChanged: (String? newValue) {
+              setState(() {
+                _selectedStatus = newValue;
+              });
+              if (_selectedStatus != null) {
+                _updateAvailabilityStatus(_selectedStatus!);
+              }
             },
           ),
         ],
       ),
-      drawer: Drawer(
-        child: ListView(
-          padding: EdgeInsets.zero,
-          children: <Widget>[
-            DrawerHeader(
-              decoration: BoxDecoration(
-                color: Colors.indigo[300],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (_hostProfileImage != null)
-                    CircleAvatar(
-                      radius: 30,
-                      backgroundImage: _hostProfileImage!.image,
-                    ),
-                  SizedBox(height: 10),
-                  Text(
-                    'Hi, ${_hostName ?? 'Hostname'}',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                    ),
-                  ),
-                  SizedBox(height: 4),
-                  Text(
-                    '${widget.userEmail}',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 14,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            ListTile(
-              leading: Icon(Icons.request_page),
-              title: Text('Visitor Requests'),
-              onTap: () {
-                 Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => VisitorRequestsPage(
-
-
-                       hostId: _hostId ?? '', VisitorRequestsPage: [],
-                    ),
-                  ),
-               );
-                 
-              },
-            ),
-            ListTile(
-              leading: Icon(Icons.history),
-              title: Text('Visit Log'),
-              onTap: () {
-                    Navigator.push(
-                      context,
-                        MaterialPageRoute(
-                            builder: (context) => VisitorLogPage(
-                              hostId: _hostId ?? '', VisitorLogPage: [],
-                    ),
-                  ),
-               );
-              },
-            ),
-            ListTile(
-              leading: Icon(Icons.event),
-              title: Text('Scheduled Appointments'),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => ScheduledAppointmentsPage(
-                      scheduledAppointments: [],
-                      hostId: _hostId,
-                    ),
-                  ),
-                );
-              },
-            ),
-            ListTile(
-              leading: Icon(Icons.event),
-              title: Text('Visitors Pending'),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => VisitorPendingPage(
-                      hostId: _hostId ?? '',
-                    ),
-                  ),
-                );
-              },
-            ),
-          ],
+      foregroundColor: Colors.white,
+      actions: [
+        IconButton(
+          icon: Icon(Icons.notifications),
+          onPressed: () {},
         ),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        IconButton(
+          icon: Icon(Icons.logout),
+          onPressed: () {
+            _showLogoutConfirmationDialog(context);
+          },
+        ),
+      ],
+    ),
+    drawer: Drawer(
+      child: ListView(
+        padding: EdgeInsets.zero,
+        children: <Widget>[
+          DrawerHeader(
+            decoration: BoxDecoration(
+              color: Colors.indigo[300],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildStatisticCard('Total Visitors', _totalVisitors, Colors.lightBlue),
-                _buildStatisticCard('Today\'s Visitors', _walkInsToday + _scheduledVisitorsToday, Colors.orange),
-                _buildStatisticCard('Walk-ins Today', _walkInsToday, Colors.purple),
-                _buildStatisticCard('Scheduled Visitors', _scheduledVisitorsToday, Colors.green),
+                if (_hostProfileImage != null)
+                  CircleAvatar(
+                    radius: 30,
+                    backgroundImage: _hostProfileImage!.image,
+                  ),
+                SizedBox(height: 10),
+                Text(
+                  'Hi, ${_hostName ?? 'Hostname'}',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                  ),
+                ),
+                SizedBox(height: 4),
+                Text(
+                  '${widget.userEmail}',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 14,
+                  ),
+                ),
               ],
             ),
-            SizedBox(height: 16),
-
-
-            Row(
+          ),
+          ListTile(
+            leading: Icon(Icons.request_page),
+            title: Text('Visitor Requests'),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => VisitorRequestsPage(
+                    hostId: _hostId ?? '',
+                    VisitorRequestsPage: [],
+                  ),
+                ),
+              );
+            },
+          ),
+          ListTile(
+            leading: Icon(Icons.history),
+            title: Text('Visit Log'),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => VisitorLogPage(
+                    hostId: _hostId ?? '',
+                    VisitorLogPage: [],
+                  ),
+                ),
+              );
+            },
+          ),
+          ListTile(
+            leading: Icon(Icons.event),
+            title: Text('Scheduled Appointments'),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => ScheduledAppointmentsPage(
+                    scheduledAppointments: [],
+                    hostId: _hostId,
+                  ),
+                ),
+              );
+            },
+          ),
+          ListTile(
+            leading: Icon(Icons.event),
+            title: Text('Visitors Pending'),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => VisitorPendingPage(
+                    hostId: _hostId ?? '',
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    ),
+    body: Padding(
+  padding: const EdgeInsets.all(16.0),
+  child: SingleChildScrollView(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (isMobile) ...[
+          Container(
+            width: deviceWidth - 32, // Subtract padding
+            child: _buildStatisticCard('Total Visitors', _totalVisitors, Colors.lightBlue),
+          ),
+          SizedBox(height: 16),
+          Container(
+            width: deviceWidth - 32, // Subtract padding
+            child: _buildStatisticCard('Today\'s Visitors', _walkInsToday + _scheduledVisitorsToday, Colors.orange),
+          ),
+          SizedBox(height: 16),
+          Container(
+            width: deviceWidth - 32, // Subtract padding
+            child: _buildStatisticCard('Walk-ins Today', _walkInsToday, Colors.purple),
+          ),
+          SizedBox(height: 16),
+          Container(
+            width: deviceWidth - 32, // Subtract padding
+            child: _buildStatisticCard('Scheduled Visitors', _scheduledVisitorsToday, Colors.green),
+          ),
+        ] else ...[
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: _buildStatisticCard('Total Visitors', _totalVisitors, Colors.lightBlue),
+              ),
+              SizedBox(width: 16),
+              Expanded(
+                child: _buildStatisticCard('Today\'s Visitors', _walkInsToday + _scheduledVisitorsToday, Colors.orange),
+              ),
+              SizedBox(width: 16),
+              Expanded(
+                child: _buildStatisticCard('Walk-ins Today', _walkInsToday, Colors.purple),
+              ),
+              SizedBox(width: 16),
+              Expanded(
+                child: _buildStatisticCard('Scheduled Visitors', _scheduledVisitorsToday, Colors.green),
+              ),
+            ],
+          ),
+        ],
+        SizedBox(height: 16),
+        if (isMobile) ...[
+          Container(
+            constraints: BoxConstraints(maxWidth: deviceWidth - 32, maxHeight: 330),
+            decoration: BoxDecoration(
+              border: Border.all(color: Colors.grey),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            padding: EdgeInsets.all(8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
                 Expanded(
-                  child: Container(
-                    constraints: BoxConstraints(maxWidth: 400, maxHeight: 400),
-                    decoration: BoxDecoration(
-                      border: Border.all(color: Colors.grey),
-                      borderRadius: BorderRadius.circular(10),
+                  child: SizedBox(
+                    width: double.infinity, // Ensures it takes full width
+                    child: _purposeOfVisits.isNotEmpty
+                        ? PieChart(
+                            PieChartData(
+                              sections: _purposeOfVisits.keys.map((purpose) {
+                                return PieChartSectionData(
+                                  value: _purposeOfVisits[purpose]!.toDouble(),
+                                  title: '${_purposeOfVisits[purpose]} - $purpose',
+                                  radius: 120,
+                                  color: _getPieChartColor(purpose),
+                                  titleStyle: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white,
+                                  ),
+                                  showTitle: true,
+                                );
+                              }).toList(),
+                              sectionsSpace: 4,
+                              centerSpaceRadius: 2,
+                              borderData: FlBorderData(
+                                show: false,
+                              ),
+                            ),
+                          )
+                        : Center(child: Text('No data to display')), // Display message if no data
+                  ),
+                ),
+                SizedBox(height: 16),
+                Padding(
+                  padding: const EdgeInsets.only(left: 8.0),
+                  child: Text(
+                    'Walk-in Visitors Purpose of Visits:',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
                     ),
-                    padding: EdgeInsets.all(8),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        SizedBox(
-                          height: 300,
-                          width: 300,
+                  ),
+                ),
+                SizedBox(height: 4),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  children: _purposeOfVisits.keys.map((purpose) {
+                    return Container(
+                      padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                      margin: EdgeInsets.symmetric(horizontal: 4),
+                      decoration: BoxDecoration(
+                        color: _getPieChartColor(purpose),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Text(
+                        '$purpose: ${_purposeOfVisits[purpose]}',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(height: 16),
+          Container(
+            constraints: BoxConstraints(maxWidth: deviceWidth - 32, maxHeight: 330),
+            decoration: BoxDecoration(
+              border: Border.all(color: Colors.grey),
+              borderRadius: BorderRadius.circular(4),
+            ),
+            padding: EdgeInsets.all(4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Expanded(
+                  child: SizedBox(
+                    width: double.infinity, // Ensures it takes full width
+                    child: _scheduledPurposeOfVisits.isNotEmpty
+                        ? PieChart(
+                            PieChartData(
+                              sections: _scheduledPurposeOfVisits.keys.map((purpose) {
+                                return PieChartSectionData(
+                                  value: _scheduledPurposeOfVisits[purpose]!.toDouble(),
+                                  title: '${_scheduledPurposeOfVisits[purpose]} - $purpose',
+                                  radius: 120,
+                                  color: _getPieChartColor(purpose),
+                                  titleStyle: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white,
+                                  ),
+                                  showTitle: true,
+                                );
+                              }).toList(),
+                              sectionsSpace: 4,
+                              centerSpaceRadius: 2,
+                              borderData: FlBorderData(
+                                show: false,
+                              ),
+                            ),
+                          )
+                        : Center(child: Text('No data to display')), // Display message if no data
+                  ),
+                ),
+                SizedBox(height: 16),
+                Padding(
+                  padding: const EdgeInsets.only(left: 8.0),
+                  child: Text(
+                    'Scheduled Visitors Purpose of Visits:',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                SizedBox(height: 4),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  children: _scheduledPurposeOfVisits.keys.map((purpose) {
+                    return Container(
+                      padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                      margin: EdgeInsets.symmetric(horizontal: 4),
+                      decoration: BoxDecoration(
+                        color: _getPieChartColor(purpose),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Text(
+                        '$purpose: ${_scheduledPurposeOfVisits[purpose]}',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ],
+            ),
+          ),
+        ] else ...[
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Container(
+                  constraints: BoxConstraints(maxWidth: deviceWidth / 2 - 32, maxHeight: 330),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: Colors.grey),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  padding: EdgeInsets.all(8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Expanded(
+                        child: SizedBox(
+                          width: double.infinity, // Ensures it takes full width
                           child: _purposeOfVisits.isNotEmpty
                               ? PieChart(
                                   PieChartData(
@@ -433,7 +621,7 @@ class _DashboardPageState extends State<DashboardPage> {
                                       return PieChartSectionData(
                                         value: _purposeOfVisits[purpose]!.toDouble(),
                                         title: '${_purposeOfVisits[purpose]} - $purpose',
-                                        radius: 150,
+                                        radius: 120,
                                         color: _getPieChartColor(purpose),
                                         titleStyle: TextStyle(
                                           fontSize: 12,
@@ -452,59 +640,60 @@ class _DashboardPageState extends State<DashboardPage> {
                                 )
                               : Center(child: Text('No data to display')), // Display message if no data
                         ),
-                        SizedBox(height: 16),
-                        Padding(
-                          padding: const EdgeInsets.only(left: 8.0),
-                          child: Text(
-                            'Walk-in Visitors Purpose of Visits:',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
-                            ),
+                      ),
+                      SizedBox(height: 16),
+                      Padding(
+                        padding: const EdgeInsets.only(left: 8.0),
+                        child: Text(
+                          'Walk-in Visitors Purpose of Visits:',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
-                        SizedBox(height: 4),
-                        Wrap(
-                          alignment: WrapAlignment.center,
-                          children: _purposeOfVisits.keys.map((purpose) {
-                            return Container(
-                              padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                              margin: EdgeInsets.symmetric(horizontal: 4),
-                              decoration: BoxDecoration(
-                                color: _getPieChartColor(purpose),
-                                borderRadius: BorderRadius.circular(4),
+                      ),
+                      SizedBox(height: 4),
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        children: _purposeOfVisits.keys.map((purpose) {
+                          return Container(
+                            padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                            margin: EdgeInsets.symmetric(horizontal: 4),
+                            decoration: BoxDecoration(
+                              color: _getPieChartColor(purpose),
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: Text(
+                              '$purpose: ${_purposeOfVisits[purpose]}',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
                               ),
-                              child: Text(
-                                '$purpose: ${_purposeOfVisits[purpose]}',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            );
-                          }).toList(),
-                        ),
-                      ],
-                    ),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    ],
                   ),
                 ),
-                SizedBox(width: 16),
-                Expanded(
-                  child: Container(
-                    constraints: BoxConstraints(maxWidth: 400, maxHeight: 400),
-                    decoration: BoxDecoration(
-                      border: Border.all(color: Colors.grey),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    padding: EdgeInsets.all(8),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        SizedBox(
-                          height: 300,
-                          width: 300,
+              ),
+              SizedBox(width: 16),
+              Expanded(
+                child: Container(
+                  constraints: BoxConstraints(maxWidth: deviceWidth / 2 - 32, maxHeight: 330),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: Colors.grey),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  padding: EdgeInsets.all(4),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Expanded(
+                        child: SizedBox(
+                          width: double.infinity, // Ensures it takes full width
                           child: _scheduledPurposeOfVisits.isNotEmpty
                               ? PieChart(
                                   PieChartData(
@@ -512,7 +701,7 @@ class _DashboardPageState extends State<DashboardPage> {
                                       return PieChartSectionData(
                                         value: _scheduledPurposeOfVisits[purpose]!.toDouble(),
                                         title: '${_scheduledPurposeOfVisits[purpose]} - $purpose',
-                                        radius: 150,
+                                        radius: 120,
                                         color: _getPieChartColor(purpose),
                                         titleStyle: TextStyle(
                                           fontSize: 12,
@@ -531,49 +720,48 @@ class _DashboardPageState extends State<DashboardPage> {
                                 )
                               : Center(child: Text('No data to display')), // Display message if no data
                         ),
-                        SizedBox(height: 16),
-                        Padding(
-                          padding: const EdgeInsets.only(left: 8.0),
-                          child: Text(
-                            'Scheduled Visitors Purpose of Visits:',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
-                            ),
+                      ),
+                      SizedBox(height: 16),
+                      Padding(
+                        padding: const EdgeInsets.only(left: 8.0),
+                        child: Text(
+                          'Scheduled Visitors Purpose of Visits:',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
-                        SizedBox(height: 4),
-                        Wrap(
-                          alignment: WrapAlignment.center,
-                          children: _scheduledPurposeOfVisits.keys.map((purpose) {
-                            return Container(
-                              padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                              margin: EdgeInsets.symmetric(horizontal: 4),
-                              decoration: BoxDecoration(
-                                color: _getPieChartColor(purpose),
-                                borderRadius: BorderRadius.circular(4),
+                      ),
+                      SizedBox(height: 4),
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        children: _scheduledPurposeOfVisits.keys.map((purpose) {
+                          return Container(
+                            padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                            margin: EdgeInsets.symmetric(horizontal: 4),
+                            decoration: BoxDecoration(
+                              color: _getPieChartColor(purpose),
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: Text(
+                              '$purpose: ${_scheduledPurposeOfVisits[purpose]}',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
                               ),
-                              child: Text(
-                                '$purpose: ${_scheduledPurposeOfVisits[purpose]}',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            );
-                          }).toList(),
-                        ),
-                      ],
-                    ),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            ),
-
-
- 
-SizedBox(height: 22),
+              ),
+            ],
+          ),
+        ],
+        SizedBox(height: 22),
                 Center(
   child: ElevatedButton.icon(
     onPressed: () {
@@ -600,13 +788,12 @@ SizedBox(height: 22),
     ),
   ),
 ),
-          ],
-         
-        ),
-      ),
-    );
-  }
-
+      ],
+    ),
+  ),
+),
+);
+}
 
   Color _getPieChartColor(String purpose) {
     switch (purpose) {
@@ -622,6 +809,7 @@ SizedBox(height: 22),
         return Colors.grey;
     }
   }
+
 
 
   Future<void> _updateAvailabilityStatus(String status) async {
@@ -742,5 +930,3 @@ SizedBox(height: 22),
       },
     );
   }
-
-

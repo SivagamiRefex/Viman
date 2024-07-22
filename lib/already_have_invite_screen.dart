@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 import 'package:camera/camera.dart';
-import 'saftyvideo/SafetyQuestions.dart';
-import 'saftyvideo/safety_guidance_video_page.dart'; // Import the SafetyQuestions.dart
+import 'nda_form_for_scheduled_visitor.dart';
+
 
 class AlreadyHaveInviteScreen extends StatefulWidget {
   final Map<String, dynamic> visitorData;
-  final String token; // Add token parameter
+  final String token;
 
   AlreadyHaveInviteScreen({required this.visitorData, required this.token}); // Update constructor
 
@@ -34,17 +34,29 @@ class _AlreadyHaveInviteScreenState extends State<AlreadyHaveInviteScreen> {
   }
 
   Future<void> _initializeCamera() async {
-    final cameras = await availableCameras();
-    if (cameras.isNotEmpty) {
-      _controller = CameraController(cameras[0], ResolutionPreset.high);
-      try {
-        await _controller!.initialize();
-        setState(() {
-          _isCameraInitialized = true;
-        });
-      } catch (e) {
-        print('Error initializing camera: $e');
+    try {
+      final cameras = await availableCameras();
+
+      for (var camera in cameras) {
+        print('Camera: ${camera.lensDirection}');
       }
+
+      final frontCamera = cameras.firstWhere(
+        (camera) => camera.lensDirection == CameraLensDirection.front,
+        orElse: () => cameras.first,
+      );
+
+      print('Using camera: ${frontCamera.lensDirection}');
+
+      _controller = CameraController(frontCamera, ResolutionPreset.high);
+
+      await _controller!.initialize();
+
+      setState(() {
+        _isCameraInitialized = true;
+      });
+    } catch (e) {
+      print('Error initializing camera: $e');
     }
   }
 
@@ -158,7 +170,7 @@ class _AlreadyHaveInviteScreenState extends State<AlreadyHaveInviteScreen> {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => SafetyGuidanceVideoPage(),
+            builder: (context) => NDAFormPage(token: widget.token),
           ),
         );
       } else {
@@ -258,6 +270,7 @@ class _AlreadyHaveInviteScreenState extends State<AlreadyHaveInviteScreen> {
                   onChanged: (value) {
                     setState(() {
                       _selectedIdProof = value!;
+                      _idProofNumberController.clear(); // Clear the controller when changing the ID Proof
                       _validateForm();
                     });
                   },
@@ -273,20 +286,24 @@ class _AlreadyHaveInviteScreenState extends State<AlreadyHaveInviteScreen> {
                   controller: _idProofNumberController,
                   decoration: InputDecoration(labelText: 'ID Proof Number'),
                   onChanged: (_) => _validateForm(),
+                  maxLength: _selectedIdProof == 'Aadhar Card'
+                      ? 12
+                      : _selectedIdProof == 'Pan Card' || _selectedIdProof == 'Voter ID'
+                          ? 10
+                          : _selectedIdProof == 'Driving Licence'
+                              ? 15
+                              : null,
                 ),
-                SizedBox(height: 20),
+                SizedBox(height: 10),
                 ElevatedButton(
-                  onPressed: _isFormValid
-                      ? () async {
-                          await _updateVisitorDetails();
-                        }
-                      : null,
-                  child: Text('Proceed'),
+                  onPressed: _isFormValid ? _updateVisitorDetails : null,
+                  child: Text('Update and Approve'),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Color(0xFF6C0BA9), // Set button color
+                    foregroundColor: Colors.white, backgroundColor: Color(0xFF6C0BA9),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8.0),
+                      borderRadius: BorderRadius.circular(15.0),
                     ),
+                    padding: EdgeInsets.symmetric(vertical: 15),
                   ),
                 ),
               ],

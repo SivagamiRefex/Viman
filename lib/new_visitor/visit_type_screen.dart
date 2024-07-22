@@ -27,7 +27,7 @@ class _VisitTypeScreenState extends State<VisitTypeScreen> {
   List<Office> _offices = [];
   List<Host> _hosts = [];
   List<Host> _filteredHosts = [];
-  final List<String> _visitTypes = ['Interview', 'Vendor', 'Discussion'];
+  final List<String> _visitTypes = ['Visitor', 'Vendor', 'Government Official/ VIP'];
 
   int? _visitorId;
   int? _hostId;
@@ -106,11 +106,11 @@ class _VisitTypeScreenState extends State<VisitTypeScreen> {
   }
 
   void _navigateToFormActivity() {
-    if (_selectedVisitType == 'Interview') {
+    if (_selectedVisitType == 'Visitor') {
       Navigator.push(context, MaterialPageRoute(builder: (context) => InterviewFormActivity(email: widget.email)));
     } else if (_selectedVisitType == 'Vendor') {
       Navigator.push(context, MaterialPageRoute(builder: (context) => VendorFormActivity(email: widget.email)));
-    } else if (_selectedVisitType == 'Discussion') {
+    } else if (_selectedVisitType == 'Government Official/ VIP') {
       Navigator.push(context, MaterialPageRoute(builder: (context) => DiscussionFormActivity(email: widget.email)));
     }
   }

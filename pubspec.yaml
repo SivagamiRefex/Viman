@@ -37,6 +37,14 @@ dependencies:
   random_string: ^2.3.1
   signature: ^5.5.0
   fluttertoast: ^8.0.9
+  syncfusion_flutter_datepicker: ^26.1.42
+  syncfusion_flutter_charts: ^26.1.42
+  excel: ^4.0.3
+  provider: ^6.1.2
+  flutter_datetime_picker: ^1.5.1
+  flutter_date_range_picker: ^0.1.1
+  syncfusion_flutter_xlsio: ^26.1.42
+  table_sticky_headers: ^2.0.5
 
 dev_dependencies:
   flutter_test:

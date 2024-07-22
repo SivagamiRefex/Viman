@@ -151,197 +151,228 @@ String formatDateTime(String? dateTimeString) {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('Admin Dashboard'),
-        backgroundColor: Colors.teal[200], // Set the background color of the AppBar
-        actions: [
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Icon(Icons.admin_panel_settings), // Add an icon instead of an image view
-          ),
 
- IconButton(
-            icon: Icon(Icons.logout),
-            onPressed: () {
-              _showLogoutConfirmationDialog(context);
+@override
+Widget build(BuildContext context) {
+  return Scaffold(
+    appBar: AppBar(
+      title: Text('Admin Dashboard'),
+      backgroundColor: Colors.teal[200], // Set the background color of the AppBar
+      actions: [
+        Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Icon(Icons.admin_panel_settings), // Add an icon instead of an image view
+        ),
+        IconButton(
+          icon: Icon(Icons.logout),
+          onPressed: () {
+            _showLogoutConfirmationDialog(context);
+          },
+        ),
+      ],
+    ),
+    drawer: Drawer(
+      child: ListView(
+        padding: EdgeInsets.zero,
+        children: [
+          DrawerHeader(
+            child: Text(
+              'Navigation',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 24,
+              ),
+            ),
+            decoration: BoxDecoration(
+              color: Colors.blue,
+            ),
+          ),
+          ListTile(
+            leading: Icon(Icons.dashboard),
+            title: Text('Admin Dashboard'),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => AdminDashboard()),
+              );
             },
           ),
-
-
+          ListTile(
+            leading: Icon(Icons.directions_walk),
+            title: Text('Walk-in Status'),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => WalkInVisitsPage()),
+              );
+            },
+          ),
+          ListTile(
+            leading: Icon(Icons.check),
+            title: Text('Walk-in Approve Model'),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => WalkInApprovePage()),
+              );
+            },
+          ),
+          ListTile(
+            leading: Icon(Icons.schedule),
+            title: Text('Scheduled Visits'),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => ScheduledVisitsPage()),
+              );
+            },
+          ),
+          ListTile(
+            leading: Icon(Icons.badge),
+            title: Text('ID Card Generation'),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => IdGenerationPage()),
+              );
+            },
+          ),
+          ListTile(
+            leading: Icon(Icons.accessibility_new), // Add icon for accessibility
+            title: Text('Accessibilities'),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => WelcomeAdminHome()), // Redirect to adminwelcome.dart
+              );
+            },
+          ),
         ],
       ),
-      drawer: Drawer(
-        child: ListView(
-          padding: EdgeInsets.zero,
-          children: [
-            DrawerHeader(
-              child: Text(
-                'Navigation',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 24,
+    ),
+    body: Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          bool isMobile = constraints.maxWidth < 600;
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Align(
+                alignment: Alignment.centerRight,
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) => IdGenerationPage()),
+                    );
+                  },
+                  icon: Icon(Icons.badge),
+                  label: Text('Generate ID Card Here'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.orange[200], // Background color
+                  ),
                 ),
               ),
-              decoration: BoxDecoration(
-                color: Colors.blue,
-              ),
-            ),
-            ListTile(
-              leading: Icon(Icons.dashboard),
-              title: Text('Admin Dashboard'),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => AdminDashboard()),
-                );
-              },
-            ),
-            ListTile(
-              leading: Icon(Icons.directions_walk),
-              title: Text('Walk-in Status'),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => WalkInVisitsPage()),
-                );
-              },
-            ),
-            ListTile(
-              leading: Icon(Icons.check),
-              title: Text('Walk-in Approve Model'),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => WalkInApprovePage()),
-                );
-              },
-            ),
-            ListTile(
-              leading: Icon(Icons.schedule),
-              title: Text('Scheduled Visits'),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => ScheduledVisitsPage()),
-                );
-              },
-            ),
-            ListTile(
-              leading: Icon(Icons.badge),
-              title: Text('ID Card Generation'),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => IdGenerationPage()),
-                );
-              },
-            ),
-            ListTile(
-              leading: Icon(Icons.accessibility_new), // Add icon for accessibility
-              title: Text('Accessibilities'),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => WelcomeAdminHome()), // Redirect to adminwelcome.dart
-                );
-              },
-            ),
-          ],
-        ),
+              SizedBox(height: 20),
+              if (isMobile)
+                Expanded(
+                  child: ListView(
+                    children: [
+                      _buildStatisticCard('Checked-in Visitors', '$checkedInVisitors', Icons.person, Colors.blue, double.infinity),
+                      SizedBox(height: 16),
+                      _buildStatisticCard('Total Visitors', '$totalVisitors', Icons.group, Colors.teal, double.infinity),
+                      SizedBox(height: 16),
+                      _buildStatisticCard('Checked-out Visitors', '$checkedOutVisitors', Icons.check_circle, Colors.green, double.infinity),
+                      SizedBox(height: 16),
+                      _buildStatisticCard('Invited Visitors', '$invitedVisitors', Icons.mail, Colors.cyan, double.infinity),
+                      SizedBox(height: 20),
+                      _buildVisitorsTable('Just Checked-in', justCheckedInVisitors, Colors.blue[50]!),
+                      SizedBox(height: 16),
+                      _buildVisitorsTable('Just Checked-out', justCheckedOutVisitors, Colors.orange[50]!),
+                      SizedBox(height: 16),
+                      _buildVisitorsTable('Scheduled Visitors', scheduledVisitors, Colors.cyan[50]!),
+                    ],
+                  ),
+                )
+              else
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          double cardWidth = (constraints.maxWidth - 54) / 4; // 3 spacers * 18px + 4 cards
+                          return Wrap(
+                            spacing: 18.0,
+                            runSpacing: 18.0,
+                            children: [
+                              _buildStatisticCard('Checked-in Visitors', '$checkedInVisitors', Icons.person, Colors.blue, cardWidth),
+                              _buildStatisticCard('Total Visitors', '$totalVisitors', Icons.group, Colors.teal, cardWidth),
+                              _buildStatisticCard('Checked-out Visitors', '$checkedOutVisitors', Icons.check_circle, Colors.green, cardWidth),
+                              _buildStatisticCard('Invited Visitors', '$invitedVisitors', Icons.mail, Colors.cyan, cardWidth),
+                            ],
+                          );
+                        },
+                      ),
+                      SizedBox(height: 20),
+                      Expanded(
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: _buildVisitorsTable('Just Checked-in', justCheckedInVisitors, Colors.blue[50]!),
+                            ),
+                            SizedBox(width: 16),
+                            Expanded(
+                              child: _buildVisitorsTable('Just Checked-out', justCheckedOutVisitors, Colors.orange[50]!),
+                            ),
+                            SizedBox(width: 16),
+                            Expanded(
+                              child: _buildVisitorsTable('Scheduled Visitors', scheduledVisitors, Colors.cyan[50]!),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          );
+        },
       ),
-      body: Padding(
+    ),
+  );
+}
+
+Widget _buildStatisticCard(String title, String count, IconData icon, Color color, double width) {
+  return Container(
+    width: width,
+    child: Card(
+      color: color,
+      elevation: 2,
+      child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Align(
-              alignment: Alignment.centerRight,
-              child: ElevatedButton.icon(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => IdGenerationPage()),
-                  );
-                },
-                icon: Icon(Icons.badge),
-                label: Text('Generate ID Card Here'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.orange[200], // Background color
-                ),
-              ),
+            Icon(icon, color: Colors.white, size: 40),
+            SizedBox(height: 10),
+            Text(
+              title,
+              style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
             ),
-            SizedBox(height: 20),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                double cardWidth = (constraints.maxWidth - 54) / 4; // 3 spacers * 18px + 4 cards
-                return Wrap(
-                  spacing: 18.0,
-                  runSpacing: 18.0,
-                  children: [
-                    _buildStatisticCard('Checked-in Visitors', '$checkedInVisitors', Icons.person, Colors.blue, cardWidth),
-                    _buildStatisticCard('Total Visitors', '$totalVisitors', Icons.group, Colors.teal, cardWidth),
-                    _buildStatisticCard('Checked-out Visitors', '$checkedOutVisitors', Icons.check_circle, Colors.green, cardWidth),
-                    _buildStatisticCard('Invited Visitors', '$invitedVisitors', Icons.mail, Colors.cyan, cardWidth),
-                  ],
-                );
-              },
-            ),
-            SizedBox(height: 20),
-            Expanded(
-              child: Row(
-                children: [
-                  Expanded(
-                    child: _buildVisitorsTable('Just Checked-in', justCheckedInVisitors, Colors.blue[50]!),
-                  ),
-                  SizedBox(width: 16),
-                  Expanded(
-                    child: _buildVisitorsTable('Just Checked-out', justCheckedOutVisitors, Colors.orange[50]!),
-                  ),
-                  SizedBox(width: 16),
-                  Expanded(
-                    child: _buildVisitorsTable('Scheduled Visitors', scheduledVisitors, Colors.cyan[50]!),
-                  ),
-                ],
-              ),
+            SizedBox(height: 5),
+            Text(
+              count,
+              style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.bold),
             ),
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildStatisticCard(String title, String count, IconData icon, Color color, double width) {
-    return Container(
-      width: width,
-      child: Card(
-        color: color,
-        elevation: 2,
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(icon, color: Colors.white, size: 40),
-              SizedBox(height: 10),
-              Text(
-                title,
-                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
-              ),
-              SizedBox(height: 5),
-              Text(
-                count,
-                style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.bold),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
+    ),
+  );
+}
 
 Widget _buildVisitorsTable(String title, List<Map<String, dynamic>> visitors, Color color) {
   return Card(
@@ -363,42 +394,52 @@ Widget _buildVisitorsTable(String title, List<Map<String, dynamic>> visitors, Co
             ],
           ),
         ),
-        Expanded(
-          child: SingleChildScrollView(
-            scrollDirection: Axis.vertical,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: visitors.isNotEmpty 
-                  ? visitors.map((visitor) {
-                      Uint8List? photo = decodeBase64(visitor['photo']);
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 4.0),
-                        child: Row(
-                          children: [
-                            CircleAvatar(
-                              radius: 20,
-                              backgroundImage: photo != null ? MemoryImage(photo) : AssetImage('assets/default_profile.png') as ImageProvider,
-                            ),
-                            SizedBox(width: 10),
-                            Expanded(child: Text(visitor['name'] ?? 'Unknown')),
-                            Text(formatDateTime(visitor['time'] ?? '')), // Use formatted date time
-                            Icon(getTagIcon(visitor['tag'] ?? ''), color: getTagColor(visitor['tag'] ?? '')), // Use colored icon based on tag
-                          ],
+        // Add a SingleChildScrollView for horizontal scrolling
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: DataTable(
+            columns: [
+              DataColumn(label: Text('Photo')),
+              DataColumn(label: Text('Name')),
+              DataColumn(label: Text('Time')),
+              DataColumn(label: Text('Tag')),
+            ],
+            rows: visitors.isNotEmpty
+                ? visitors.map((visitor) {
+                    Uint8List? photo = decodeBase64(visitor['photo']);
+                    return DataRow(
+                      cells: [
+                        DataCell(
+                          CircleAvatar(
+                            radius: 20,
+                            backgroundImage: photo != null ? MemoryImage(photo) : AssetImage('assets/default_profile.png') as ImageProvider,
+                          ),
                         ),
-                      );
-                    }).toList()
-                  : [Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Text('No data available', style: TextStyle(color: Colors.black54, fontSize: 16)),
-                    )],
-            ),
+                        DataCell(Text(visitor['name'] ?? 'Unknown')),
+                        DataCell(Text(formatDateTime(visitor['time'] ?? ''))),
+                        DataCell(Icon(getTagIcon(visitor['tag'] ?? ''), color: getTagColor(visitor['tag'] ?? ''))),
+                      ],
+                    );
+                  }).toList()
+                : [
+                    DataRow(
+                      cells: [
+                        DataCell(Text('No data available', style: TextStyle(color: Colors.black54, fontSize: 16))),
+                        DataCell(Text('')),
+                        DataCell(Text('')),
+                        DataCell(Text('')),
+                      ],
+                    ),
+                  ],
           ),
         ),
       ],
     ),
   );
 }
+
 }
+
 void _showLogoutConfirmationDialog(BuildContext context) {
     showDialog(
       context: context,
