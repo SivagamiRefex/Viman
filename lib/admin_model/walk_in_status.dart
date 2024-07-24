@@ -8,7 +8,7 @@ import 'scheduled_visits.dart';
 import 'walkin_approve.dart';
 import 'admin_dashboard.dart';
 import 'adminwelcome.dart';
-
+import 'mis_report.dart';
 class Visitor {
   final String visitorName;
   final String visitorPhoto;
@@ -102,7 +102,7 @@ class _WalkInVisitsPageState extends State<WalkInVisitsPage> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.teal[200],
-        title: Text('Walk-in Visits'),
+        title: Text('WalkIns Status'),
         leading: Builder(
           builder: (context) => IconButton(
             icon: Icon(Icons.menu),
@@ -130,7 +130,7 @@ class _WalkInVisitsPageState extends State<WalkInVisitsPage> {
             ),
             ListTile(
               leading: Icon(Icons.dashboard),
-              title: Text('Admin Dashboard'),
+              title: Text('Dashboard'),
               onTap: () {
                 Navigator.push(
                   context,
@@ -140,7 +140,7 @@ class _WalkInVisitsPageState extends State<WalkInVisitsPage> {
             ),
             ListTile(
               leading: Icon(Icons.directions_walk),
-              title: Text('Walk-in Status'),
+              title: Text('WalkIns Status'),
               onTap: () {
                 Navigator.push(
                   context,
@@ -150,7 +150,7 @@ class _WalkInVisitsPageState extends State<WalkInVisitsPage> {
             ),
             ListTile(
               leading: Icon(Icons.check),
-              title: Text('Walk-in Approve Model'),
+              title: Text('Walk-in Approval'),
               onTap: () {
                 Navigator.push(
                   context,
@@ -160,7 +160,7 @@ class _WalkInVisitsPageState extends State<WalkInVisitsPage> {
             ),
             ListTile(
               leading: Icon(Icons.schedule),
-              title: Text('Scheduled Visits'),
+              title: Text('Scheduled Visit Approval'),
               onTap: () {
                 Navigator.push(
                   context,
@@ -188,6 +188,16 @@ class _WalkInVisitsPageState extends State<WalkInVisitsPage> {
                 );
               },
             ),
+            ListTile(
+              leading: Icon(Icons.pie_chart), // Icon for MIS Report
+              title: Text('MIS Report'),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => VisitorReportScreen()), // Redirect to MIS Report screen
+                );
+              }
+          ),
           ],
         ),
       ),

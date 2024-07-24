@@ -106,11 +106,9 @@ await showDialog(
       onChanged: (value) {
         selectedPurpose = value;
       },
-      items: [
-        DropdownMenuItem(value: 'Interview', child: Text('Interview')),
-        DropdownMenuItem(value: 'Discussion', child: Text('Discussion')),
-        DropdownMenuItem(value: 'Vendor', child: Text('Vendor')),
-      ],
+       items: [ DropdownMenuItem(value: 'Visitor', child: Text('Visitor')), 
+       DropdownMenuItem(value: 'Vendor', child: Text('Vendor')), DropdownMenuItem(value: 'Government Official / VIP', 
+       child: Text('Government Official / VIP')), ],
     ),
     actions: [
       TextButton(

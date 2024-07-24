@@ -194,7 +194,7 @@ String formatTime(String timeStr) {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Scheduled Visits'),
+        title: Text('Scheduled Visit Approval'),
       ),
       body: isLoading
           ? Center(child: CircularProgressIndicator())

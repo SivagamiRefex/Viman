@@ -38,6 +38,7 @@ class _ThankYouPageState extends State<ThankYouPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text('Thank You'),
+        automaticallyImplyLeading: false, // Remove the back button
       ),
       body: Center(
         child: Padding(

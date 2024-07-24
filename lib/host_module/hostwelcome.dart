@@ -40,17 +40,16 @@ class _DashboardPageState extends State<DashboardPage> {
 
 
   Map<String, int> _purposeOfVisits = {
-    'Meeting': 0,
-    'Interview': 0,
-    'Discussion': 0,
+    
+    'Visitor': 0,
+    'Government Offical / VIP': 0,
     'Vendor': 0,
   };
 
 
   Map<String, int> _scheduledPurposeOfVisits = {
-    'Meeting': 0,
-    'Interview': 0,
-    'Discussion': 0,
+    'Visitor': 0,
+    'Government Offical / VIP': 0,
     'Vendor': 0,
   };
 
@@ -797,11 +796,10 @@ Widget build(BuildContext context) {
 
   Color _getPieChartColor(String purpose) {
     switch (purpose) {
-      case 'Meeting':
-        return Colors.blue;
-      case 'Interview':
+
+      case 'Visitor':
         return Colors.green;
-      case 'Discussion':
+      case 'Government Official / VIP':
         return Colors.orange;
       case 'Vendor':
         return Colors.purple;

@@ -25,7 +25,8 @@ class _HomeScreenState extends State<HomeScreen> {
       return;
     }
 
-    final url = Uri.parse('http://192.168.1.100:3001/api/find/scheduled-visitor/$token');
+    final url =
+        Uri.parse('http://192.168.1.100:3001/api/find/scheduled-visitor/$token');
     final response = await http.get(url);
 
     if (response.statusCode == 200) {
@@ -34,7 +35,8 @@ class _HomeScreenState extends State<HomeScreen> {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => WelcomeScreen(visitorData: data['results'], token: token),
+            builder: (context) =>
+                WelcomeScreen(visitorData: data['results'], token: token),
           ),
         );
       } else {
@@ -70,7 +72,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 Navigator.pushAndRemoveUntil(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => LoginScreen(), // Assuming WelcomeScreen is your login screen
+                    builder: (context) =>
+                        LoginScreen(), // Assuming WelcomeScreen is your login screen
                   ),
                   (Route<dynamic> route) => false,
                 );
@@ -116,23 +119,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Define a common width for the buttons and text fields
+    final double commonWidth = MediaQuery.of(context).size.width * 0.8;
+
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.grey,
-        title: Row(
-          children: [
-            Container(
-              width: 50,
-              height: 50,
-              child: Transform.scale(
-                scale: 0.9,
-                child: Image.asset('assets/LOGO_Refex.png'),
-              ),
-            ),
-            SizedBox(width: 10),
-            Text('Welcome to Refex'),
-          ],
-        ),
+        backgroundColor: Colors.teal,
         actions: [
           IconButton(
             icon: Icon(Icons.logout),
@@ -140,80 +132,141 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: TextField(
-                controller: _tokenController,
-                maxLength: 6,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(
-                  hintText: 'Enter your 6-digit token',
-                  counterText: '',
-                  suffixIcon: IconButton(
-                    icon: Icon(Icons.arrow_forward),
-                    onPressed: _checkToken,
+      body: Container(
+        // Set the background image
+
+        child: Center(
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                // Centered Logo
+                Container(
+                  width: 350,
+                  height: 180,
+                  margin: const EdgeInsets.only(bottom: 0), // Further reduce bottom margin
+                  child: Image.asset('assets/LOGO_Refex.png'),
+                ),
+                // Welcome Text
+                Padding(
+                  padding: const EdgeInsets.only(top: 0.0), // Removed top padding
+                  child: Text(
+                    'Welcomes You!',
+                    style: TextStyle(
+                      fontSize: 62,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black,
+                    ),
+                    textAlign: TextAlign.center,
                   ),
-                  border: OutlineInputBorder(),
                 ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: ElevatedButton.icon(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => ReturningVisitorScreen(),
+                Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Container(
+                    width: 1159, // Set common width for text field
+                    child: TextField(
+                      controller: _tokenController,
+                      maxLength: 6,
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(
+                        hintText:
+                            'Already Have An Invite? ....... Please Enter Your Code Here.....',
+                        counterText: '',
+                        suffixIcon: IconButton(
+                          icon: Icon(Icons.arrow_forward),
+                          onPressed: _checkToken,
+                        ),
+                        border: OutlineInputBorder(),
+                      ),
                     ),
-                  );
-                },
-                icon: Icon(Icons.person),
-                label: Text('I am a returning\nvisitor here'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.grey,
-                  textStyle: TextStyle(fontSize: 14),
-                  minimumSize: Size(double.infinity, 60),
+                  ),
                 ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: ElevatedButton.icon(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => EmailScreen(),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: ElevatedButton.icon(
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => ReturningVisitorScreen(),
+                            ),
+                          );
+                        },
+                        icon: Icon(Icons.person,  color: Colors.white),
+                        label: Text(
+                          'I am a returning visitor here',
+                          textAlign: TextAlign.center, 
+                          style: TextStyle(color: Colors.black), 
+
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.indigo[300],
+                          textStyle: TextStyle(fontSize: 24),
+                          
+                          minimumSize: Size(commonWidth * 0.48,
+                              140), // Set common width for buttons
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                        ),
+                      ),
                     ),
-                  );
-                },
-                icon: Icon(Icons.person_add),
-                label: Text('I am a new visitor\nwithout an appointment'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.grey,
-                  textStyle: TextStyle(fontSize: 14),
-                  minimumSize: Size(double.infinity, 60),
+                    Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: ElevatedButton.icon(
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => EmailScreen(),
+                            ),
+                          );
+                        },
+                        icon: Icon(Icons.person_add,  color: Colors.white),
+                        label: Text(
+                          'I am a new visitor',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: Colors.black),
+                          
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.indigo[300],
+                          textStyle: TextStyle(fontSize: 24),
+                          minimumSize: Size(commonWidth * 0.46,
+                              140), // Set common width for buttons
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: ElevatedButton.icon(
-                onPressed: _confirmCheckout,
-                icon: Icon(Icons.exit_to_app),
-                label: Text('I wish to checkout'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.orange,
-                  textStyle: TextStyle(fontSize: 18),
-                  minimumSize: Size(double.infinity, 60),
+                Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Container(
+                    width: 1179, // Set common width for button
+                    child: ElevatedButton.icon(
+                      onPressed: _confirmCheckout,
+                      icon: Icon(Icons.exit_to_app),
+                      label: Text(
+                        'I wish to checkout',
+                        textAlign: TextAlign.center,
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.orange,
+                        textStyle: TextStyle(fontSize: 18),
+                        minimumSize: Size(double.infinity, 60),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

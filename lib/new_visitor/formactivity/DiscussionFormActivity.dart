@@ -195,43 +195,13 @@ Future<void> _initializeCamera() async {
   }
 
 
-  String? _validateIDProofNumber(String? value) {
-    if (value == null || value.isEmpty) {
-      return 'ID Proof number is required';
-    }
-
-
-   switch (_selectedIdProof) {
-      case 'Aadhar Card':
-        if (value.length != 12) {
-          return 'Enter a valid 12-digit Aadhar number';
-        }
-        break;
-      case 'Driving Licence':
-        if (value.length != 16) {
-          return 'Enter a valid 16-digit number';
-        }
-        break;
-      case 'Pan Card':
-      case 'Voter ID':
-        if (value.length != 10) {
-          return 'Enter a valid 10-digit number';
-        }
-        break;
-    }
-
-
-    return null;
-  }
-
-
 @override
 Widget build(BuildContext context) {
   print('Email in DiscussionFormActivity: ${widget.email}'); // Print email in terminal
 
   return Scaffold(
     appBar: AppBar(
-      title: Text('Government Official/VIP Form'),
+      title: Text('Government Official / VIP Form'),
     ),
     body: _isLoading
         ? Center(child: CircularProgressIndicator())
@@ -258,7 +228,6 @@ Widget build(BuildContext context) {
                                 ? -math.pi
                                 : 0,
                             child: AspectRatio(
-                              
                               aspectRatio: _controller!.value.aspectRatio,
                               child: CameraPreview(_controller!),
                             ),
@@ -282,7 +251,7 @@ Widget build(BuildContext context) {
                           fit: BoxFit.cover,
                         ),
                       ),
-                    if (_imageBytes != null && !_isCameraOpen) // Show form fields if image is captured and camera is closed
+                    if (_imageBytes != null && !_isCameraOpen)
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
@@ -373,14 +342,10 @@ Widget build(BuildContext context) {
                           TextFormField(
                             controller: _idProofNumberController,
                             decoration: InputDecoration(labelText: 'ID Proof Number'),
-                            keyboardType: TextInputType.number,
-                            inputFormatters: [
-                              FilteringTextInputFormatter.digitsOnly,
-                              LengthLimitingTextInputFormatter(
-                                _selectedIdProof == 'Aadhar Card' ||
-                                _selectedIdProof == 'Driving Licence' ? 16 : 10,
-                              ),
-                            ],
+                            keyboardType: _selectedIdProof == 'Aadhar Card' 
+                                         ? TextInputType.number 
+                                         : TextInputType.text,
+                            inputFormatters: _getInputFormatters(_selectedIdProof),
                             onChanged: (_) => _validateForm(),
                             validator: _validateIDProofNumber,
                           ),
@@ -398,6 +363,57 @@ Widget build(BuildContext context) {
             ),
           ),
   );
+}
+
+List<TextInputFormatter> _getInputFormatters(String idProof) {
+  switch (idProof) {
+    case 'Aadhar Card':
+      return [
+        FilteringTextInputFormatter.digitsOnly,
+        LengthLimitingTextInputFormatter(12),
+      ];
+    case 'Pan Card':
+    case 'Voter ID':
+      return [
+        FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9]')),
+        LengthLimitingTextInputFormatter(10),
+      ];
+    case 'Driving Licence':
+      return [
+        FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9]')),
+        LengthLimitingTextInputFormatter(16),
+      ];
+    case 'Other':
+    default:
+      return [
+        FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9]')),
+      ];
+  }
+}
+
+String? _validateIDProofNumber(String? value) {
+  if (value == null || value.isEmpty) {
+    return 'ID Proof Number is required';
+  }
+  switch (_selectedIdProof) {
+    case 'Aadhar Card':
+      if (!RegExp(r'^\d{12}$').hasMatch(value)) {
+        return 'Aadhar Card number must be 12 digits';
+      }
+      break;
+    case 'Pan Card':
+    case 'Voter ID':
+      if (!RegExp(r'^[A-Za-z0-9]{10}$').hasMatch(value)) {
+        return 'ID Proof Number must be 10 alphanumeric characters';
+      }
+      break;
+    case 'Driving Licence':
+      if (!RegExp(r'^[A-Za-z0-9]{1,16}$').hasMatch(value)) {
+        return 'Driving Licence number must be up to 16 alphanumeric characters';
+      }
+      break;
+  }
+  return null;
 }
 
 

@@ -52,7 +52,7 @@ class WelcomeAdminHome extends StatelessWidget {
             ),
             ListTile(
               leading: Icon(Icons.dashboard),
-              title: Text('Admin Dashboard'),
+              title: Text('Dashboard'),
               onTap: () {
                 Navigator.push(
                   context,
@@ -62,7 +62,7 @@ class WelcomeAdminHome extends StatelessWidget {
             ),
             ListTile(
               leading: Icon(Icons.directions_walk),
-              title: Text('Walk-in Status'),
+              title: Text('WalkIns Status'),
               onTap: () {
                 Navigator.push(
                   context,
@@ -72,7 +72,7 @@ class WelcomeAdminHome extends StatelessWidget {
             ),
             ListTile(
               leading: Icon(Icons.check),
-              title: Text('Walk-in Approve Model'),
+              title: Text('Walk-in Approval'),
               onTap: () {
                 Navigator.push(
                   context,
@@ -82,7 +82,7 @@ class WelcomeAdminHome extends StatelessWidget {
             ),
             ListTile(
               leading: Icon(Icons.schedule),
-              title: Text('Scheduled Visits'),
+              title: Text('Scheduled Visit Approval'),
               onTap: () {
                 Navigator.push(
                   context,

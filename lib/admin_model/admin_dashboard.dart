@@ -9,6 +9,7 @@ import 'scheduled_visits.dart';
 import 'walkin_approve.dart';
 import 'adminwelcome.dart'; // Import the new page
 import 'package:visitor_management_app/login_screen.dart';
+import 'mis_report.dart';
 
 class AdminDashboard extends StatefulWidget {
   @override
@@ -156,7 +157,7 @@ String formatDateTime(String? dateTimeString) {
 Widget build(BuildContext context) {
   return Scaffold(
     appBar: AppBar(
-      title: Text('Admin Dashboard'),
+      title: Text('Dashboard'),
       backgroundColor: Colors.teal[200], // Set the background color of the AppBar
       actions: [
         Padding(
@@ -189,7 +190,7 @@ Widget build(BuildContext context) {
           ),
           ListTile(
             leading: Icon(Icons.dashboard),
-            title: Text('Admin Dashboard'),
+            title: Text('Dashboard'),
             onTap: () {
               Navigator.push(
                 context,
@@ -199,7 +200,7 @@ Widget build(BuildContext context) {
           ),
           ListTile(
             leading: Icon(Icons.directions_walk),
-            title: Text('Walk-in Status'),
+            title: Text('WalkIns Status'),
             onTap: () {
               Navigator.push(
                 context,
@@ -209,7 +210,7 @@ Widget build(BuildContext context) {
           ),
           ListTile(
             leading: Icon(Icons.check),
-            title: Text('Walk-in Approve Model'),
+            title: Text('Walk-in Approval'),
             onTap: () {
               Navigator.push(
                 context,
@@ -219,7 +220,7 @@ Widget build(BuildContext context) {
           ),
           ListTile(
             leading: Icon(Icons.schedule),
-            title: Text('Scheduled Visits'),
+            title: Text('Scheduled Visit Approval'),
             onTap: () {
               Navigator.push(
                 context,
@@ -246,6 +247,16 @@ Widget build(BuildContext context) {
                 MaterialPageRoute(builder: (context) => WelcomeAdminHome()), // Redirect to adminwelcome.dart
               );
             },
+          ),
+          ListTile(
+              leading: Icon(Icons.pie_chart), // Icon for MIS Report
+              title: Text('MIS Report'),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => VisitorReportScreen()), // Redirect to MIS Report screen
+                );
+              }
           ),
         ],
       ),

@@ -6,24 +6,31 @@ import 'package:camera/camera.dart';
 import 'nda_form_for_scheduled_visitor.dart';
 
 
+
+
+
+
 class AlreadyHaveInviteScreen extends StatefulWidget {
   final Map<String, dynamic> visitorData;
   final String token;
 
-  AlreadyHaveInviteScreen({required this.visitorData, required this.token}); // Update constructor
+
+  AlreadyHaveInviteScreen({required this.visitorData, required this.token});
+
 
   @override
   _AlreadyHaveInviteScreenState createState() => _AlreadyHaveInviteScreenState();
 }
 
+
 class _AlreadyHaveInviteScreenState extends State<AlreadyHaveInviteScreen> {
   CameraController? _controller;
-  bool _isCameraInitialized = false;
   Uint8List? _imageBytes;
   String? _selectedIdProof;
   TextEditingController _otherIdProofController = TextEditingController();
   TextEditingController _idProofNumberController = TextEditingController();
   bool _isFormValid = false;
+
 
   @override
   void initState() {
@@ -33,40 +40,23 @@ class _AlreadyHaveInviteScreenState extends State<AlreadyHaveInviteScreen> {
     });
   }
 
+
   Future<void> _initializeCamera() async {
     try {
       final cameras = await availableCameras();
-
-      for (var camera in cameras) {
-        print('Camera: ${camera.lensDirection}');
-      }
-
       final frontCamera = cameras.firstWhere(
         (camera) => camera.lensDirection == CameraLensDirection.front,
         orElse: () => cameras.first,
       );
 
-      print('Using camera: ${frontCamera.lensDirection}');
 
       _controller = CameraController(frontCamera, ResolutionPreset.high);
-
       await _controller!.initialize();
-
-      setState(() {
-        _isCameraInitialized = true;
-      });
     } catch (e) {
       print('Error initializing camera: $e');
     }
   }
 
-  @override
-  void dispose() {
-    _controller?.dispose();
-    _otherIdProofController.dispose();
-    _idProofNumberController.dispose();
-    super.dispose();
-  }
 
   Future<void> _takePicture() async {
     if (!_controller!.value.isInitialized) {
@@ -74,16 +64,19 @@ class _AlreadyHaveInviteScreenState extends State<AlreadyHaveInviteScreen> {
       return;
     }
 
+
     try {
       final XFile picture = await _controller!.takePicture();
       final imageBytes = await picture.readAsBytes();
       setState(() {
         _imageBytes = imageBytes;
       });
+      Navigator.pop(context); // Close the camera screen
     } catch (e) {
       print('Error occurred while taking picture: $e');
     }
   }
+
 
   void _validateForm() {
     setState(() {
@@ -94,6 +87,7 @@ class _AlreadyHaveInviteScreenState extends State<AlreadyHaveInviteScreen> {
     });
   }
 
+
   void _showInstructions() {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -102,15 +96,65 @@ class _AlreadyHaveInviteScreenState extends State<AlreadyHaveInviteScreen> {
     );
   }
 
+
+  void _openCameraScreen() async {
+  // Ensure previous camera controller is disposed of
+  if (_controller != null) {
+    await _controller!.dispose();
+    _controller = null;
+  }
+
+
+  // Initialize the camera
+  await _initializeCamera();
+
+
+  if (_controller != null) {
+    // Navigate to the CameraScreen
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => CameraScreen(
+          controller: _controller!,
+          onPictureTaken: () async {
+            try {
+              // Capture the picture
+              final XFile picture = await _controller!.takePicture();
+              final imageBytes = await picture.readAsBytes();
+              setState(() {
+                _imageBytes = imageBytes;
+              });
+            } catch (e) {
+              print('Error taking picture: $e');
+            }
+          },
+        ),
+      ),
+    );
+
+
+    // Ensure to dispose of the controller after coming back from CameraScreen
+    if (_controller != null) {
+      await _controller!.dispose();
+      _controller = null;
+    }
+  }
+}
+
+
+
+
   Future<void> _updateVisitorDetails() async {
     if (_imageBytes == null || _selectedIdProof == null) {
       print('Missing image or ID proof selection.');
       return;
     }
 
+
     final String base64Image = base64Encode(_imageBytes!);
     final String idProofName = _selectedIdProof == 'Other' ? _otherIdProofController.text : _selectedIdProof!;
     final String idProofNumber = _idProofNumberController.text;
+
 
     final Map<String, dynamic> data = {
       'photo': base64Image,
@@ -118,8 +162,10 @@ class _AlreadyHaveInviteScreenState extends State<AlreadyHaveInviteScreen> {
       'id_proof_no': idProofNumber,
     };
 
+
     final Uri url = Uri.parse('http://192.168.1.100:3001/api/update/visitor/from-sv/${widget.token}');
     print('URL: $url'); // Print the URL to the terminal
+
 
     try {
       final response = await http.put(
@@ -129,6 +175,7 @@ class _AlreadyHaveInviteScreenState extends State<AlreadyHaveInviteScreen> {
         },
         body: jsonEncode(data),
       );
+
 
       if (response.statusCode == 200) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -145,6 +192,7 @@ class _AlreadyHaveInviteScreenState extends State<AlreadyHaveInviteScreen> {
     }
   }
 
+
   Future<void> _approveVisitor() async {
     final Uri approvalUrl = Uri.parse('http://192.168.1.100:3001/api/scheduled-visitor/${widget.token}');
     final Map<String, dynamic> approvalData = {
@@ -154,6 +202,7 @@ class _AlreadyHaveInviteScreenState extends State<AlreadyHaveInviteScreen> {
       'check_in': DateTime.now().toIso8601String(),
     };
 
+
     try {
       final response = await http.put(
         approvalUrl,
@@ -162,6 +211,7 @@ class _AlreadyHaveInviteScreenState extends State<AlreadyHaveInviteScreen> {
         },
         body: jsonEncode(approvalData),
       );
+
 
       if (response.statusCode == 200) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -183,12 +233,13 @@ class _AlreadyHaveInviteScreenState extends State<AlreadyHaveInviteScreen> {
     }
   }
 
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: Text('Visitor Details'),
-        backgroundColor: Color(0xFF6C0BA9), // Set header bar color
+        backgroundColor: Color(0xFF6C0BA9),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
@@ -217,15 +268,7 @@ class _AlreadyHaveInviteScreenState extends State<AlreadyHaveInviteScreen> {
                         bottom: 0,
                         right: 0,
                         child: GestureDetector(
-                          onTap: () async {
-                            await _initializeCamera();
-                            await _takePicture();
-                            _controller?.dispose();
-                            setState(() {
-                              _isCameraInitialized = false;
-                            });
-                            _validateForm();
-                          },
+                          onTap: _openCameraScreen,
                           child: CircleAvatar(
                             radius: 20,
                             backgroundColor: Colors.white,
@@ -270,7 +313,7 @@ class _AlreadyHaveInviteScreenState extends State<AlreadyHaveInviteScreen> {
                   onChanged: (value) {
                     setState(() {
                       _selectedIdProof = value!;
-                      _idProofNumberController.clear(); // Clear the controller when changing the ID Proof
+                      _idProofNumberController.clear();
                       _validateForm();
                     });
                   },
@@ -299,7 +342,8 @@ class _AlreadyHaveInviteScreenState extends State<AlreadyHaveInviteScreen> {
                   onPressed: _isFormValid ? _updateVisitorDetails : null,
                   child: Text('Update and Approve'),
                   style: ElevatedButton.styleFrom(
-                    foregroundColor: Colors.white, backgroundColor: Color(0xFF6C0BA9),
+                    foregroundColor: Colors.white,
+                    backgroundColor: Color(0xFF6C0BA9),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(15.0),
                     ),
@@ -313,4 +357,74 @@ class _AlreadyHaveInviteScreenState extends State<AlreadyHaveInviteScreen> {
       ),
     );
   }
+
+
+  @override
+  void dispose() {
+    _controller?.dispose();
+    _otherIdProofController.dispose();
+    _idProofNumberController.dispose();
+    super.dispose();
+  }
 }
+
+
+class CameraScreen extends StatelessWidget {
+  final CameraController controller;
+  final Future<void> Function() onPictureTaken;
+
+
+  CameraScreen({required this.controller, required this.onPictureTaken});
+
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          return Stack(
+            children: [
+              Container(
+                width: constraints.maxWidth,
+                height: constraints.maxHeight,
+                child: CameraPreview(controller),
+              ),
+              Positioned(
+                bottom: 30,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: ElevatedButton(
+                    onPressed: () async {
+                      try {
+                        // Execute the onPictureTaken callback
+                        await onPictureTaken();
+                      } catch (e) {
+                        print('Error during picture taking: $e');
+                      } finally {
+                        // Dispose of the camera controller after the picture is taken
+                        await controller.dispose();
+                        Navigator.pop(context); // Go back to the previous screen
+                      }
+                    },
+                    child: Icon(Icons.camera, size: 30),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      shape: CircleBorder(),
+                      padding: EdgeInsets.all(20),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+
+
+
+

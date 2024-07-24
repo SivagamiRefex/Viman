@@ -289,7 +289,7 @@ Widget build(BuildContext context) {
                     DropdownButtonFormField<String>(
                       value: _selectedPurpose,
                       decoration: InputDecoration(labelText: 'Purpose'),
-                      items: <String>['Interview', 'Meeting', 'Discussion', 'Vendor']
+                      items: <String>['Visitor', 'Vendor', 'Government Official / VIP']
                           .map<DropdownMenuItem<String>>((String value) {
                         return DropdownMenuItem<String>(
                           value: value,

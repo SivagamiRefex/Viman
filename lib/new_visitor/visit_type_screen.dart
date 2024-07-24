@@ -23,11 +23,12 @@ class _VisitTypeScreenState extends State<VisitTypeScreen> {
   String? _selectedVisitType;
   TextEditingController _hostSearchController = TextEditingController();
   Timer? _debounce;
+  bool _isSelectionMade = false;
 
   List<Office> _offices = [];
   List<Host> _hosts = [];
   List<Host> _filteredHosts = [];
-  final List<String> _visitTypes = ['Visitor', 'Vendor', 'Government Official/ VIP'];
+  final List<String> _visitTypes = ['Visitor', 'Vendor', 'Government Official / VIP'];
 
   int? _visitorId;
   int? _hostId;
@@ -78,7 +79,10 @@ class _VisitTypeScreenState extends State<VisitTypeScreen> {
     }
   }
 
-  Future<void> fetchHosts(int officeId, String query) async {
+
+
+Future<void> fetchHosts(int officeId, String query) async {
+  if (!_isSelectionMade) {
     final response = await http.get(Uri.parse('http://192.168.1.100:3001/api/hosts/office/$officeId?query=$query'));
 
     if (response.statusCode == 200) {
@@ -91,26 +95,37 @@ class _VisitTypeScreenState extends State<VisitTypeScreen> {
       throw Exception('Failed to load hosts');
     }
   }
+}
 
-  void _onHostSearchChanged() {
-    if (_debounce?.isActive ?? false) _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 500), () {
-      if (_selectedOffice != null && _hostSearchController.text.length >= 3) {
-        fetchHosts(_selectedOffice!.id, _hostSearchController.text);
-      } else {
-        setState(() {
-          _filteredHosts = [];
-        });
-      }
-    });
-  }
+void _onHostSearchChanged() {
+  if (_debounce?.isActive ?? false) _debounce?.cancel();
+  _debounce = Timer(const Duration(milliseconds: 500), () {
+    if (_selectedOffice != null && _hostSearchController.text.length >= 3) {
+      fetchHosts(_selectedOffice!.id, _hostSearchController.text);
+    } else {
+      setState(() {
+        _filteredHosts = [];
+      });
+    }
+  });
+}
 
+void _clearSelectedHost() {
+  setState(() {
+    _selectedHost = null;
+    _hostId = null;
+    _hostSearchController.clear();
+    _isSelectionMade = false; // Reset the flag
+    _filteredHosts = [];
+  });
+}
+  
   void _navigateToFormActivity() {
     if (_selectedVisitType == 'Visitor') {
       Navigator.push(context, MaterialPageRoute(builder: (context) => InterviewFormActivity(email: widget.email)));
     } else if (_selectedVisitType == 'Vendor') {
       Navigator.push(context, MaterialPageRoute(builder: (context) => VendorFormActivity(email: widget.email)));
-    } else if (_selectedVisitType == 'Government Official/ VIP') {
+    } else if (_selectedVisitType == 'Government Official / VIP') {
       Navigator.push(context, MaterialPageRoute(builder: (context) => DiscussionFormActivity(email: widget.email)));
     }
   }
@@ -148,7 +163,7 @@ class _VisitTypeScreenState extends State<VisitTypeScreen> {
     }
   }
 
-  @override
+@override
 Widget build(BuildContext context) {
   print('Email in VisitTypeScreen: ${widget.email}'); // Print email in terminal
 
@@ -183,6 +198,7 @@ Widget build(BuildContext context) {
                     _hosts = [];
                     _filteredHosts = [];
                     _selectedHost = null;
+                    _isSelectionMade = false; // Reset the flag
                   }
                   _selectedVisitType = null;
                 });
@@ -199,9 +215,18 @@ Widget build(BuildContext context) {
               TextFormField(
                 controller: _hostSearchController,
                 decoration: InputDecoration(
-                  labelText: 'Host',
+                  labelText: 'Enter The First 3 Letters Of The Host Name.',
                   prefixIcon: Icon(Icons.person),
+                  suffixIcon: _selectedHost != null
+                      ? IconButton(
+                          icon: Icon(Icons.clear),
+                          onPressed: _clearSelectedHost,
+                        )
+                      : null,
                 ),
+                onChanged: (value) {
+                  _onHostSearchChanged();
+                },
               ),
               SizedBox(height: 10),
               if (_filteredHosts.isNotEmpty)
@@ -218,6 +243,7 @@ Widget build(BuildContext context) {
                             _hostSearchController.text = _selectedHost!.name; // Update the text field
                             _filteredHosts = []; // Clear the filtered hosts list
                             _hostId = _selectedHost!.id; // Set host ID
+                            _isSelectionMade = true; // Set the flag
                             print('Host ID: $_hostId'); // Print Host ID
                           });
                         },
@@ -225,6 +251,30 @@ Widget build(BuildContext context) {
                     },
                   ),
                 ),
+              if (_selectedHost != null) ...[
+                SizedBox(height: 20),
+                Container(
+                  padding: EdgeInsets.all(8.0),
+                  margin: EdgeInsets.only(bottom: 16.0),
+                  decoration: BoxDecoration(
+                    color: Colors.blueAccent,
+                    borderRadius: BorderRadius.circular(8.0),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        _selectedHost!.name,
+                        style: TextStyle(color: Colors.white, fontSize: 16.0),
+                      ),
+                      IconButton(
+                        icon: Icon(Icons.clear, color: Colors.white),
+                        onPressed: _clearSelectedHost,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               SizedBox(height: 20),
               DropdownButtonFormField<String>(
                 decoration: InputDecoration(

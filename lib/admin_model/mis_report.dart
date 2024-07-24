@@ -445,7 +445,7 @@ Future<void> _requestPermissions() async {
     List<Widget> filterFields = [];
 
     final headers = [
-      'Date', 'Visitor Name', 'Visitor Email', 'Visitor Phone', 
+      'Visitor Name', 'Visitor Email', 'Visitor Phone', 
       'Company Name', 'Company Location', 'Host Name', 'Host Email', 
       'Department', 'Office Name', 'Floor', 'Visitor Card No', 
       'Purpose of Visit', 'Check-in', 'Check-out',
@@ -472,7 +472,7 @@ Future<void> _requestPermissions() async {
   }
 
   Map<String, String> headerToKey = {
-    'Date': 'date', 'Visitor Name': 'visitor_name', 'Visitor Email': 'visitor_email', 
+     'Visitor Name': 'visitor_name', 'Visitor Email': 'visitor_email', 
     'Visitor Phone': 'visitor_phone', 'Company Name': 'company_name', 
     'Company Location': 'company_location', 'Host Name': 'host_name', 
     'Host Email': 'host_email', 'Department': 'department', 'Office Name': 'office_name', 
