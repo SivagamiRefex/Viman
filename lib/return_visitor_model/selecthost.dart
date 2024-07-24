@@ -106,9 +106,10 @@ await showDialog(
       onChanged: (value) {
         selectedPurpose = value;
       },
-       items: [ DropdownMenuItem(value: 'Visitor', child: Text('Visitor')), 
-       DropdownMenuItem(value: 'Vendor', child: Text('Vendor')), DropdownMenuItem(value: 'Government Official / VIP', 
-       child: Text('Government Official / VIP')), ],
+       items: [ 
+        DropdownMenuItem(value: 'Visitor', child: Text('Visitor')), 
+       DropdownMenuItem(value: 'Vendor', child: Text('Vendor')),
+        DropdownMenuItem(value: 'Government Official / VIP', child: Text('Government Official / VIP')), ],
     ),
     actions: [
       TextButton(

@@ -4,6 +4,8 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'package:camera/camera.dart';
 import 'nda_form_for_scheduled_visitor.dart';
+import 'dart:io';
+import 'package:flutter/foundation.dart';
 
 
 
@@ -373,21 +375,32 @@ class CameraScreen extends StatelessWidget {
   final CameraController controller;
   final Future<void> Function() onPictureTaken;
 
-
   CameraScreen({required this.controller, required this.onPictureTaken});
-
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: LayoutBuilder(
         builder: (context, constraints) {
+          bool isTablet = false;
+
+          // Check if the app is running on a mobile device
+          if (Platform.isAndroid || Platform.isIOS) {
+            // Calculate the aspect ratio of the screen to determine if it's a tablet
+            double aspectRatio = constraints.maxWidth / constraints.maxHeight;
+            isTablet = aspectRatio < 1.5; // Tablets typically have an aspect ratio closer to 1.5 or less
+          }
+
           return Stack(
             children: [
               Container(
                 width: constraints.maxWidth,
                 height: constraints.maxHeight,
-                child: CameraPreview(controller),
+                child: Transform.rotate(
+                  // Rotate the camera preview by 180 degrees only for tablet devices
+                  angle: isTablet ? 0 : 3.14159,
+                  child: CameraPreview(controller),
+                ),
               ),
               Positioned(
                 bottom: 30,
@@ -423,8 +436,5 @@ class CameraScreen extends StatelessWidget {
     );
   }
 }
-
-
-
 
 
