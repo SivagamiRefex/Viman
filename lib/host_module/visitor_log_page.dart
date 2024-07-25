@@ -47,66 +47,69 @@ class _VisitorLogPageState extends State<VisitorLogPage> {
   }
 
   Future<void> fetchVisitorLogs() async {
-    final walkinUrl =
-        'http://192.168.1.100:3001/api/visitors/host/${widget.hostId}';
-    final scheduledUrl =
-        'http://192.168.1.100:3001/api/scheduledvisitors/host/${widget.hostId}';
+  final walkinUrl =
+      'http://192.168.1.100:3001/api/visitors/host/${widget.hostId}';
+  final scheduledUrl =
+      'http://192.168.1.100:3001/api/scheduledvisitors/host/${widget.hostId}';
 
-    print('Fetching Walkin data from URL: $walkinUrl');
-    print('Fetching Scheduled data from URL: $scheduledUrl');
+  print('Fetching Walkin data from URL: $walkinUrl');
+  print('Fetching Scheduled data from URL: $scheduledUrl');
 
-    try {
-      final walkinResponse = await http.get(Uri.parse(walkinUrl));
-      final scheduledResponse = await http.get(Uri.parse(scheduledUrl));
+  try {
+    final walkinResponse = await http.get(Uri.parse(walkinUrl));
+    final scheduledResponse = await http.get(Uri.parse(scheduledUrl));
 
-      if (walkinResponse.statusCode == 200 &&
-          scheduledResponse.statusCode == 200) {
-        final List<dynamic> walkinData =
-            json.decode(walkinResponse.body)['results'] ?? [];
-        final List<dynamic> scheduledData =
-            json.decode(scheduledResponse.body)['results'] ?? [];
+    if (walkinResponse.statusCode == 200 &&
+        scheduledResponse.statusCode == 200) {
+      final List<dynamic> walkinData =
+          json.decode(walkinResponse.body)['results'] ?? [];
+      final List<dynamic> scheduledData =
+          json.decode(scheduledResponse.body)['results'] ?? [];
 
-        setState(() {
-          logs = [
-            ...walkinData.map((data) => VisitorLog(
-                  visitorPhoto: _decodeBase64(data['visitor_photo'] ?? ''),
-                  visitorName: data['visitor_name'] ?? '',
-                  visitorPhone: data['visitor_phone'] ?? '',
-                  visitorEmail: data['visitor_email'] ?? '',
-                  inviteType: 'Walkin',
-                  purposeOfVisit: data['purpose_of_visit'] ?? '',
-                  checkIn: _parseDateTime(data['check_in']),
-                  checkOut: _parseDateTime(data['check_out']),
-                  rejectionReason: data['host_reject_reason'] ?? 'No reason provided',
-                )),
-            ...scheduledData.map((data) => VisitorLog(
-                  visitorPhoto: _decodeBase64(data['visitor_photo'] ?? ''),
-                  visitorName: data['visitor_name'] ?? '',
-                  visitorPhone: data['visitor_phone'] ?? '',
-                  visitorEmail: data['visitor_email'] ?? '',
-                  inviteType: 'Scheduled',
-                  purposeOfVisit: data['purpose_of_visit'] ?? '',
-                  checkIn: _parseDateTime(data['check_in']),
-                  checkOut: _parseDateTime(data['check_out']),
-                  rejectionReason: data['rejected_reason'] ?? 'No reason provided',
-                )),
-          ];
-          _isLoading = false;
-        });
-      } else {
-        print(
-            'Failed to load data: ${walkinResponse.statusCode}, ${scheduledResponse.statusCode}');
-        setState(() {
-          _isLoading = false;
-        });
-      }
-    } catch (e) {
-      print('Error fetching data: $e');
+      setState(() {
+        logs = [
+          ...walkinData.map((data) => VisitorLog(
+                visitorPhoto: _decodeBase64(data['visitor_photo'] ?? ''),
+                visitorName: data['visitor_name'] ?? '',
+                visitorPhone: data['visitor_phone'] ?? '',
+                visitorEmail: data['visitor_email'] ?? '',
+                inviteType: 'Walkin',
+                purposeOfVisit: data['purpose_of_visit'] ?? '',
+                checkIn: _parseDateTime(data['check_in']),
+                checkOut: _parseDateTime(data['check_out']),
+                rejectionReason: data['host_reject_reason'] ?? 'No reason provided',
+              )),
+          ...scheduledData.map((data) => VisitorLog(
+                visitorPhoto: _decodeBase64(data['visitor_photo'] ?? ''),
+                visitorName: data['visitor_name'] ?? '',
+                visitorPhone: data['visitor_phone'] ?? '',
+                visitorEmail: data['visitor_email'] ?? '',
+                inviteType: 'Scheduled',
+                purposeOfVisit: data['purpose_of_visit'] ?? '',
+                checkIn: _parseDateTime(data['check_in']),
+                checkOut: _parseDateTime(data['check_out']),
+                rejectionReason: data['rejected_reason'] ?? 'No reason provided',
+              )),
+        ];
+
+        // Sort logs by checkIn date in descending order
+        logs.sort((a, b) => (b.checkIn ?? DateTime.fromMillisecondsSinceEpoch(0)).compareTo(a.checkIn ?? DateTime.fromMillisecondsSinceEpoch(0)));
+
+        _isLoading = false;
+      });
+    } else {
+      print('Failed to load data: ${walkinResponse.statusCode}, ${scheduledResponse.statusCode}');
       setState(() {
         _isLoading = false;
       });
     }
+  } catch (e) {
+    print('Error fetching data: $e');
+    setState(() {
+      _isLoading = false;
+    });
   }
+}
 
   DateTime? _parseDateTime(String? dateTimeString) {
     if (dateTimeString == null || dateTimeString.isEmpty) {
