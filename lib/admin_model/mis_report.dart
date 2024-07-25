@@ -39,7 +39,8 @@ class _VisitorReportScreenState extends State<VisitorReportScreen> {
     _fetchData();
 
     _scrollController.addListener(() {
-      if (_scrollController.position.pixels == _scrollController.position.maxScrollExtent) {
+      if (_scrollController.position.pixels ==
+          _scrollController.position.maxScrollExtent) {
         _loadMore();
       }
     });
@@ -62,7 +63,8 @@ class _VisitorReportScreenState extends State<VisitorReportScreen> {
       final walkinResponse = await http.get(Uri.parse(walkinVisitorsUrl));
 
       if (scheduledResponse.statusCode == 200) {
-        final Map<String, dynamic> scheduledDataJson = json.decode(scheduledResponse.body);
+        final Map<String, dynamic> scheduledDataJson =
+            json.decode(scheduledResponse.body);
         final List<dynamic> scheduledData = scheduledDataJson['results'] ?? [];
         setState(() {
           _visitorData.addAll(scheduledData.map((data) {
@@ -73,7 +75,8 @@ class _VisitorReportScreenState extends State<VisitorReportScreen> {
       }
 
       if (walkinResponse.statusCode == 200) {
-        final Map<String, dynamic> walkinDataJson = json.decode(walkinResponse.body);
+        final Map<String, dynamic> walkinDataJson =
+            json.decode(walkinResponse.body);
         final List<dynamic> walkinData = walkinDataJson['data'] ?? [];
         setState(() {
           _visitorData.addAll(walkinData.map((data) {
@@ -85,7 +88,8 @@ class _VisitorReportScreenState extends State<VisitorReportScreen> {
 
       setState(() {
         _filteredVisitorData = _filterData(_visitorData);
-        if (scheduledResponse.statusCode != 200 && walkinResponse.statusCode != 200) {
+        if (scheduledResponse.statusCode != 200 &&
+            walkinResponse.statusCode != 200) {
           _hasMoreData = false;
         } else {
           _currentPage++;
@@ -103,20 +107,25 @@ class _VisitorReportScreenState extends State<VisitorReportScreen> {
   List<Map<String, dynamic>> _filterData(List<Map<String, dynamic>> data) {
     return data.where((visitor) {
       final visitorDate = DateTime.parse(visitor['date']);
-      final isInDateRange = visitorDate.isAfter(_selectedDateRange.start.subtract(Duration(days: 1))) &&
+      final isInDateRange = visitorDate.isAfter(
+              _selectedDateRange.start.subtract(Duration(days: 1))) &&
           visitorDate.isBefore(_selectedDateRange.end.add(Duration(days: 1)));
 
       if (_selectedVisitorType == 'All') {
         return isInDateRange && _applyFilters(visitor);
       } else {
-        return isInDateRange && visitor['Visitor_type'] == _selectedVisitorType && _applyFilters(visitor);
+        return isInDateRange &&
+            visitor['Visitor_type'] == _selectedVisitorType &&
+            _applyFilters(visitor);
       }
     }).toList();
   }
 
   bool _applyFilters(Map<String, dynamic> visitor) {
     for (String key in _filters.keys) {
-      if (!_filters[key]!.isEmpty && visitor[key] != null && !visitor[key]!.toString().contains(_filters[key]!)) {
+      if (!_filters[key]!.isEmpty &&
+          visitor[key] != null &&
+          !visitor[key]!.toString().contains(_filters[key]!)) {
         return false;
       }
     }
@@ -129,137 +138,179 @@ class _VisitorReportScreenState extends State<VisitorReportScreen> {
     }
   }
 
-Future<void> _downloadExcel() async {
-  final xlsio.Workbook workbook = xlsio.Workbook();
-  final xlsio.Worksheet sheet = workbook.worksheets[0];
+  Future<void> _downloadExcel() async {
+    final xlsio.Workbook workbook = xlsio.Workbook();
+    final xlsio.Worksheet sheet = workbook.worksheets[0];
 
-  final List<String> headers = [
-    'Date', 'Visitor Name', 'Visitor Email', 'Visitor Phone',
-    'Company Name', 'Company Location', 'Host Name', 'Host Email',
-    'Department', 'Office Name', 'Floor', 'Visitor Card No',
-    'Purpose of Visit', 'Check-in', 'Check-out',
-  ];
+    final List<String> headers = [
+      'Date',
+      'Visitor Name',
+      'Visitor Email',
+      'Visitor Phone',
+      'Company Name',
+      'Company Location',
+      'Host Name',
+      'Host Email',
+      'Department',
+      'Office Name',
+      'Floor',
+      'Visitor Card No',
+      'Purpose of Visit',
+      'Check-in',
+      'Check-out',
+    ];
 
-  final Map<String, String> headerToKey = {
-    'Date': 'date', 'Visitor Name': 'visitor_name', 'Visitor Email': 'visitor_email',
-    'Visitor Phone': 'visitor_phone', 'Company Name': 'company_name',
-    'Company Location': 'company_location', 'Host Name': 'host_name',
-    'Host Email': 'host_email', 'Department': 'department', 'Office Name': 'office_name',
-    'Floor': 'floor', 'Visitor Card No': 'visitor_card_no',
-    'Purpose of Visit': 'purpose_of_visit', 'Check-in': 'check_in', 'Check-out': 'check_out',
-  };
+    final Map<String, String> headerToKey = {
+      'Date': 'date',
+      'Visitor Name': 'visitor_name',
+      'Visitor Email': 'visitor_email',
+      'Visitor Phone': 'visitor_phone',
+      'Company Name': 'company_name',
+      'Company Location': 'company_location',
+      'Host Name': 'host_name',
+      'Host Email': 'host_email',
+      'Department': 'department',
+      'Office Name': 'office_name',
+      'Floor': 'floor',
+      'Visitor Card No': 'visitor_card_no',
+      'Purpose of Visit': 'purpose_of_visit',
+      'Check-in': 'check_in',
+      'Check-out': 'check_out',
+    };
 
-  for (int i = 0; i < headers.length; i++) {
-    sheet.getRangeByIndex(1, i + 1).setText(headers[i]);
-  }
+    for (int i = 0; i < headers.length; i++) {
+      sheet.getRangeByIndex(1, i + 1).setText(headers[i]);
+    }
 
-  for (int row = 0; row < _filteredVisitorData.length; row++) {
-    final visitor = _filteredVisitorData[row];
-    for (int col = 0; col < headers.length; col++) {
-      final header = headers[col];
-      final key = headerToKey[header] ?? '';
+    for (int row = 0; row < _filteredVisitorData.length; row++) {
+      final visitor = _filteredVisitorData[row];
+      for (int col = 0; col < headers.length; col++) {
+        final header = headers[col];
+        final key = headerToKey[header] ?? '';
 
-      if (key.isEmpty) {
-        sheet.getRangeByIndex(row + 2, col + 1).setText('N/A');
-      } else {
-        if (header == 'Date') {
-          sheet.getRangeByIndex(row + 2, col + 1).setText(_formatDate(visitor[key]));
-        } else if (header == 'Check-in' || header == 'Check-out') {
-          sheet.getRangeByIndex(row + 2, col + 1).setText(_formatDateTime(visitor[key]));
+        if (key.isEmpty) {
+          sheet.getRangeByIndex(row + 2, col + 1).setText('N/A');
         } else {
-          sheet.getRangeByIndex(row + 2, col + 1).setText(visitor[key] ?? 'N/A');
+          if (header == 'Date') {
+            sheet
+                .getRangeByIndex(row + 2, col + 1)
+                .setText(_formatDate(visitor[key]));
+          } else if (header == 'Check-in' || header == 'Check-out') {
+            sheet
+                .getRangeByIndex(row + 2, col + 1)
+                .setText(_formatDateTime(visitor[key]));
+          } else {
+            sheet
+                .getRangeByIndex(row + 2, col + 1)
+                .setText(visitor[key] ?? 'N/A');
+          }
         }
       }
     }
-  }
 
-  final List<int> bytes = workbook.saveAsStream();
-  workbook.dispose();
+    final List<int> bytes = workbook.saveAsStream();
+    workbook.dispose();
 
-  if (kIsWeb) {
-    try {
-      final blob = html.Blob([Uint8List.fromList(bytes)]);
-      final url = html.Url.createObjectUrlFromBlob(blob);
-      final anchor = html.AnchorElement(href: url)
-        ..setAttribute('download', 'VisitorReport.xlsx')
-        ..click();
-      html.Url.revokeObjectUrl(url);
+    if (kIsWeb) {
+      try {
+        final blob = html.Blob([Uint8List.fromList(bytes)]);
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute('download', 'VisitorReport.xlsx')
+          ..click();
+        html.Url.revokeObjectUrl(url);
 
-      html.window.alert("Excel file downloaded");
-    } catch (e) {
-      print('Error downloading file on web: $e');
-      html.window.alert("Error downloading file");
-    }
-  } else {
-    try {
-      await _requestPermissions();
+        html.window.alert("Excel file downloaded");
+      } catch (e) {
+        print('Error downloading file on web: $e');
+        html.window.alert("Error downloading file");
+      }
+    } else {
+      try {
+        await _requestPermissions();
 
-      if (io.Platform.isAndroid) {
-        final directory = await getExternalStorageDirectory();
-        if (directory != null) {
-          final downloadsDirectory = io.Directory('/storage/emulated/0/Download');
+        if (io.Platform.isAndroid) {
+          final directory = await getExternalStorageDirectory();
+          if (directory != null) {
+            final downloadsDirectory =
+                io.Directory('/storage/emulated/0/Download');
 
-          if (!await downloadsDirectory.exists()) {
-            await downloadsDirectory.create(recursive: true);
+            if (!await downloadsDirectory.exists()) {
+              await downloadsDirectory.create(recursive: true);
+            }
+
+            // Create a unique file name by appending a timestamp
+            final fileName =
+                'VisitorReport_${DateFormat('yyyyMMdd_HHmmss').format(DateTime.now())}.xlsx';
+            final file = io.File('${downloadsDirectory.path}/$fileName');
+            await file.writeAsBytes(bytes);
+
+            Fluttertoast.showToast(
+              msg: "Excel file saved to Downloads",
+              toastLength: Toast.LENGTH_LONG,
+              gravity: ToastGravity.BOTTOM,
+              backgroundColor: Colors.black,
+              textColor: Colors.white,
+              fontSize: 16.0,
+            );
           }
-
-          // Create a unique file name by appending a timestamp
-          final fileName = 'VisitorReport_${DateFormat('yyyyMMdd_HHmmss').format(DateTime.now())}.xlsx';
-          final file = io.File('${downloadsDirectory.path}/$fileName');
+        } else if (io.Platform.isIOS) {
+          final directory = await getApplicationDocumentsDirectory();
+          final file = io.File('${directory.path}/VisitorReport.xlsx');
           await file.writeAsBytes(bytes);
 
           Fluttertoast.showToast(
-            msg: "Excel file saved to Downloads",
+            msg: "Excel file saved to Documents",
             toastLength: Toast.LENGTH_LONG,
             gravity: ToastGravity.BOTTOM,
             backgroundColor: Colors.black,
             textColor: Colors.white,
             fontSize: 16.0,
           );
-
-          print('File saved to ${file.path}');
-        } else {
-          print('Failed to get directory.');
         }
-      } else {
-        // Handle other platforms if necessary
+      } catch (e) {
+        print('Error downloading file on mobile: $e');
+        Fluttertoast.showToast(
+          msg: "Error downloading file",
+          toastLength: Toast.LENGTH_LONG,
+          gravity: ToastGravity.BOTTOM,
+          backgroundColor: Colors.black,
+          textColor: Colors.white,
+          fontSize: 16.0,
+        );
       }
-    } catch (e) {
-      print('Error saving file: $e');
+    }
+  }
+
+  Future<void> _requestPermissions() async {
+    if (await Permission.storage.request().isGranted) {
+      return;
+    }
+    if (await Permission.storage.request().isDenied) {
       Fluttertoast.showToast(
-        msg: "Error saving file",
+        msg: "Storage permission denied",
         toastLength: Toast.LENGTH_LONG,
         gravity: ToastGravity.BOTTOM,
-        backgroundColor: Colors.red,
+        backgroundColor: Colors.black,
         textColor: Colors.white,
         fontSize: 16.0,
       );
     }
   }
-}
 
-Future<void> _requestPermissions() async {
-  final status = await Permission.storage.request();
-  if (!status.isGranted) {
-    print('Storage permission is required to save files.');
-  }
-}
-
-
-
-  String _formatDate(String? dateStr) {
-        if (dateStr == null || dateStr.isEmpty) return 'N/A';
-    final DateTime date = DateTime.parse(dateStr);
+  String _formatDate(dynamic value) {
+    if (value == null) return 'N/A';
+    final date = DateTime.parse(value);
     return DateFormat('yyyy-MM-dd').format(date);
   }
 
-  String _formatDateTime(String? dateTimeStr) {
-    if (dateTimeStr == null || dateTimeStr.isEmpty) return 'N/A';
-    final DateTime dateTime = DateTime.parse(dateTimeStr);
-    return DateFormat('yyyy-MM-dd hh:mm a').format(dateTime);
+  String _formatDateTime(dynamic value) {
+    if (value == null) return 'N/A';
+    final dateTime = DateTime.parse(value);
+    return DateFormat('yyyy-MM-dd HH:mm').format(dateTime);
   }
 
-  Future<void> _selectDateRange(BuildContext context) async {
+  Future<void> _selectDateRange() async {
     final DateTimeRange? picked = await showDateRangePicker(
       context: context,
       initialDateRange: _selectedDateRange,
@@ -270,214 +321,200 @@ Future<void> _requestPermissions() async {
     if (picked != null && picked != _selectedDateRange) {
       setState(() {
         _selectedDateRange = picked;
-        _currentPage = 1;
-        _hasMoreData = true;
-        _visitorData.clear();
-        _fetchData();
+        _filteredVisitorData = _filterData(_visitorData);
       });
     }
   }
 
-  @override
-  void dispose() {
-    _scrollController.dispose();
-    super.dispose();
-  }
+
+void _showFiltersDialog() {
+  showDialog(
+    context: context,
+    builder: (context) {
+      return AlertDialog(
+        title: Text('Set Filters'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+                        TextFormField(
+              initialValue: _filters['visitor_name'] ?? '',
+              decoration: InputDecoration(labelText: 'Visitor Name'),
+              onChanged: (value) => setState(() {
+                _filters['visitor_name'] = value;
+                _filteredVisitorData = _filterData(_visitorData);
+              }),
+            ),
+                                    TextFormField(
+              initialValue: _filters['visitor_email'] ?? '',
+              decoration: InputDecoration(labelText: 'Visitor Email'),
+              onChanged: (value) => setState(() {
+                _filters['visitor_email'] = value;
+                _filteredVisitorData = _filterData(_visitorData);
+              }),
+            ),
+                                    TextFormField(
+              initialValue: _filters['visitor_phone'] ?? '',
+              decoration: InputDecoration(labelText: 'Visitor Phone Number'),
+              onChanged: (value) => setState(() {
+                _filters['visitor_Phone'] = value;
+                _filteredVisitorData = _filterData(_visitorData);
+              }),
+            ),
+            TextFormField(
+              initialValue: _filters['host_name'] ?? '',
+              decoration: InputDecoration(labelText: 'Host Name'),
+              onChanged: (value) => setState(() {
+                _filters['host_name'] = value;
+                _filteredVisitorData = _filterData(_visitorData);
+              }),
+            ),
+            TextFormField(
+              initialValue: _filters['host_email'] ?? '',
+              decoration: InputDecoration(labelText: 'Host Email'),
+              onChanged: (value) => setState(() {
+                _filters['host_email'] = value;
+                _filteredVisitorData = _filterData(_visitorData);
+              }),
+            ),
+                        TextFormField(
+              initialValue: _filters['department'] ?? '',
+              decoration: InputDecoration(labelText: 'Host Department'),
+              onChanged: (value) => setState(() {
+                _filters['department'] = value;
+                _filteredVisitorData = _filterData(_visitorData);
+              }),
+            ),
+            DropdownButtonFormField<String>(
+              value: _filters['office_name'],
+              items: [
+                DropdownMenuItem(value: '', child: Text('Select Office')),
+                DropdownMenuItem(value: 'Refex Tower', child: Text('Refex Tower')),
+                DropdownMenuItem(value: 'Refex HO', child: Text('Refex HO')),
+                // DropdownMenuItem(value: 'Aj Incubation', child: Text('Aj Incubation')),
+                // DropdownMenuItem(value: 'Refrigerant Gas', child: Text('Refrigerant Gas')),
+              ],
+              decoration: InputDecoration(labelText: 'Office Name'),
+              onChanged: (value) => setState(() {
+                _filters['office_name'] = value ?? '';
+                _filteredVisitorData = _filterData(_visitorData);
+              }),
+            ),
+            // Add more filters as needed
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              setState(() {
+                _filters.clear();
+                _filteredVisitorData = _filterData(_visitorData);
+              });
+              Navigator.pop(context);
+            },
+            child: Text('Clear Filters'),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context);
+              setState(() {
+                _filteredVisitorData = _filterData(_visitorData);
+              });
+            },
+            child: Text('Apply Filters'),
+          ),
+        ],
+      );
+    },
+  );
+}
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: Text('Visitor Report'),
+        actions: [
+          IconButton(
+            icon: Icon(Icons.filter_list),
+            onPressed: _showFiltersDialog,
+          ),
+          IconButton(
+            icon: Icon(Icons.download),
+            onPressed: _downloadExcel,
+          ),
+        ],
       ),
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.all(16.0),
+            padding: const EdgeInsets.all(8.0),
             child: Row(
               children: [
-                Expanded(
+                ElevatedButton(
+                  onPressed: _selectDateRange,
                   child: Text(
-                    'Selected Date Range: ${DateFormat('yyyy-MM-dd').format(_selectedDateRange.start)} - ${DateFormat('yyyy-MM-dd').format(_selectedDateRange.end)}',
-                    style: TextStyle(fontSize: 16),
+                    'Select Date Range: ${DateFormat('yyyy-MM-dd').format(_selectedDateRange.start)} - ${DateFormat('yyyy-MM-dd').format(_selectedDateRange.end)}',
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                ElevatedButton(
-                  onPressed: () => _selectDateRange(context),
-                  child: Text('Select Date Range'),
-                ),
-                SizedBox(width: 16),
-                DropdownButton<String>(
-                  value: _selectedVisitorType,
-                  items: ['All', 'Walkin-Visitor', 'Invited-Visitor'].map((String value) {
-                    return DropdownMenuItem<String>(
-                      value: value,
-                      child: Text(value),
-                    );
-                  }).toList(),
-                  onChanged: (String? newValue) {
-                    setState(() {
-                      _selectedVisitorType = newValue!;
-                      _filteredVisitorData = _filterData(_visitorData);
-                    });
-                  },
-                ),
-                SizedBox(width: 16),
-                ElevatedButton(
-                  onPressed: _showFilterDialog,
-                  child: Text('Customize Filters'),
-                ),
+ SizedBox(width: 16),
+      // Check if screen width is greater than a threshold (e.g., 600 pixels) to determine if it's a mobile screen
+      if (MediaQuery.of(context).size.width > 600)
+        ElevatedButton(
+          onPressed: _downloadExcel,
+          child: Text('Download Report'),
+        ),
               ],
             ),
           ),
           Expanded(
-            child: _filteredVisitorData.isEmpty
-                ? Center(child: Text('No data available'))
-                : SingleChildScrollView(
-                    scrollDirection: Axis.vertical,
-                    controller: _scrollController,
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: DataTable(
-                        columns: const [
-                          DataColumn(label: Text('Date')),
-                          DataColumn(label: Text('Visitor Name')),
-                          DataColumn(label: Text('Visitor Email')),
-                          DataColumn(label: Text('Visitor Phone')),
-                          DataColumn(label: Text('Company Name')),
-                          DataColumn(label: Text('Company Location')),
-                          DataColumn(label: Text('Host Name')),
-                          DataColumn(label: Text('Host Email')),
-                          DataColumn(label: Text('Department')),
-                          DataColumn(label: Text('Office Name')),
-                          DataColumn(label: Text('Floor')),
-                          DataColumn(label: Text('Visitor Card No')),
-                          DataColumn(label: Text('Purpose of Visit')),
-                          DataColumn(label: Text('Check-in')),
-                          DataColumn(label: Text('Check-out')),
-                          DataColumn(label: Text('Visitor Type')),
-                        ],
-                        rows: _filteredVisitorData.map((visitor) {
-                          return DataRow(
-                            cells: [
-                              DataCell(Text(_formatDate(visitor['date']))),
-                              DataCell(Text(visitor['visitor_name'] ?? 'N/A')),
-                              DataCell(Text(visitor['visitor_email'] ?? 'N/A')),
-                              DataCell(Text(visitor['visitor_phone'] ?? 'N/A')),
-                              DataCell(Text(visitor['company_name'] ?? 'N/A')),
-                              DataCell(Text(visitor['company_location'] ?? 'N/A')),
-                              DataCell(Text(visitor['host_name'] ?? 'N/A')),
-                              DataCell(Text(visitor['host_email'] ?? 'N/A')),
-                              DataCell(Text(visitor['department'] ?? 'N/A')),
-                              DataCell(Text(visitor['office_name'] ?? 'N/A')),
-                              DataCell(Text(visitor['floor'] ?? 'N/A')),
-                              DataCell(Text(visitor['visitor_card_no'] ?? 'N/A')),
-                              DataCell(Text(visitor['purpose_of_visit'] ?? 'N/A')),
-                              DataCell(Text(_formatDateTime(visitor['check_in']))),
-                              DataCell(Text(_formatDateTime(visitor['check_out']))),
-                              DataCell(Text(visitor['Visitor_type'] ?? 'N/A')),
-                            ],
-                          );
-                        }).toList(),
-                      ),
-                    ),
-                  ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: ElevatedButton(
-              onPressed: _downloadExcel,
-              child: Text('Download Excel Report'),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: DataTable(
+                columns: [
+                  DataColumn(label: Text('Date')),
+                  DataColumn(label: Text('Visitor Name')),
+                  DataColumn(label: Text('Visitor Email')),
+                  DataColumn(label: Text('Visitor Phone')),
+                  DataColumn(label: Text('Company Name')),
+                  DataColumn(label: Text('Company Location')),
+                  DataColumn(label: Text('Host Name')),
+                  DataColumn(label: Text('Host Email')),
+                  DataColumn(label: Text('Department')),
+                  DataColumn(label: Text('Office Name')),
+                  DataColumn(label: Text('Floor')),
+                  DataColumn(label: Text('Visitor Card No')),
+                  DataColumn(label: Text('Purpose of Visit')),
+                  DataColumn(label: Text('Check-in')),
+                  DataColumn(label: Text('Check-out')),
+                ],
+                rows: _filteredVisitorData.map((visitor) {
+                  return DataRow(
+                    cells: [
+                      DataCell(Text(_formatDate(visitor['date']))),
+                      DataCell(Text(visitor['visitor_name'] ?? 'N/A')),
+                      DataCell(Text(visitor['visitor_email'] ?? 'N/A')),
+                      DataCell(Text(visitor['visitor_phone'] ?? 'N/A')),
+                      DataCell(Text(visitor['company_name'] ?? 'N/A')),
+                      DataCell(Text(visitor['company_location'] ?? 'N/A')),
+                      DataCell(Text(visitor['host_name'] ?? 'N/A')),
+                      DataCell(Text(visitor['host_email'] ?? 'N/A')),
+                      DataCell(Text(visitor['department'] ?? 'N/A')),
+                      DataCell(Text(visitor['office_name'] ?? 'N/A')),
+                      DataCell(Text(visitor['floor'] ?? 'N/A')),
+                      DataCell(Text(visitor['visitor_card_no'] ?? 'N/A')),
+                      DataCell(Text(visitor['purpose_of_visit'] ?? 'N/A')),
+                      DataCell(Text(_formatDateTime(visitor['check_in']))),
+                      DataCell(Text(_formatDateTime(visitor['check_out']))),
+                    ],
+                  );
+                }).toList(),
+              ),
             ),
           ),
+          if (_isLoading) CircularProgressIndicator(),
         ],
       ),
     );
   }
-
-  void _showFilterDialog() {
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: Text('Customize Filters'),
-          content: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ..._buildFilterFields(),
-              ],
-            ),
-          ),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-                setState(() {
-                  _filteredVisitorData = _filterData(_visitorData);
-                });
-              },
-              child: Text('Apply'),
-            ),
-            TextButton(
-              onPressed: () {
-                setState(() {
-                  _filters.clear();
-                  _filteredVisitorData = _filterData(_visitorData);
-                });
-                Navigator.of(context).pop();
-              },
-              child: Text('Clear Filters'),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-              child: Text('Cancel'),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  List<Widget> _buildFilterFields() {
-    List<Widget> filterFields = [];
-
-    final headers = [
-      'Visitor Name', 'Visitor Email', 'Visitor Phone', 
-      'Company Name', 'Company Location', 'Host Name', 'Host Email', 
-      'Department', 'Office Name', 'Floor', 'Visitor Card No', 
-      'Purpose of Visit', 'Check-in', 'Check-out',
-    ];
-
-    for (String header in headers) {
-      filterFields.add(Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8.0),
-        child: TextField(
-          decoration: InputDecoration(
-            labelText: header,
-            border: OutlineInputBorder(),
-          ),
-          onChanged: (value) {
-            setState(() {
-              _filters[headerToKey[header]!] = value;
-            });
-          },
-        ),
-      ));
-    }
-
-    return filterFields;
-  }
-
-  Map<String, String> headerToKey = {
-     'Visitor Name': 'visitor_name', 'Visitor Email': 'visitor_email', 
-    'Visitor Phone': 'visitor_phone', 'Company Name': 'company_name', 
-    'Company Location': 'company_location', 'Host Name': 'host_name', 
-    'Host Email': 'host_email', 'Department': 'department', 'Office Name': 'office_name', 
-    'Floor': 'floor', 'Visitor Card No': 'visitor_card_no', 
-    'Purpose of Visit': 'purpose_of_visit', 'Check-in': 'check_in', 'Check-out': 'check_out',
-  };
 }
-

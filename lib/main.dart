@@ -15,7 +15,7 @@ class VisitorManagementApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Visitor Management',
+      title: 'Viman',
       theme: ThemeData(
         primarySwatch: Colors.blue,
       ),

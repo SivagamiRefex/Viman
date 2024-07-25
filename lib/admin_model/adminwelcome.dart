@@ -110,6 +110,16 @@ class WelcomeAdminHome extends StatelessWidget {
                 );
               },
             ),
+             ListTile(
+              leading: Icon(Icons.pie_chart), // Icon for MIS Report
+              title: Text('MIS Report'),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => VisitorReportScreen()), // Redirect to MIS Report screen
+                );
+              }
+          ),
           ],
         ),
       ),
