@@ -129,10 +129,17 @@ class _LoginScreenState extends State<LoginScreen> {
               width: 90, // Adjust the size of the logo as needed
               height: 60,
             ),
-            // Title on the right
-            Text(
-              'VIMAN 2.0',
-              style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+            // Image and title on the right
+            Row(
+              children: [
+                Image.asset(
+                  'assets/v_logo.png', // Path to your small image
+                  width: 100, // Set the width of the small image
+                  height: 80, // Set the height of the small image
+                ),
+                SizedBox(width: 8), // Add some spacing between the image and the title
+                
+              ],
             ),
           ],
         ),

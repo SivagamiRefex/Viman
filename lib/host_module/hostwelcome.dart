@@ -237,14 +237,9 @@ Widget build(BuildContext context) {
     appBar: AppBar(
       backgroundColor: Colors.indigo[300],
       title: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        mainAxisAlignment: MainAxisAlignment.start,
         children: [
-          if (_hostProfileImage != null)
-            CircleAvatar(
-              radius: 20,
-              backgroundImage: _hostProfileImage!.image,
-            ),
-          SizedBox(width: 10),
+         
           Expanded(
             child: Text(
               'Hi, ${_hostName ?? 'Hostname'}',
@@ -280,10 +275,7 @@ Widget build(BuildContext context) {
       ),
       foregroundColor: Colors.white,
       actions: [
-        IconButton(
-          icon: Icon(Icons.notifications),
-          onPressed: () {},
-        ),
+       
         IconButton(
           icon: Icon(Icons.logout),
           onPressed: () {
@@ -304,10 +296,7 @@ Widget build(BuildContext context) {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (_hostProfileImage != null)
-                  CircleAvatar(
-                    radius: 30,
-                    backgroundImage: _hostProfileImage!.image,
-                  ),
+
                 SizedBox(height: 10),
                 Text(
                   'Hi, ${_hostName ?? 'Hostname'}',
