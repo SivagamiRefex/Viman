@@ -237,9 +237,11 @@ Widget build(BuildContext context) {
     appBar: AppBar(
       backgroundColor: Colors.indigo[300],
       title: Row(
-        mainAxisAlignment: MainAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-         
+          if (_hostProfileImage != null)
+
+          SizedBox(width: 10),
           Expanded(
             child: Text(
               'Hi, ${_hostName ?? 'Hostname'}',
@@ -275,7 +277,10 @@ Widget build(BuildContext context) {
       ),
       foregroundColor: Colors.white,
       actions: [
-       
+        IconButton(
+          icon: Icon(Icons.notifications),
+          onPressed: () {},
+        ),
         IconButton(
           icon: Icon(Icons.logout),
           onPressed: () {
