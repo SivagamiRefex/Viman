@@ -30,7 +30,7 @@ class VisitorLog {
 class VisitorLogPage extends StatefulWidget {
   final String? hostId;
 
-  VisitorLogPage({this.hostId, required List VisitorLogPage});
+  VisitorLogPage({this.hostId, required List VisitorLogPage, required List visitorLog});
 
   @override
   _VisitorLogPageState createState() => _VisitorLogPageState();

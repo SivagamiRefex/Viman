@@ -63,7 +63,7 @@ static String _formatDateTime(String dateTime) {
 class VisitorRequestsPage extends StatefulWidget {
   final String? hostId;
 
-  VisitorRequestsPage({this.hostId, required List VisitorRequestsPage});
+  VisitorRequestsPage({this.hostId, required List VisitorRequestsPage, required List visitorRequests});
 
   @override
   _VisitorRequestsPageState createState() => _VisitorRequestsPageState();
