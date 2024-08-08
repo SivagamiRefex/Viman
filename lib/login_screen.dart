@@ -26,7 +26,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     try {
       final response =
-          await http.get(Uri.parse('http://192.168.1.100:3001/api/users'));
+          await http.get(Uri.parse('https://viman.refex.group/api/users'));
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);

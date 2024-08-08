@@ -36,14 +36,14 @@ class _AdminDashboardState extends State<AdminDashboard> {
   Future<void> fetchData() async {
     try {
       int walkInCheckinCount =
-          await fetchCount('http://192.168.1.100:3001/api/walkin_visitors/checkin_count');
+          await fetchCount('https://viman.refex.group/api/walkin_visitors/checkin_count');
       int scheduledCheckinCount =
-          await fetchCount('http://192.168.1.100:3001/api/scheduled_visitors/checkin_count');
+          await fetchCount('https://viman.refex.group/api/scheduled_visitors/checkin_count');
 
       int walkInCheckoutCount =
-          await fetchCount('http://192.168.1.100:3001/api/walkin_visitors/checkout_count');
+          await fetchCount('https://viman.refex.group/api/walkin_visitors/checkout_count');
       int scheduledCheckoutCount =
-          await fetchCount('http://192.168.1.100:3001/api/scheduled_visitors/checkout_count');
+          await fetchCount('https://viman.refex.group/api/scheduled_visitors/checkout_count');
 
       setState(() {
         checkedInVisitors = walkInCheckinCount + scheduledCheckinCount;
@@ -71,17 +71,17 @@ class _AdminDashboardState extends State<AdminDashboard> {
   Future<void> fetchVisitorData() async {
     try {
       List<Map<String, dynamic>> walkInCheckin = await fetchVisitors(
-          'http://192.168.1.100:3001/api/visitors/today_approved_walkin/Checkin', 'Walk-In');
+          'https://viman.refex.group/api/visitors/today_approved_walkin/Checkin', 'Walk-In');
       List<Map<String, dynamic>> invitedCheckin = await fetchVisitors(
-          'http://192.168.1.100:3001/api/scheduled_visitors/today_approved/Checkin', 'Invited');
+          'https://viman.refex.group/api/scheduled_visitors/today_approved/Checkin', 'Invited');
 
       List<Map<String, dynamic>> walkInCheckout = await fetchVisitors(
-          'http://192.168.1.100:3001/api/visitors/today_approved_walkin/Checkout', 'Walk-In');
+          'https://viman.refex.group/api/visitors/today_approved_walkin/Checkout', 'Walk-In');
       List<Map<String, dynamic>> invitedCheckout = await fetchVisitors(
-          'http://192.168.1.100:3001/api/scheduled_visitors/today_approved/Checkout', 'Invited');
+          'https://viman.refex.group/api/scheduled_visitors/today_approved/Checkout', 'Invited');
 
       List<Map<String, dynamic>> scheduled = await fetchVisitors(
-          'http://192.168.1.100:3001/api/scheduled_visitors/approved/appointmentdate', 'Scheduled');
+          'https://viman.refex.group/api/scheduled_visitors/approved/appointmentdate', 'Scheduled');
 
       setState(() {
         justCheckedInVisitors = [...walkInCheckin, ...invitedCheckin];

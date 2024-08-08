@@ -141,7 +141,7 @@ Future<void> _initializeCamera() async {
 
       // Construct API endpoint with email
       String apiUrl =
-          'http://192.168.1.100:3001/api/visitors_master/updateByEmail/${widget.email}';
+          'https://viman.refex.group/api/visitors_master/updateByEmail/${widget.email}';
 
 
       try {

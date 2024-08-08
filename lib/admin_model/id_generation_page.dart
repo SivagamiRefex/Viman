@@ -20,7 +20,7 @@ class _IdGenerationPageState extends State<IdGenerationPage> {
   }
 
   Future<void> fetchWalkInVisitors() async {
-    final url = Uri.parse('http://192.168.1.100:3001/api/walkin-visitor/print');
+    final url = Uri.parse('https://viman.refex.group/api/walkin-visitor/print');
     final response = await http.get(url);
 
     if (response.statusCode == 200) {
@@ -34,7 +34,7 @@ class _IdGenerationPageState extends State<IdGenerationPage> {
   }
 
   Future<void> fetchInvitedVisitors() async {
-    final url = Uri.parse('http://192.168.1.100:3001/api/scheduled-visitor/print');
+    final url = Uri.parse('https://viman.refex.group/api/scheduled-visitor/print');
     final response = await http.get(url);
 
     if (response.statusCode == 200) {

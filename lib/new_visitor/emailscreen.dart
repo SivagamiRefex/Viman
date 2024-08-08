@@ -17,7 +17,7 @@ class _EmailScreenState extends State<EmailScreen> {
     if (_formKey.currentState!.validate()) {
       final email = _emailController.text;
       final response = await http.get(
-        Uri.parse('http://192.168.1.100:3001/api/getId/$email'),
+        Uri.parse('https://viman.refex.group/api/getId/$email'),
       );
 
       if (response.statusCode == 200) {
@@ -38,7 +38,7 @@ class _EmailScreenState extends State<EmailScreen> {
   Future<void> _sendEmail(String email) async {
     final token = _generateToken();
     final response = await http.post(
-      Uri.parse('http://192.168.1.100:3001/api/createVisitorforotp'),
+      Uri.parse('https://viman.refex.group/api/createVisitorforotp'),
       headers: <String, String>{
         'Content-Type': 'application/json; charset=UTF-8',
       },

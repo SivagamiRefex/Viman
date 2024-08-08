@@ -165,7 +165,7 @@ class _AlreadyHaveInviteScreenState extends State<AlreadyHaveInviteScreen> {
     };
 
 
-    final Uri url = Uri.parse('http://192.168.1.100:3001/api/update/visitor/from-sv/${widget.token}');
+    final Uri url = Uri.parse('https://viman.refex.group/api/update/visitor/from-sv/${widget.token}');
     print('URL: $url'); // Print the URL to the terminal
 
 
@@ -196,7 +196,7 @@ class _AlreadyHaveInviteScreenState extends State<AlreadyHaveInviteScreen> {
 
 
   Future<void> _approveVisitor() async {
-    final Uri approvalUrl = Uri.parse('http://192.168.1.100:3001/api/scheduled-visitor/${widget.token}');
+    final Uri approvalUrl = Uri.parse('https://viman.refex.group/api/scheduled-visitor/${widget.token}');
     final Map<String, dynamic> approvalData = {
       'send_for_approval': 1,
       'is_admin_approved': 1,

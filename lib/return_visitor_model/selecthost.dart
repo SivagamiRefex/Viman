@@ -47,7 +47,7 @@ fetchData();
 }
 
 Future<void> fetchData() async {
-final response = await http.get(Uri.parse('http://192.168.1.100:3001/api/hosts'));
+final response = await http.get(Uri.parse('https://viman.refex.group/api/hosts'));
 
 if (response.statusCode == 200) {
   List<dynamic> data = json.decode(response.body)['results'];
@@ -138,7 +138,7 @@ Future<void> insertVisitor(int hostId, String hostEmail, String purposeOfVisit) 
 String currentDate = DateFormat('yyyy-MM-dd').format(DateTime.now());
 
 final response = await http.post(
-  Uri.parse('http://192.168.1.100:3001/api/visitors'),
+  Uri.parse('https://viman.refex.group/api/visitors'),
   body: {
     'host_id': hostId.toString(),
     'visitor_id': widget.visitorId.toString(),

@@ -26,7 +26,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     final url =
-        Uri.parse('http://192.168.1.100:3001/api/find/scheduled-visitor/$token');
+        Uri.parse('https://viman.refex.group/api/find/scheduled-visitor/$token');
     final response = await http.get(url);
 
     if (response.statusCode == 200) {

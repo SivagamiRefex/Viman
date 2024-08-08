@@ -50,7 +50,7 @@ class _VisitTypeScreenState extends State<VisitTypeScreen> {
 
   Future<void> fetchVisitorId() async {
     try {
-      final response = await http.get(Uri.parse('http://192.168.1.100:3001/api/getId/${Uri.encodeComponent(widget.email)}'));
+      final response = await http.get(Uri.parse('https://viman.refex.group/api/getId/${Uri.encodeComponent(widget.email)}'));
 
       if (response.statusCode == 200) {
         Map<String, dynamic> data = json.decode(response.body);
@@ -67,7 +67,7 @@ class _VisitTypeScreenState extends State<VisitTypeScreen> {
   }
 
   Future<void> fetchOffices() async {
-    final response = await http.get(Uri.parse('http://192.168.1.100:3001/api/offices'));
+    final response = await http.get(Uri.parse('https://viman.refex.group/api/offices'));
 
     if (response.statusCode == 200) {
       List<dynamic> data = json.decode(response.body)['results'];
@@ -83,7 +83,7 @@ class _VisitTypeScreenState extends State<VisitTypeScreen> {
 
 Future<void> fetchHosts(int officeId, String query) async {
   if (!_isSelectionMade) {
-    final response = await http.get(Uri.parse('http://192.168.1.100:3001/api/hosts/office/$officeId?query=$query'));
+    final response = await http.get(Uri.parse('https://viman.refex.group/api/hosts/office/$officeId?query=$query'));
 
     if (response.statusCode == 200) {
       List<dynamic> data = json.decode(response.body)['results'];
@@ -143,7 +143,7 @@ void _clearSelectedHost() {
         };
 
         final response = await http.post(
-          Uri.parse('http://192.168.1.100:3001/api/visitors'),
+          Uri.parse('https://viman.refex.group/api/visitors'),
           headers: {
             'Content-Type': 'application/json',
           },

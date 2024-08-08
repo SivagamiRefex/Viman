@@ -23,7 +23,7 @@ class _OtpValidatorScreenState extends State<OtpValidatorScreen> {
     if (_formKey.currentState!.validate()) {
       final otp = _otpControllers.map((controller) => controller.text).join();
       final apiUrl =
-          'http://192.168.1.100:3001/api/otpvalidation/${widget.email}';
+          'https://viman.refex.group/api/otpvalidation/${widget.email}';
       print('API URL: $apiUrl');
 
       final response = await http.get(
