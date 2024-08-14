@@ -4,7 +4,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
-
+import 'appointment_list_page.dart';
 import 'admin_dashboard.dart';
 import 'adminwelcome.dart';
 import 'id_generation_page.dart';
@@ -243,7 +243,7 @@ class _WalkInApprovePageState extends State<WalkInApprovePage> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => AdminDashboard()),
+                  MaterialPageRoute(builder: (context) => AdminDashboard(userEmail: '',)),
                 );
               },
             ),
@@ -293,10 +293,21 @@ class _WalkInApprovePageState extends State<WalkInApprovePage> {
               onTap: () {
                 Navigator.pushReplacement(
                   context,
-                  MaterialPageRoute(builder: (context) => WelcomeAdminHome()),
+                  MaterialPageRoute(builder: (context) => WelcomeAdminHome(userEmail: '',)),
                 );
               },
             ),
+
+                                ListTile(
+            leading: Icon(Icons.event), // Add icon for accessibility
+            title: Text('AppointmentListPage'),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => AppointmentListPage()), // Redirect to adminwelcome.dart
+              );
+            },
+          ),
             ListTile(
               leading: Icon(Icons.pie_chart), // Icon for MIS Report
               title: Text('MIS Report'),

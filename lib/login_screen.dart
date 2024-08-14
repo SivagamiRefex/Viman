@@ -7,12 +7,15 @@ import 'admin_model/admin_dashboard.dart';
 import 'admin_model/id_generation_page.dart';
 import '../host_module/hostwelcome.dart';
 import 'superadminwelcome.dart';
-import 'admin_model/admin_dashboard.dart';
+
+
+
 
 class LoginScreen extends StatefulWidget {
   @override
   _LoginScreenState createState() => _LoginScreenState();
 }
+
 
 class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController _emailController = TextEditingController();
@@ -20,19 +23,24 @@ class _LoginScreenState extends State<LoginScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   bool _obscurePassword = true;
 
+
   Future<void> _login() async {
     final email = _emailController.text;
     final password = _passwordController.text;
+
 
     try {
       final response =
           await http.get(Uri.parse('https://viman.refex.group/api/users'));
 
+
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
 
+
         if (data is Map<String, dynamic> && data['status'] == true) {
           final List<dynamic> users = data['results'];
+
 
           final user = users.firstWhere(
             (dynamic user) =>
@@ -40,10 +48,12 @@ class _LoginScreenState extends State<LoginScreen> {
             orElse: () => null,
           );
 
+
           if (user != null && user is Map<String, dynamic>) {
             final String? hashedPassword = user['password'] as String?;
             final passwordMatches = hashedPassword != null &&
                 BCrypt.checkpw(password, hashedPassword);
+
 
             if (passwordMatches) {
               print('Logged in user email: $email');
@@ -57,7 +67,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 case 'Admin':
                   Navigator.pushReplacement(
                     context,
-                    MaterialPageRoute(builder: (context) => AdminDashboard()),
+                    MaterialPageRoute(builder: (context) => AdminDashboard(userEmail: email)),
                   );
                   break;
                 case 'Host':
@@ -97,6 +107,7 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+
   void _showError(String message) {
     showDialog(
       context: context,
@@ -113,10 +124,12 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
+
   @override
   Widget build(BuildContext context) {
     final screenSize = MediaQuery.of(context).size;
     final isLargeScreen = screenSize.width > 600; // Define the threshold for large screens
+
 
     return Scaffold(
       appBar: AppBar(
@@ -138,7 +151,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   height: 80, // Set the height of the small image
                 ),
                 SizedBox(width: 8), // Add some spacing between the image and the title
-                
+               
               ],
             ),
           ],

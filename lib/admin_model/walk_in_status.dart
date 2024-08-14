@@ -9,6 +9,8 @@ import 'walkin_approve.dart';
 import 'admin_dashboard.dart';
 import 'adminwelcome.dart';
 import 'mis_report.dart';
+import 'appointment_list_page.dart';
+
 class Visitor {
   final String visitorName;
   final String visitorPhoto;
@@ -134,7 +136,7 @@ class _WalkInVisitsPageState extends State<WalkInVisitsPage> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => AdminDashboard()),
+                  MaterialPageRoute(builder: (context) => AdminDashboard(userEmail: '',)),
                 );
               },
             ),
@@ -184,10 +186,21 @@ class _WalkInVisitsPageState extends State<WalkInVisitsPage> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => WelcomeAdminHome()), // Redirect to adminwelcome.dart
+                  MaterialPageRoute(builder: (context) => WelcomeAdminHome(userEmail: '',)), // Redirect to adminwelcome.dart
                 );
               },
             ),
+
+                                ListTile(
+            leading: Icon(Icons.event), // Add icon for accessibility
+            title: Text('AppointmentListPage'),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => AppointmentListPage()), // Redirect to adminwelcome.dart
+              );
+            },
+          ),
             ListTile(
               leading: Icon(Icons.pie_chart), // Icon for MIS Report
               title: Text('MIS Report'),

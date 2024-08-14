@@ -10,11 +10,21 @@ import 'walkin_approve.dart';
 import 'adminwelcome.dart'; // Import the new page
 import 'package:visitor_management_app/login_screen.dart';
 import 'mis_report.dart';
+import 'appointment_list_page.dart';
+
 
 class AdminDashboard extends StatefulWidget {
+
+
+final String userEmail;
+
+
+  AdminDashboard({required this.userEmail});
+ 
   @override
   _AdminDashboardState createState() => _AdminDashboardState();
 }
+
 
 class _AdminDashboardState extends State<AdminDashboard> {
   int checkedInVisitors = 0;
@@ -22,16 +32,20 @@ class _AdminDashboardState extends State<AdminDashboard> {
   int checkedOutVisitors = 0;
   int invitedVisitors = 0;
 
+
   List<Map<String, dynamic>> justCheckedInVisitors = [];
   List<Map<String, dynamic>> justCheckedOutVisitors = [];
   List<Map<String, dynamic>> scheduledVisitors = [];
+
 
   @override
   void initState() {
     super.initState();
     fetchData();
     fetchVisitorData();
+    print('Logged in user email in AdminDashboard: ${widget.userEmail}');
   }
+
 
   Future<void> fetchData() async {
     try {
@@ -40,10 +54,12 @@ class _AdminDashboardState extends State<AdminDashboard> {
       int scheduledCheckinCount =
           await fetchCount('https://viman.refex.group/api/scheduled_visitors/checkin_count');
 
+
       int walkInCheckoutCount =
           await fetchCount('https://viman.refex.group/api/walkin_visitors/checkout_count');
       int scheduledCheckoutCount =
           await fetchCount('https://viman.refex.group/api/scheduled_visitors/checkout_count');
+
 
       setState(() {
         checkedInVisitors = walkInCheckinCount + scheduledCheckinCount;
@@ -55,6 +71,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
       print('Error fetching data: $e');
     }
   }
+
 
   Future<int> fetchCount(String url) async {
     final response = await http.get(Uri.parse(url));
@@ -68,6 +85,9 @@ class _AdminDashboardState extends State<AdminDashboard> {
 
 
 
+
+
+
   Future<void> fetchVisitorData() async {
     try {
       List<Map<String, dynamic>> walkInCheckin = await fetchVisitors(
@@ -75,13 +95,16 @@ class _AdminDashboardState extends State<AdminDashboard> {
       List<Map<String, dynamic>> invitedCheckin = await fetchVisitors(
           'https://viman.refex.group/api/scheduled_visitors/today_approved/Checkin', 'Invited');
 
+
       List<Map<String, dynamic>> walkInCheckout = await fetchVisitors(
           'https://viman.refex.group/api/visitors/today_approved_walkin/Checkout', 'Walk-In');
       List<Map<String, dynamic>> invitedCheckout = await fetchVisitors(
           'https://viman.refex.group/api/scheduled_visitors/today_approved/Checkout', 'Invited');
 
+
       List<Map<String, dynamic>> scheduled = await fetchVisitors(
           'https://viman.refex.group/api/scheduled_visitors/approved/appointmentdate', 'Scheduled');
+
 
       setState(() {
         justCheckedInVisitors = [...walkInCheckin, ...invitedCheckin];
@@ -92,6 +115,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
       print('Error fetching visitor data: $e');
     }
   }
+
 
   Future<List<Map<String, dynamic>>> fetchVisitors(String url, String tag) async {
     final response = await http.get(Uri.parse(url));
@@ -110,6 +134,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
     }
   }
 
+
   Uint8List? decodeBase64(String? base64String) {
     if (base64String == null) return null;
     base64String = base64String.split(',').last;
@@ -120,6 +145,7 @@ String formatDateTime(String? dateTimeString) {
     return ''; // Return empty string or some default value if dateTimeString is null or empty
   }
 
+
   try {
     DateTime dateTime = DateTime.parse(dateTimeString); // Attempt to parse date string
     return DateFormat('yyyy-MM-dd HH:mm:ss').format(dateTime); // Format the parsed date as desired
@@ -128,6 +154,8 @@ String formatDateTime(String? dateTimeString) {
     return ''; // Return empty string or handle the error case appropriately
   }
 }
+
+
 
 
   IconData getTagIcon(String tag) {
@@ -141,6 +169,7 @@ String formatDateTime(String? dateTimeString) {
     }
   }
 
+
   Color getTagColor(String tag) {
     switch (tag) {
       case 'Walk-In':
@@ -151,6 +180,8 @@ String formatDateTime(String? dateTimeString) {
         return Colors.grey; // Default color if tag doesn't match expected values
     }
   }
+
+
 
 
 @override
@@ -194,7 +225,7 @@ Widget build(BuildContext context) {
             onTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) => AdminDashboard()),
+                MaterialPageRoute(builder: (context) => AdminDashboard(userEmail: '',)),
               );
             },
           ),
@@ -244,7 +275,18 @@ Widget build(BuildContext context) {
             onTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) => WelcomeAdminHome()), // Redirect to adminwelcome.dart
+                MaterialPageRoute(builder: (context) => WelcomeAdminHome(userEmail: widget.userEmail)), // Redirect to adminwelcome.dart
+              );
+            },
+          ),
+
+                    ListTile(
+            leading: Icon(Icons.event), // Add icon for accessibility
+            title: Text('AppointmentListPage'),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => AppointmentListPage()), // Redirect to adminwelcome.dart
               );
             },
           ),
@@ -266,6 +308,7 @@ Widget build(BuildContext context) {
       child: LayoutBuilder(
         builder: (context, constraints) {
           bool isMobile = constraints.maxWidth < 600;
+
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -356,6 +399,7 @@ Widget build(BuildContext context) {
   );
 }
 
+
 Widget _buildStatisticCard(String title, String count, IconData icon, Color color, double width) {
   return Container(
     width: width,
@@ -384,6 +428,7 @@ Widget _buildStatisticCard(String title, String count, IconData icon, Color colo
     ),
   );
 }
+
 
 Widget _buildVisitorsTable(String title, List<Map<String, dynamic>> visitors, Color color) {
   return Card(
@@ -449,7 +494,9 @@ Widget _buildVisitorsTable(String title, List<Map<String, dynamic>> visitors, Co
   );
 }
 
+
 }
+
 
 void _showLogoutConfirmationDialog(BuildContext context) {
     showDialog(
@@ -480,3 +527,6 @@ void _showLogoutConfirmationDialog(BuildContext context) {
       },
     );
   }
+
+
+

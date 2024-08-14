@@ -7,12 +7,24 @@ import '../checkout_screen.dart';
 import '../return_visitor_model/ReturningVisitorScreen.dart';
 import 'id_generation_page.dart';
 import 'walkin_approve.dart';
+import 'admin_create_scheduled_appointments.dart';
+import 'appointment_list_page.dart';
 import 'mis_report.dart'; // Import the MIS Report Screen
 
 
 class WelcomeAdminHome extends StatelessWidget {
+  final String userEmail;
+
+
+  WelcomeAdminHome({required this.userEmail});
+
+
   @override
   Widget build(BuildContext context) {
+    // Check the screen width
+    bool isMobile = MediaQuery.of(context).size.width < 600;
+
+
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.teal[200], // Set the background color of the AppBar
@@ -56,7 +68,7 @@ class WelcomeAdminHome extends StatelessWidget {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => AdminDashboard()),
+                  MaterialPageRoute(builder: (context) => AdminDashboard(userEmail: userEmail)),
                 );
               },
             ),
@@ -106,11 +118,21 @@ class WelcomeAdminHome extends StatelessWidget {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => WelcomeAdminHome()), // Redirect to adminwelcome.dart
+                  MaterialPageRoute(builder: (context) => WelcomeAdminHome(userEmail: userEmail)), // Redirect to adminwelcome.dart
                 );
               },
             ),
-             ListTile(
+                    ListTile(
+            leading: Icon(Icons.event), // Add icon for accessibility
+            title: Text('AppointmentListPage'),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => AppointmentListPage()), // Redirect to adminwelcome.dart
+              );
+            },
+          ),
+            ListTile(
               leading: Icon(Icons.pie_chart), // Icon for MIS Report
               title: Text('MIS Report'),
               onTap: () {
@@ -118,47 +140,59 @@ class WelcomeAdminHome extends StatelessWidget {
                   context,
                   MaterialPageRoute(builder: (context) => VisitorReportScreen()), // Redirect to MIS Report screen
                 );
-              }
-          ),
+              },
+            ),
           ],
         ),
       ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            SizedBox(height: 20.0), // Adjust vertical spacing
-            _buildButton(context, 'Create New Visitor', Icons.person_add, Colors.redAccent, () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => EmailScreen()),
-              );
-            }),
-            SizedBox(height: 20.0), // Adjust vertical spacing
-            _buildButton(context, 'Create Returning Visitor', Icons.autorenew, Colors.greenAccent, () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => ReturningVisitorScreen()),
-              );
-            }),
-            SizedBox(height: 20.0), // Adjust vertical spacing
-            _buildButton(context, 'CheckOut', Icons.exit_to_app, Colors.blueAccent, () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => CheckoutScreen()),
-              );
-            }),
-            SizedBox(height: 20.0), // Adjust vertical spacing
-            _buildButton(context, 'MIS Report', Icons.pie_chart, Colors.orangeAccent, () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => VisitorReportScreen()), // Navigate to MIS Report Screen
-              );
-            }),
-          ],
-        ),
-      ),
+      body: isMobile
+          ? SingleChildScrollView( // Enable scrolling on mobile screens
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: _buildButtons(context),
+              ),
+            )
+          : Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: _buildButtons(context),
+              ),
+            ),
     );
+  }
+
+
+  List<Widget> _buildButtons(BuildContext context) {
+    return [
+      SizedBox(height: 20.0), // Adjust vertical spacing
+      _buildButton(context, 'Create New Visitor', Icons.person_add, Colors.redAccent, () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => EmailScreen()),
+        );
+      }),
+      SizedBox(height: 20.0), // Adjust vertical spacing
+      _buildButton(context, 'Create Returning Visitor', Icons.autorenew, Colors.greenAccent, () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => ReturningVisitorScreen()),
+        );
+      }),
+      SizedBox(height: 20.0), // Adjust vertical spacing
+      _buildButton(context, 'CheckOut', Icons.exit_to_app, Colors.blueAccent, () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => CheckoutScreen()),
+        );
+      }),
+      SizedBox(height: 20.0), // Adjust vertical spacing
+      _buildButton(context, 'Create Scheduled Appointment', Icons.calendar_today, Colors.orangeAccent, () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => AdminCreateScheduledAppointments(userEmail: userEmail)), // Navigate with userEmail
+        );
+      }),
+    ];
   }
 
 
