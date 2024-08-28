@@ -282,7 +282,7 @@ Widget build(BuildContext context) {
 
                     ListTile(
             leading: Icon(Icons.event), // Add icon for accessibility
-            title: Text('AppointmentListPage'),
+            title: Text('Upcoming Appoinments'),
             onTap: () {
               Navigator.push(
                 context,

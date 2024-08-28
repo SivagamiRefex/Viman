@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'edit_visitor_data_page.dart';
 import 'selecthost.dart';
 
+
 class VisitorInfoScreen extends StatelessWidget {
   final Map<String, dynamic> visitorData;
   final VoidCallback onEditComplete;
@@ -122,6 +123,7 @@ class VisitorInfoScreen extends StatelessWidget {
                                   MaterialPageRoute(
                                     builder: (context) => SelectHostPage(
                                       visitorId: visitorData['visitor_id'],
+                                      phone: visitorData['phone'],
                                     ),
                                   ),
                                 );

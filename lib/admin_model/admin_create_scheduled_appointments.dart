@@ -2,22 +2,32 @@ import 'dart:convert';
 import 'dart:math';
 
 
+
+
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'admin_dashboard.dart';
 
 
+
+
 class AdminCreateScheduledAppointments extends StatefulWidget {
   final String userEmail;
+
+
 
 
   AdminCreateScheduledAppointments({required this.userEmail});
 
 
+
+
   @override
   _AdminCreateScheduledAppointmentsState createState() => _AdminCreateScheduledAppointmentsState();
 }
+
+
 
 
 class _AdminCreateScheduledAppointmentsState extends State<AdminCreateScheduledAppointments> {
@@ -34,6 +44,10 @@ class _AdminCreateScheduledAppointmentsState extends State<AdminCreateScheduledA
 
 
 
+
+
+
+
   TextEditingController _visitorNameController = TextEditingController();
   TextEditingController _companyController = TextEditingController();
   TextEditingController _phoneController = TextEditingController();
@@ -41,11 +55,17 @@ class _AdminCreateScheduledAppointmentsState extends State<AdminCreateScheduledA
   TextEditingController _cityController = TextEditingController();
 
 
+
+
   // Form key
   GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
 
+
+
   List<Map<String, dynamic>> _hosts = [];
+
+
 
 
   @override
@@ -56,40 +76,56 @@ class _AdminCreateScheduledAppointmentsState extends State<AdminCreateScheduledA
   }
 
 
+
+
   Future<void> _fetchHostId() async {
-    final url = 'https://viman.refex.group/api/host_name/${widget.userEmail}';
-   
-    try {
-      final response = await http.get(Uri.parse(url));
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
+  final originalUrl = 'https://viman.refex.group/api/host_name/${widget.userEmail}';
+  final fallbackUrl = 'https://viman.refex.group/api/host_name/frontdesk@refex.co.in';
 
+  // Print the original fetching URL
+  print('Fetching URL: $originalUrl');
 
-        if (data['status'] == true) {
-          final hostId = data['results']['host']['host_id'];
-          setState(() {
-            creatorHostId = hostId.toString();
-          });
-          print('Creator Host ID: $creatorHostId');
-        } else {
-          print('Error: ${data['message']}');
-        }
-      } else {
-        print('Error fetching data: ${response.statusCode}');
-      }
-    } catch (e) {
-      print('Error fetching host_id: $e');
+  try {
+    var response = await http.get(Uri.parse(originalUrl));
+
+    // If the original URL returns a 404, use the fallback URL
+    if (response.statusCode == 404) {
+      print('Error fetching data: 404. Trying fallback URL: $fallbackUrl');
+      response = await http.get(Uri.parse(fallbackUrl));
     }
+
+    if (response.statusCode == 200) {
+      final data = json.decode(response.body);
+
+      if (data['status'] == true) {
+        final hostId = data['results']['host']['host_id'];
+        setState(() {
+          creatorHostId = hostId.toString();
+        });
+        print('Creator Host ID: $creatorHostId');
+      } else {
+        print('Error: ${data['message']}');
+      }
+    } else {
+      print('Error fetching data: ${response.statusCode}');
+    }
+  } catch (e) {
+    print('Error fetching host_id: $e');
   }
+}
+
+
 
 
   Future<void> _fetchHosts() async {
-    final url = 'http://192.168.1.100:3001/api/gethost/dropdown';
+    final url = 'https://viman.refex.group/api/gethost/dropdown';
    
     try {
       final response = await http.get(Uri.parse(url));
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
+
+
 
 
         if (data['status'] == true) {
@@ -108,6 +144,8 @@ class _AdminCreateScheduledAppointmentsState extends State<AdminCreateScheduledA
   }
 
 
+
+
   Future<void> _selectDate(BuildContext context, DateTime? initialDate, ValueChanged<DateTime?> onDateSelected) async {
     final DateTime? picked = await showDatePicker(
       context: context,
@@ -121,6 +159,8 @@ class _AdminCreateScheduledAppointmentsState extends State<AdminCreateScheduledA
   }
 
 
+
+
   Future<void> _selectTime(BuildContext context, TimeOfDay? initialTime, ValueChanged<TimeOfDay?> onTimeSelected) async {
     final TimeOfDay? picked = await showTimePicker(
       context: context,
@@ -132,9 +172,13 @@ class _AdminCreateScheduledAppointmentsState extends State<AdminCreateScheduledA
   }
 
 
+
+
   String _formatTime(TimeOfDay time) {
     return '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}:00';
   }
+
+
 
 
   String _generateToken(int length) {
@@ -146,13 +190,19 @@ class _AdminCreateScheduledAppointmentsState extends State<AdminCreateScheduledA
   }
 
 
+
+
 void _submitVisitorDetails() async {
   // Generate random token
   String token = _generateToken(6);
 
 
+
+
   // Prepare data to send to API for insertion
-  String apiUrl = 'http://192.168.1.100:3001/api/sv_masters';
+  String apiUrl = 'https://viman.refex.group/api/sv_masters';
+
+
 
 
   Map<String, dynamic> postData = {
@@ -166,6 +216,8 @@ void _submitVisitorDetails() async {
   };
 
 
+
+
   // Send POST request to insert visitor details
   var response = await http.post(
     Uri.parse(apiUrl),
@@ -176,10 +228,14 @@ void _submitVisitorDetails() async {
   );
 
 
+
+
   // Check response status
   if (response.statusCode == 200) {
     // Visitor details inserted successfully
     print('Visitor details saved successfully');
+
+
 
 
     // Update UI to show Appointment Details section
@@ -188,10 +244,16 @@ void _submitVisitorDetails() async {
     });
 
 
-   String fetchUrl = 'http://192.168.1.100:3001/api/sv_masters/token/$token';
+
+
+   String fetchUrl = 'https://viman.refex.group/api/sv_masters/token/$token';
+
+
 
 
     var fetchResponse = await http.get(Uri.parse(fetchUrl));
+
+
 
 
     // Check fetch response status
@@ -200,12 +262,16 @@ void _submitVisitorDetails() async {
       var responseData = json.decode(fetchResponse.body);
 
 
+
+
       // Extract sv_id and other required data
       _svId = responseData['results']['sv_id'];
       String visitorName = responseData['results']['name'];
       String visitorToken = responseData['results']['token'];
       String visitorEmail = responseData['results']['email'];
       String visitorPhone = responseData['results']['phone'];
+
+
 
 
       // Print fetched details
@@ -224,16 +290,24 @@ void _submitVisitorDetails() async {
     print('Visitor details saved successfully');
 
 
+
+
     // Update UI to show Appointment Details section
     setState(() {
       _visitorDetailsSubmitted = true;
     });
 
 
-    String fetchUrl = 'http://192.168.1.100:3001/api/sv_masters/token/$token';
+
+
+    String fetchUrl = 'https://viman.refex.group/api/sv_masters/token/$token';
+
+
 
 
     var fetchResponse = await http.get(Uri.parse(fetchUrl));
+
+
 
 
     // Check fetch response status
@@ -242,12 +316,16 @@ void _submitVisitorDetails() async {
       var responseData = json.decode(fetchResponse.body);
 
 
+
+
       // Extract sv_id and other required data
       _svId = responseData['results']['sv_id'];
       String visitorName = responseData['results']['name'];
       String visitorToken = responseData['results']['token'];
       String visitorEmail = responseData['results']['email'];
       String visitorPhone = responseData['results']['phone'];
+
+
 
 
       // Print fetched details
@@ -264,6 +342,7 @@ void _submitVisitorDetails() async {
   }
 }
 
+
 void _saveAppointment(BuildContext context) async {
   // Ensure all fields are not null
   if (_appointmentDate != null &&
@@ -274,16 +353,20 @@ void _saveAppointment(BuildContext context) async {
       creatorHostId != null &&
       _svId != null) {
 
+
     // Generate a 6-digit numeric token
     String generateSixDigitToken() {
       final random = Random();
       return (random.nextInt(900000) + 100000).toString();
     }
 
+
     String visitorToken = generateSixDigitToken();
 
+
     // Prepare data to send to API
-    String apiUrl = 'http://192.168.1.100:3001/api/create/scheduledvisitors';
+    String apiUrl = 'https://viman.refex.group/api/create/scheduledvisitors';
+
 
     // Construct appointment data
     Map<String, dynamic> postData = {
@@ -312,6 +395,7 @@ void _saveAppointment(BuildContext context) async {
       'cancel_after_send_invite': 0,
     };
 
+
     try {
       // Send POST request
       var response = await http.post(
@@ -322,9 +406,11 @@ void _saveAppointment(BuildContext context) async {
         body: json.encode(postData),
       );
 
+
       // Print response for debugging
       print('Response Status: ${response.statusCode}');
       print('Response Body: ${response.body}');
+
 
       // Check response status
       if (response.statusCode == 201) {
@@ -354,6 +440,7 @@ void _saveAppointment(BuildContext context) async {
     );
   }
 }
+
 
 @override
 Widget build(BuildContext context) {
@@ -514,6 +601,8 @@ Widget build(BuildContext context) {
 }
 
 
+
+
 Widget _buildTextFormField({
   required TextEditingController controller,
   required String label,
@@ -532,6 +621,8 @@ Widget _buildTextFormField({
     ),
   );
 }
+
+
 
 
 Widget _buildDropdownFormField({
@@ -554,6 +645,8 @@ Widget _buildDropdownFormField({
     ),
   );
 }
+
+
 
 
 Widget _buildDateTimeButton({
@@ -583,10 +676,3 @@ Widget _buildDateTimeButton({
   );
 }
 }
-
-
-
-
-
-
-

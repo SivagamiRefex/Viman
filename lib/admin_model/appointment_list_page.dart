@@ -1,16 +1,20 @@
+
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'admin_dashboard.dart';
 import 'package:intl/intl.dart';
 
+
 class AppointmentListPage extends StatefulWidget {
   @override
   _AppointmentListPageState createState() => _AppointmentListPageState();
 }
 
+
 class _AppointmentListPageState extends State<AppointmentListPage> {
   List<dynamic> appointments = [];
+
 
   @override
   void initState() {
@@ -18,9 +22,11 @@ class _AppointmentListPageState extends State<AppointmentListPage> {
     _fetchAppointments();
   }
 
+
   Future<void> _fetchAppointments() async {
     final response = await http.get(Uri.parse(
-        'http://192.168.1.100:3001/api/Scheduled_visitors_listview_createdbyadmin'));
+        'https://viman.refex.group/api/Scheduled_visitors_listview_createdbyadmin'));
+
 
     if (response.statusCode == 200) {
       final data = json.decode(response.body);
@@ -36,15 +42,18 @@ class _AppointmentListPageState extends State<AppointmentListPage> {
     }
   }
 
+
   String _formatDateTime(String dateTimeStr) {
     DateTime dateTime = DateTime.parse(dateTimeStr);
     return DateFormat('yyyy-MM-dd').format(dateTime);
   }
 
+
   String _formatTime(String timeStr) {
     DateTime time = DateFormat('HH:mm:ss').parse(timeStr);
     return DateFormat('h:mm a').format(time);
   }
+
 
   Future<bool> _onWillPop() async {
     Navigator.of(context).pushAndRemoveUntil(
@@ -53,6 +62,7 @@ class _AppointmentListPageState extends State<AppointmentListPage> {
     );
     return false;
   }
+
 
   @override
   Widget build(BuildContext context) {
@@ -96,6 +106,7 @@ class _AppointmentListPageState extends State<AppointmentListPage> {
     );
   }
 
+
   void _confirmCancelAppointment(String id) {
     showDialog(
       context: context,
@@ -123,8 +134,10 @@ class _AppointmentListPageState extends State<AppointmentListPage> {
     );
   }
 
+
   void _showRejectionReasonDialog(String id) {
     TextEditingController _reasonController = TextEditingController();
+
 
     showDialog(
       context: context,
@@ -164,9 +177,10 @@ class _AppointmentListPageState extends State<AppointmentListPage> {
     );
   }
 
+
   void _cancelAppointment(String id, String reason) async {
     final response = await http.put(
-      Uri.parse('http://192.168.1.100:3001/api/scheduled-visitors/update-cancel-after-send-invite/$id'),
+      Uri.parse('https://viman.refex.group/api/scheduled-visitors/update-cancel-after-send-invite/$id'),
       headers: {"Content-Type": "application/json"},
       body: jsonEncode({
         "cancel_after_send_invite": 1,
@@ -174,6 +188,7 @@ class _AppointmentListPageState extends State<AppointmentListPage> {
         "rejected_reason": reason
       }),
     );
+
 
     if (response.statusCode == 200) {
       setState(() {
@@ -189,3 +204,5 @@ class _AppointmentListPageState extends State<AppointmentListPage> {
     }
   }
 }
+
+

@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
-import '../new_visitor/nda_form.dart';
+import 'returning_visitor_nda.dart';
 
 class Host {
 final int id;
@@ -29,8 +29,9 @@ department: json['department'],
 
 class SelectHostPage extends StatefulWidget {
 final int visitorId;
+ final String phone;
 
-SelectHostPage({required this.visitorId});
+  SelectHostPage({required this.visitorId, required this.phone});
 
 @override
 _SelectHostPageState createState() => _SelectHostPageState();
@@ -153,12 +154,12 @@ final response = await http.post(
 if (response.statusCode == 200) {
   print('Visitor inserted successfully.');
   Navigator.of(context).push(MaterialPageRoute(
-    builder: (context) => NDAFormPage(email: hostEmail),
+    builder: (context) => NDAFormPage(phone: widget.phone),
   ));
 } else {
   print('Failed to insert visitor.');
   Navigator.of(context).push(MaterialPageRoute(
-    builder: (context) => NDAFormPage(email: hostEmail),
+    builder: (context) => NDAFormPage(phone: widget.phone),
   ));
 }
 }
