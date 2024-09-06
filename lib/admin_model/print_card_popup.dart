@@ -147,7 +147,12 @@ class PrintCardPopup extends StatelessWidget {
     return '';
   }
 
- void _openPrintWindow(Map<String, dynamic> data) {
+void _openPrintWindow(Map<String, dynamic> data) {
+  // Splitting date and time in Dart
+  List<String> dateTimeParts = data['check_in'].split(' ');
+  String datePart = dateTimeParts[0];
+  String timePart = dateTimeParts.length > 1 ? dateTimeParts[1] : '';
+
   var script = '''
 var printWindow = window.open('', 'Print Window');
 printWindow.document.write('<html><head><title>Print Card</title></head><body>');
@@ -160,7 +165,7 @@ printWindow.document.write('<div>${data['visitor_phone']}</div>');
 printWindow.document.write('<div>${data['visitor_email']}</div>');
 printWindow.document.write('<div style="text-align: center; font-weight: bold; margin-top: 5px; margin-bottom: 5px;">Host Details:</div>');
 printWindow.document.write('<div>Host: ${data['host_name']}</div>');
-printWindow.document.write('<div>Date & Time: ${data['check_in']}</div>');
+printWindow.document.write('<div>Date: ${datePart}<br>Time: ${timePart}</div>'); // Using the date and time parts here
 printWindow.document.write('<div>Check Out Token: ${data['token']}</div>');
 printWindow.document.write('<div style="font-style: italic; text-align: center; margin-top: 5px;">Please Return the Card to the Admin When Returning</div>');
 printWindow.document.write('</div></body></html>');
@@ -170,11 +175,10 @@ printWindow.print();
 printWindow.close();
 ''';
 
+  var scriptElement = html.ScriptElement()
+    ..type = 'text/javascript'
+    ..innerHtml = script;
+  html.document.body!.append(scriptElement);
+}
 
-
-    var scriptElement = html.ScriptElement()
-      ..type = 'text/javascript'
-      ..innerHtml = script;
-    html.document.body!.append(scriptElement);
-  }
 }

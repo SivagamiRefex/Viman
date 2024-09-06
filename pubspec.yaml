@@ -29,7 +29,7 @@ dependencies:
   flutter_svg: ^2.0.10+1
   base64: 1.0.0
   intl: ^0.19.0
-  fl_chart: ^0.68.0
+  fl_chart: ^0.69.0
   pie_chart: ^5.4.0
   universal_html: ^2.0.6
   js: ^0.7.1
@@ -61,7 +61,7 @@ flutter:
     - assets/LOGO_Refex.png
     - assets/default_profile.png
     - assets/visit.jpg
-    - assets/Login Page.jpg
+    - assets/Login_Page.jpg
     - assets/Enter-Email.jpg
     - assets/Introduction-Page.jpg
     - assets/bg.png

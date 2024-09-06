@@ -165,7 +165,7 @@ class _LoginScreenState extends State<LoginScreen> {
           // Background image
           Positioned.fill(
             child: Image.asset(
-              'assets/Login Page.jpg', // Make sure this path is correct
+              'assets/Login_Page.jpg', // Make sure this path is correct
               fit: BoxFit.cover,
             ),
           ),
