@@ -67,10 +67,10 @@ Future<void> _initializeCamera() async {
 
 
       if (MediaQuery.of(context).size.shortestSide >= 600) {
-
-        await _controller!.lockCaptureOrientation(DeviceOrientation.portraitUp);
+//tab screen
+        await _controller!.lockCaptureOrientation(DeviceOrientation.portraitDown);
       } else {
-
+//mobile screen //LandscapeRight left //Portrait Up Down
         await _controller!.lockCaptureOrientation(DeviceOrientation.portraitUp);
       }
 
@@ -105,7 +105,7 @@ Future<void> _initializeCamera() async {
       img.Image capturedImage = img.decodeImage(imageBytes)!;
 
 
-      int desiredAngle = 90;
+      int desiredAngle = -90;
       capturedImage = img.copyRotate(capturedImage, angle: desiredAngle);
 
 
