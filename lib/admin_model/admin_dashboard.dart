@@ -11,6 +11,8 @@ import 'adminwelcome.dart'; // Import the new page
 import 'package:visitor_management_app/login_screen.dart';
 import 'mis_report.dart';
 import 'appointment_list_page.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 
 
 class AdminDashboard extends StatefulWidget {
@@ -229,26 +231,26 @@ Widget build(BuildContext context) {
               );
             },
           ),
-          ListTile(
-            leading: Icon(Icons.directions_walk),
-            title: Text('WalkIns Status'),
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => WalkInVisitsPage()),
-              );
-            },
-          ),
-          ListTile(
-            leading: Icon(Icons.check),
-            title: Text('Walk-in Approval'),
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => WalkInApprovePage()),
-              );
-            },
-          ),
+          // ListTile(
+            // leading: Icon(Icons.directions_walk),
+            // title: Text('WalkIns Status'),
+            // onTap: () {
+              // Navigator.push(
+                // context,
+                // MaterialPageRoute(builder: (context) => WalkInVisitsPage()),
+              // );
+            // },
+          // ),
+          //ListTile(
+            //leading: Icon(Icons.check),
+           // title: Text('Walk-in Approval'),
+           // onTap: () {
+             // Navigator.push(
+                //context,
+                //MaterialPageRoute(builder: (context) => WalkInApprovePage()),
+              //);
+            //},
+          //),
           ListTile(
             leading: Icon(Icons.schedule),
             title: Text('Scheduled Visit Approval'),
@@ -309,91 +311,132 @@ Widget build(BuildContext context) {
         builder: (context, constraints) {
           bool isMobile = constraints.maxWidth < 600;
 
-
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Align(
-                alignment: Alignment.centerRight,
-                child: ElevatedButton.icon(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => IdGenerationPage()),
-                    );
-                  },
-                  icon: Icon(Icons.badge),
-                  label: Text('Generate ID Card Here'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.orange[200], // Background color
-                  ),
-                ),
-              ),
-              SizedBox(height: 20),
-              if (isMobile)
-                Expanded(
-                  child: ListView(
-                    children: [
-                      _buildStatisticCard('Checked-in Visitors', '$checkedInVisitors', Icons.person, Colors.blue, double.infinity),
-                      SizedBox(height: 16),
-                      _buildStatisticCard('Total Visitors', '$totalVisitors', Icons.group, Colors.teal, double.infinity),
-                      SizedBox(height: 16),
-                      _buildStatisticCard('Checked-out Visitors', '$checkedOutVisitors', Icons.check_circle, Colors.green, double.infinity),
-                      SizedBox(height: 16),
-                      _buildStatisticCard('Invited Visitors', '$invitedVisitors', Icons.mail, Colors.cyan, double.infinity),
-                      SizedBox(height: 20),
-                      _buildVisitorsTable('Just Checked-in', justCheckedInVisitors, Colors.blue[50]!),
-                      SizedBox(height: 16),
-                      _buildVisitorsTable('Just Checked-out', justCheckedOutVisitors, Colors.orange[50]!),
-                      SizedBox(height: 16),
-                      _buildVisitorsTable('Scheduled Visitors', scheduledVisitors, Colors.cyan[50]!),
-                    ],
-                  ),
-                )
-              else
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      LayoutBuilder(
-                        builder: (context, constraints) {
-                          double cardWidth = (constraints.maxWidth - 54) / 4; // 3 spacers * 18px + 4 cards
-                          return Wrap(
-                            spacing: 18.0,
-                            runSpacing: 18.0,
-                            children: [
-                              _buildStatisticCard('Checked-in Visitors', '$checkedInVisitors', Icons.person, Colors.blue, cardWidth),
-                              _buildStatisticCard('Total Visitors', '$totalVisitors', Icons.group, Colors.teal, cardWidth),
-                              _buildStatisticCard('Checked-out Visitors', '$checkedOutVisitors', Icons.check_circle, Colors.green, cardWidth),
-                              _buildStatisticCard('Invited Visitors', '$invitedVisitors', Icons.mail, Colors.cyan, cardWidth),
-                            ],
-                          );
-                        },
-                      ),
-                      SizedBox(height: 20),
-                      Expanded(
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: _buildVisitorsTable('Just Checked-in', justCheckedInVisitors, Colors.blue[50]!),
-                            ),
-                            SizedBox(width: 16),
-                            Expanded(
-                              child: _buildVisitorsTable('Just Checked-out', justCheckedOutVisitors, Colors.orange[50]!),
-                            ),
-                            SizedBox(width: 16),
-                            Expanded(
-                              child: _buildVisitorsTable('Scheduled Visitors', scheduledVisitors, Colors.cyan[50]!),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-            ],
+return Column(
+  crossAxisAlignment: CrossAxisAlignment.start,
+  children: [
+    Align(
+      alignment: Alignment.centerRight,
+      child: ElevatedButton.icon(
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => IdGenerationPage()),
           );
-   
+        },
+        icon: Icon(Icons.badge),
+        label: Text('Generate ID Card Here'),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Colors.orange[200], // Background color
+        ),
+      ),
+    ),
+    SizedBox(height: 20),
+    if (isMobile)
+      Expanded(
+        child: ListView(
+          children: [
+            _buildStatisticCard('Checked-in Visitors', '$checkedInVisitors', Icons.person, Colors.blue, double.infinity),
+            SizedBox(height: 16),
+            _buildStatisticCard('Total Visitors', '$totalVisitors', Icons.group, Colors.teal, double.infinity),
+            SizedBox(height: 16),
+            _buildStatisticCard('Checked-out Visitors', '$checkedOutVisitors', Icons.check_circle, Colors.green, double.infinity),
+            SizedBox(height: 16),
+            _buildStatisticCard('Invited Visitors', '$invitedVisitors', Icons.mail, Colors.cyan, double.infinity),
+            SizedBox(height: 20),
+            Container(
+              height: 300, // Set a fixed height
+              width: double.infinity, // Set width to fill the container
+              child: SingleChildScrollView(
+                scrollDirection: Axis.vertical,
+                child: _buildVisitorsTable('Just Checked-in', justCheckedInVisitors, Colors.blue[50]!),
+              ),
+            ),
+            SizedBox(height: 16),
+            Container(
+              height: 300, // Set a fixed height
+              width: double.infinity, // Set width to fill the container
+              child: SingleChildScrollView(
+                scrollDirection: Axis.vertical,
+                child: _buildVisitorsTable('Just Checked-out', justCheckedOutVisitors, Colors.orange[50]!),
+              ),
+            ),
+            SizedBox(height: 16),
+            Container(
+              height: 300, // Set a fixed height
+              width: double.infinity, // Set width to fill the container
+              child: SingleChildScrollView(
+                scrollDirection: Axis.vertical,
+                child: _buildVisitorsTable('Scheduled Visitors', scheduledVisitors, Colors.cyan[50]!),
+              ),
+            ),
+          ],
+        ),
+      )
+    else
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            LayoutBuilder(
+              builder: (context, constraints) {
+                double cardWidth = (constraints.maxWidth - 54) / 4; // 3 spacers * 18px + 4 cards
+                return Wrap(
+                  spacing: 18.0,
+                  runSpacing: 18.0,
+                  children: [
+                    _buildStatisticCard('Checked-in Visitors', '$checkedInVisitors', Icons.person, Colors.blue, cardWidth),
+                    _buildStatisticCard('Total Visitors', '$totalVisitors', Icons.group, Colors.teal, cardWidth),
+                    _buildStatisticCard('Checked-out Visitors', '$checkedOutVisitors', Icons.check_circle, Colors.green, cardWidth),
+                    _buildStatisticCard('Invited Visitors', '$invitedVisitors', Icons.mail, Colors.cyan, cardWidth),
+                  ],
+                );
+              },
+            ),
+            SizedBox(height: 20),
+            Expanded(
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Container(
+                      height: 300, // Set a fixed height
+                      width: double.infinity, // Set width to fill the container
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.vertical,
+                        child: _buildVisitorsTable('Just Checked-in', justCheckedInVisitors, Colors.blue[50]!),
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: 16),
+                  Expanded(
+                    child: Container(
+                      height: 300, // Set a fixed height
+                      width: double.infinity, // Set width to fill the container
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.vertical,
+                        child: _buildVisitorsTable('Just Checked-out', justCheckedOutVisitors, Colors.orange[50]!),
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: 16),
+                  Expanded(
+                    child: Container(
+                      height: 300, // Set a fixed height
+                      width: double.infinity, // Set width to fill the container
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.vertical,
+                        child: _buildVisitorsTable('Scheduled Visitors', scheduledVisitors, Colors.cyan[50]!),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+  ],
+);
+
         },
       ),
     ),
@@ -500,34 +543,39 @@ Widget _buildVisitorsTable(String title, List<Map<String, dynamic>> visitors, Co
 
 
 void _showLogoutConfirmationDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: Text("Logout Confirmation"),
-          content: Text("Are you sure you want to logout?"),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop(); // Dismiss the dialog
-              },
-              child: Text("Cancel"),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop(); // Dismiss the dialog
-                Navigator.pushReplacement(
+  showDialog(
+    context: context,
+    builder: (BuildContext context) {
+      return AlertDialog(
+        title: Text("Logout Confirmation"),
+        content: Text("Are you sure you want to logout?"),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.of(context).pop(); // Dismiss the dialog
+            },
+            child: Text("Cancel"),
+          ),
+          TextButton(
+            onPressed: () async {
+              Navigator.of(context).pop(); // Dismiss the dialog
+              
+              // Clear authentication token and user type from SharedPreferences
+              SharedPreferences prefs = await SharedPreferences.getInstance();
+              await prefs.remove('auth_token');
+              await prefs.remove('user_type');
+              
+              // Redirect to LoginScreen
+              Navigator.pushAndRemoveUntil(
                 context,
                 MaterialPageRoute(builder: (context) => LoginScreen()),
+                (Route<dynamic> route) => false,
               );
-              },
-              child: Text("Logout"),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-
-
+            },
+            child: Text("Logout"),
+          ),
+        ],
+      );
+    },
+  );
+}

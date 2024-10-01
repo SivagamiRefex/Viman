@@ -386,7 +386,7 @@ void _saveAppointment(BuildContext context) async {
       'appointment_time': _formatTime(_appointmentTime!),
       'check_in': null,
       'check_out': null,
-      'send_for_approval': 1,
+      'send_for_approval': 0,
       'is_admin_approved': 1,
       'is_rejected_by_admin': 0,
       'rejected_reason': null,

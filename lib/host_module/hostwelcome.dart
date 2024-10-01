@@ -6,7 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:path/path.dart';
 
-
+import 'package:shared_preferences/shared_preferences.dart';
 
 
 import 'create_appointment_page.dart';
@@ -780,37 +780,43 @@ Widget _buildPieChart({required String title, required Map<String, int> data}) {
     }
   }
 }
- void _showLogoutConfirmationDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: Text("Logout Confirmation"),
-          content: Text("Are you sure you want to logout?"),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop(); // Dismiss the dialog
-              },
-              child: Text("Cancel"),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop(); // Dismiss the dialog
-                Navigator.pushReplacement(
+
+
+void _showLogoutConfirmationDialog(BuildContext context) {
+  showDialog(
+    context: context,
+    builder: (BuildContext context) {
+      return AlertDialog(
+        title: Text("Logout Confirmation"),
+        content: Text("Are you sure you want to logout?"),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.of(context).pop(); // Dismiss the dialog
+            },
+            child: Text("Cancel"),
+          ),
+          TextButton(
+            onPressed: () async {
+              Navigator.of(context).pop(); // Dismiss the dialog
+
+              // Clear authentication token and user type from shared preferences
+              SharedPreferences prefs = await SharedPreferences.getInstance();
+              await prefs.remove('auth_token');
+              await prefs.remove('user_type');
+
+              // Redirect to LoginScreen
+              Navigator.pushAndRemoveUntil(
                 context,
                 MaterialPageRoute(builder: (context) => LoginScreen()),
+                (Route<dynamic> route) => false,
               );
-              },
-              child: Text("Logout"),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-
-
-
+            },
+            child: Text("Logout"),
+          ),
+        ],
+      );
+    },
+  );
+}
 

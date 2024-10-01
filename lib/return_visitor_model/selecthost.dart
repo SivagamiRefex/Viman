@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
+import 'dart:math';
 import 'returning_visitor_nda.dart';
 
 class Host {
@@ -138,12 +139,14 @@ await showDialog(
 Future<void> insertVisitor(int hostId, String hostEmail, String purposeOfVisit) async {
 String currentDate = DateFormat('yyyy-MM-dd').format(DateTime.now());
 
+int randomToken = _generateRandomToken();
 final response = await http.post(
   Uri.parse('https://viman.refex.group/api/visitors'),
   body: {
     'host_id': hostId.toString(),
     'visitor_id': widget.visitorId.toString(),
-    'is_approved': '0',
+    'is_approved': '1',
+    'token': randomToken.toString(),
     'host_reject': '0',
     'check_in': DateTime.now().toLocal().toString().split('.')[0],
     'date': currentDate,
@@ -164,6 +167,10 @@ if (response.statusCode == 200) {
 }
 }
 
+   int _generateRandomToken() {
+    final random = Random();
+    return random.nextInt(900000) + 100000; // Generates a 6-digit random number
+  }
 @override
 Widget build(BuildContext context) {
 final isLargeScreen = MediaQuery.of(context).size.width > 600;

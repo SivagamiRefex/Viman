@@ -8,6 +8,7 @@ import '../nda_form.dart';
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/services.dart';
+import 'package:image/image.dart' as img;
 
 
 class DiscussionFormActivity extends StatefulWidget {
@@ -53,34 +54,37 @@ class _DiscussionFormActivityState extends State<DiscussionFormActivity> {
 
 
 Future<void> _initializeCamera() async {
-  setState(() {
-    _isLoading = true;
-  });
-
-  final cameras = await availableCameras();
-  final frontCamera = cameras.firstWhere((camera) => camera.lensDirection == CameraLensDirection.front);
-  _controller = CameraController(frontCamera, ResolutionPreset.high);
-  try {
-    await _controller!.initialize();
-    if (defaultTargetPlatform == TargetPlatform.android) {
-      // Apply rotation transformation only for Android tablets
-      if (MediaQuery.of(context).size.shortestSide >= 600) { // Check if the device is a tablet
-        _controller!.setZoomLevel(1); // Set zoom level to 1 to fix any zoom issues
-      }
-    }
     setState(() {
-      _isCameraOpen = true; // Set camera open state
+      _isLoading = true;
     });
-  } catch (e) {
-    print('Error initializing camera: $e');
+
+    final cameras = await availableCameras();
+    final frontCamera = cameras.firstWhere((camera) => camera.lensDirection == CameraLensDirection.front);
+    _controller = CameraController(frontCamera, ResolutionPreset.high);
+
+    try {
+      await _controller!.initialize();
+
+
+      if (MediaQuery.of(context).size.shortestSide >= 600) {
+
+        await _controller!.lockCaptureOrientation(DeviceOrientation.portraitUp);
+      } else {
+
+        await _controller!.lockCaptureOrientation(DeviceOrientation.portraitUp);
+      }
+
+      setState(() {
+        _isCameraOpen = true;
+      });
+    } catch (e) {
+      print('Error initializing camera: $e');
+    }
+
+    setState(() {
+      _isLoading = false;
+    });
   }
-
-  setState(() {
-    _isLoading = false;
-  });
-}
-
-
 
   @override
   void dispose() {
@@ -88,30 +92,42 @@ Future<void> _initializeCamera() async {
     super.dispose();
   }
 
-
   Future<void> _takePicture() async {
     if (!_controller!.value.isInitialized) {
       print('Camera is not initialized.');
       return;
     }
 
-
     try {
       final XFile picture = await _controller!.takePicture();
       final imageBytes = await picture.readAsBytes();
+
+      img.Image capturedImage = img.decodeImage(imageBytes)!;
+
+
+      int desiredAngle = 90;
+      capturedImage = img.copyRotate(capturedImage, angle: desiredAngle);
+
+
+      final manipulatedImageBytes = img.encodeJpg(capturedImage);
+
       setState(() {
-        _imageBytes = imageBytes;
-        _isCameraOpen = false; // Close camera after capturing image
+        _imageBytes = manipulatedImageBytes;
+        _isCameraOpen = false; 
       });
     } catch (e) {
       print('Error occurred while taking picture: $e');
     } finally {
-      _controller?.dispose();
+      await _controller?.dispose();
       setState(() {
         _controller = null;
       });
     }
   }
+
+
+
+
 
 
   Future<void> _submitForm() async {
@@ -418,6 +434,5 @@ String? _validateIDProofNumber(String? value) {
 
 
 }
-
 
 

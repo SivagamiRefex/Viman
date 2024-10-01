@@ -56,7 +56,7 @@ class _VisitorReportScreenState extends State<VisitorReportScreen> {
     final scheduledVisitorsUrl =
         'https://viman.refex.group/api/get/Scheduled-visitorslist/MIS?page=$page&limit=20';
     final walkinVisitorsUrl =
-        'https://viman.refex.group/api/get/Walkin-visitorslist/forMIS?page=$page&limit=20';
+        'https://viman.refex.group/api/get/Walkin-visitorslist/forMISpage=$page&limit=20';
 
     try {
       final scheduledResponse = await http.get(Uri.parse(scheduledVisitorsUrl));

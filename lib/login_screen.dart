@@ -2,20 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:bcrypt/bcrypt.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'home_screen.dart';
 import 'admin_model/admin_dashboard.dart';
 import 'admin_model/id_generation_page.dart';
 import '../host_module/hostwelcome.dart';
 import 'superadminwelcome.dart';
 
-
-
-
 class LoginScreen extends StatefulWidget {
   @override
   _LoginScreenState createState() => _LoginScreenState();
 }
-
 
 class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController _emailController = TextEditingController();
@@ -23,24 +20,37 @@ class _LoginScreenState extends State<LoginScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   bool _obscurePassword = true;
 
+  @override
+  void initState() {
+    super.initState();
+    _checkLoginStatus();
+  }
+
+  // Check if the user is already logged in by looking for the saved token
+  Future<void> _checkLoginStatus() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    final String? savedToken = prefs.getString('auth_token');
+
+    if (savedToken != null) {
+      // User is already logged in, redirect to the dashboard
+      final String? userType = prefs.getString('user_type');
+      _navigateToDashboard(userType!);
+    }
+  }
 
   Future<void> _login() async {
     final email = _emailController.text;
     final password = _passwordController.text;
 
-
     try {
       final response =
           await http.get(Uri.parse('https://viman.refex.group/api/users'));
 
-
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
 
-
         if (data is Map<String, dynamic> && data['status'] == true) {
           final List<dynamic> users = data['results'];
-
 
           final user = users.firstWhere(
             (dynamic user) =>
@@ -48,46 +58,19 @@ class _LoginScreenState extends State<LoginScreen> {
             orElse: () => null,
           );
 
-
           if (user != null && user is Map<String, dynamic>) {
             final String? hashedPassword = user['password'] as String?;
             final passwordMatches = hashedPassword != null &&
                 BCrypt.checkpw(password, hashedPassword);
 
-
             if (passwordMatches) {
+              // Save the token and user type locally
+              SharedPreferences prefs = await SharedPreferences.getInstance();
+              await prefs.setString('auth_token', user['token'] ?? '');
+              await prefs.setString('user_type', user['user_type']);
+
               print('Logged in user email: $email');
-              switch (user['user_type']) {
-                case 'Visitor':
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(builder: (context) => HomeScreen()),
-                  );
-                  break;
-                case 'Admin':
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(builder: (context) => AdminDashboard(userEmail: email)),
-                  );
-                  break;
-                case 'Host':
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(
-                        builder: (context) =>
-                            DashboardPage(userEmail: email)),
-                  );
-                  break;
-                case 'SuperAdmin':
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(
-                        builder: (context) => WelcomeSuperAdminApp()),
-                  );
-                  break;
-                default:
-                  _showError('Invalid user type');
-              }
+              _navigateToDashboard(user['user_type']);
             } else {
               _showError('Incorrect email or password');
             }
@@ -107,6 +90,38 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  // Redirect to the appropriate dashboard based on user type
+  void _navigateToDashboard(String userType) {
+    switch (userType) {
+      case 'Visitor':
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => HomeScreen()),
+        );
+        break;
+      case 'Admin':
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => AdminDashboard(userEmail: _emailController.text)),
+        );
+        break;
+      case 'Host':
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+              builder: (context) => DashboardPage(userEmail: _emailController.text)),
+        );
+        break;
+      case 'SuperAdmin':
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => WelcomeSuperAdminApp()),
+        );
+        break;
+      default:
+        _showError('Invalid user type');
+    }
+  }
 
   void _showError(String message) {
     showDialog(
@@ -124,54 +139,65 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
+  Future<void> _logout() async {
+    // Clear saved preferences
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.remove('auth_token');
+    await prefs.remove('user_type');
+
+    // Redirect to login screen
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (context) => LoginScreen()),
+      (route) => false,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final screenSize = MediaQuery.of(context).size;
-    final isLargeScreen = screenSize.width > 600; // Define the threshold for large screens
-
+    final isLargeScreen = screenSize.width > 600;
 
     return Scaffold(
       appBar: AppBar(
         title: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween, // Align elements in a row with space between them
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            // Logo on the left
             Image.asset(
-              'assets/LOGO_Refex.png', // Update with your logo path
-              width: 90, // Adjust the size of the logo as needed
+              'assets/LOGO_Refex.png',
+              width: 90,
               height: 60,
             ),
-            // Image and title on the right
             Row(
               children: [
                 Image.asset(
-                  'assets/v_logo.png', // Path to your small image
-                  width: 100, // Set the width of the small image
-                  height: 80, // Set the height of the small image
+                  'assets/v_logo.png',
+                  width: 100,
+                  height: 80,
                 ),
-                SizedBox(width: 8), // Add some spacing between the image and the title
-               
+                SizedBox(width: 8),
+                IconButton(
+                  icon: Icon(Icons.logout),
+                  onPressed: _logout, // Logout button action
+                ),
               ],
             ),
           ],
         ),
-        elevation: 0, // Remove app bar elevation
-        backgroundColor: Colors.transparent, // Make app bar transparent
+        elevation: 0,
+        backgroundColor: Colors.transparent,
       ),
-      extendBodyBehindAppBar: true, // Extend background behind app bar
+      extendBodyBehindAppBar: true,
       body: Stack(
         children: [
-          // Background image
           Positioned.fill(
             child: Image.asset(
-              'assets/Login_Page.jpg', // Make sure this path is correct
+              'assets/Login_Page.jpg',
               fit: BoxFit.cover,
             ),
           ),
-          // Login form
           Align(
-            alignment: isLargeScreen ? Alignment.centerRight : Alignment.center, // Adjust alignment based on screen size
+            alignment: isLargeScreen ? Alignment.centerRight : Alignment.center,
             child: Padding(
               padding: const EdgeInsets.all(16.0),
               child: Card(
@@ -181,8 +207,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 color: Colors.indigo[200],
                 child: Container(
-                  width: isLargeScreen ? screenSize.width * 0.5 : screenSize.width * 0.8, // Adjust the width of the card based on screen size
-                  height: screenSize.height * 0.5, // Adjust the height of the card
+                  width: isLargeScreen ? screenSize.width * 0.5 : screenSize.width * 0.8,
+                  height: screenSize.height * 0.5,
                   padding: const EdgeInsets.all(16.0),
                   child: Form(
                     key: _formKey,
@@ -193,7 +219,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           controller: _emailController,
                           decoration: InputDecoration(
                             labelText: 'Email',
-                            labelStyle: TextStyle(color: Colors.white), // Text color
+                            labelStyle: TextStyle(color: Colors.white),
                           ),
                           validator: (value) {
                             if (value == null || value.isEmpty) {
@@ -207,7 +233,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           controller: _passwordController,
                           decoration: InputDecoration(
                             labelText: 'Password',
-                            labelStyle: TextStyle(color: Colors.white), // Text color
+                            labelStyle: TextStyle(color: Colors.white),
                             suffixIcon: IconButton(
                               icon: Icon(
                                 _obscurePassword ? Icons.visibility : Icons.visibility_off,

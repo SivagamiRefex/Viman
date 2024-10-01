@@ -72,26 +72,26 @@ class WelcomeAdminHome extends StatelessWidget {
                 );
               },
             ),
-            ListTile(
-              leading: Icon(Icons.directions_walk),
-              title: Text('WalkIns Status'),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => WalkInVisitsPage()),
-                );
-              },
-            ),
-            ListTile(
-              leading: Icon(Icons.check),
-              title: Text('Walk-in Approval'),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => WalkInApprovePage()),
-                );
-              },
-            ),
+            // ListTile(
+            //   leading: Icon(Icons.directions_walk),
+            //   title: Text('WalkIns Status'),
+            //   onTap: () {
+            //     Navigator.push(
+            //       context,
+            //       MaterialPageRoute(builder: (context) => WalkInVisitsPage()),
+            //     );
+            //   },
+            // ),
+            // ListTile(
+            //   leading: Icon(Icons.check),
+            //   title: Text('Walk-in Approval'),
+            //   onTap: () {
+            //     Navigator.push(
+            //       context,
+            //       MaterialPageRoute(builder: (context) => WalkInApprovePage()),
+            //     );
+            //   },
+            // ),
             ListTile(
               leading: Icon(Icons.schedule),
               title: Text('Scheduled Visit Approval'),
