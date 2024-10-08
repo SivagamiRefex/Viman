@@ -8,6 +8,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
 import 'welcome_screen.dart'; // Import the welcome screen
+import 'new_visitor/phone_number_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   @override
@@ -225,7 +226,7 @@ void _confirmLogout() {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => EmailScreen(),
+                              builder: (context) => VisitorPhoneNumberScreen(),
                             ),
                           );
                         },
