@@ -53,6 +53,8 @@ class _VendorFormActivityState extends State<VendorFormActivity> {
   }
 
 
+
+
 Future<void> _initializeCamera() async {
     setState(() {
       _isLoading = true;
@@ -65,12 +67,11 @@ Future<void> _initializeCamera() async {
     try {
       await _controller!.initialize();
 
-
       if (MediaQuery.of(context).size.shortestSide >= 600) {
-
+//tab screen
         await _controller!.lockCaptureOrientation(DeviceOrientation.portraitDown);
       } else {
-
+//mobile screen //LandscapeRight left //Portrait Up Down
         await _controller!.lockCaptureOrientation(DeviceOrientation.portraitUp);
       }
 
@@ -86,13 +87,48 @@ Future<void> _initializeCamera() async {
     });
   }
 
+// enable this of make the camera postion correct in the browser
+
+// Future<void> _initializeCamera() async {
+//   setState(() {
+//     _isLoading = true;
+//   });
+
+
+//   final cameras = await availableCameras();
+//   final frontCamera = cameras.firstWhere((camera) => camera.lensDirection == CameraLensDirection.front);
+//   _controller = CameraController(frontCamera, ResolutionPreset.high);
+//   try {
+//     await _controller!.initialize();
+//     if (defaultTargetPlatform == TargetPlatform.android) {
+//       // Apply rotation transformation only for Android tablets
+//       if (MediaQuery.of(context).size.shortestSide >= 600) { // Check if the device is a tablet
+//         _controller!.setZoomLevel(1); // Set zoom level to 1 to fix any zoom issues
+//       }
+//     }
+//     setState(() {
+//       _isCameraOpen = true; // Set camera open state
+//     });
+//   } catch (e) {
+//     print('Error initializing camera: $e');
+//   }
+
+
+//   setState(() {
+//     _isLoading = false;
+//   });
+// }
+
+
   @override
   void dispose() {
     _controller?.dispose();
     super.dispose();
   }
 
-  Future<void> _takePicture() async {
+
+
+ Future<void> _takePicture() async {
     if (!_controller!.value.isInitialized) {
       print('Camera is not initialized.');
       return;
@@ -103,7 +139,6 @@ Future<void> _initializeCamera() async {
       final imageBytes = await picture.readAsBytes();
 
       img.Image capturedImage = img.decodeImage(imageBytes)!;
-
 
       int desiredAngle = -90;
       capturedImage = img.copyRotate(capturedImage, angle: desiredAngle);
@@ -124,6 +159,42 @@ Future<void> _initializeCamera() async {
       });
     }
   }
+
+
+// enable this to make the caputered image possiton is correct for browser
+
+  // Future<void> _takePicture() async {
+  //   if (!_controller!.value.isInitialized) {
+  //     print('Camera is not initialized.');
+  //     return;
+  //   }
+
+  //   try {
+  //     final XFile picture = await _controller!.takePicture();
+  //     final imageBytes = await picture.readAsBytes();
+
+  //     img.Image capturedImage = img.decodeImage(imageBytes)!;
+
+  //     int desiredAngle = 360;
+  //     capturedImage = img.copyRotate(capturedImage, angle: desiredAngle);
+
+
+  //     final manipulatedImageBytes = img.encodeJpg(capturedImage);
+
+  //     setState(() {
+  //       _imageBytes = manipulatedImageBytes;
+  //       _isCameraOpen = false; 
+  //     });
+  //   } catch (e) {
+  //     print('Error occurred while taking picture: $e');
+  //   } finally {
+  //     await _controller?.dispose();
+  //     setState(() {
+  //       _controller = null;
+  //     });
+  //   }
+  // }
+
 
 
   Future<void> _submitForm() async {
