@@ -6,10 +6,10 @@ import 'package:fluttertoast/fluttertoast.dart';
 import '../saftyvideo/ThankYouPage.dart';
 
 class NDAFormPage extends StatefulWidget {
-  final String email
+  final String phoneNumber
   ;
 
-  NDAFormPage({required this.email});
+  NDAFormPage({required this.phoneNumber});
 
   @override
   _NDAFormPageState createState() => _NDAFormPageState();
@@ -56,7 +56,7 @@ class _NDAFormPageState extends State<NDAFormPage> {
       final signatureBytes = await _signatureController.toPngBytes();
       final signatureBase64 = base64Encode(signatureBytes!);
       final response = await http.put(
-        Uri.parse('https://viman.refex.group/api/visitors_master/updateByEmail/${widget.email}'),
+        Uri.parse('http://192.168.1.100:3001/api/visitors_master/updateByPhone/${widget.phoneNumber}'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({
           'is_nda_accepted': 1,
@@ -94,7 +94,7 @@ class _NDAFormPageState extends State<NDAFormPage> {
 
   @override
   Widget build(BuildContext context) {
-    print('Email in NDA: ${widget.email}'); // Print email in terminal
+    print('Phonenumber in NDA: ${widget.phoneNumber}'); // Print email in terminal
     return Scaffold(
       appBar: AppBar(
         title: Text('NDA Form'),

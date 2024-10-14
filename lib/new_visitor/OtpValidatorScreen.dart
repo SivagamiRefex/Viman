@@ -4,9 +4,9 @@ import 'dart:convert';
 import 'visit_type_screen.dart';
 
 class OtpValidatorScreen extends StatefulWidget {
-  final String email;
+  final String phoneNumber;
 
-  OtpValidatorScreen({required this.email});
+  OtpValidatorScreen({required this.phoneNumber});
 
   @override
   _OtpValidatorScreenState createState() => _OtpValidatorScreenState();
@@ -23,7 +23,7 @@ class _OtpValidatorScreenState extends State<OtpValidatorScreen> {
     if (_formKey.currentState!.validate()) {
       final otp = _otpControllers.map((controller) => controller.text).join();
       final apiUrl =
-          'https://viman.refex.group/api/otpvalidation/${widget.email}';
+          'http://192.168.1.100:3001/api/otpvalidationbyphone/${widget.phoneNumber}';
       print('API URL: $apiUrl');
 
       final response = await http.get(
@@ -44,7 +44,7 @@ class _OtpValidatorScreenState extends State<OtpValidatorScreen> {
             Navigator.pushReplacement(
               context,
               MaterialPageRoute(
-                builder: (context) => VisitTypeScreen(email: widget.email),
+                builder: (context) => VisitTypeScreen(phoneNumber: widget.phoneNumber),
               ),
             );
           } else {

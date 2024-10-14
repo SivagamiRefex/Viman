@@ -2,7 +2,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
-import 'OtpValidatorScreen.dart';
+// import 'OtpValidatorScreen.dart';
 
 class EmailScreen extends StatefulWidget {
   @override
@@ -48,18 +48,18 @@ class _EmailScreenState extends State<EmailScreen> {
       }),
     );
 
-    if (response.statusCode == 201) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => OtpValidatorScreen(email: email),
-        ),
-      );
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to send email. Please try again.')),
-      );
-    }
+    // if (response.statusCode == 201) {
+    //   Navigator.push(
+    //     context,
+    //     // MaterialPageRoute(
+    //     //   builder: (context) => OtpValidatorScreen(email: email),
+    //     // ),
+    //   );
+    // } else {
+    //   ScaffoldMessenger.of(context).showSnackBar(
+    //     SnackBar(content: Text('Failed to send email. Please try again.')),
+    //   );
+    // }
   }
 
   String _generateToken() {

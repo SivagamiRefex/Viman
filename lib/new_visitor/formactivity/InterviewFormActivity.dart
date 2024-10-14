@@ -1,21 +1,21 @@
 import 'dart:convert';
-import 'dart:math' as math;
 
-import 'package:camera/camera.dart';
-import 'package:flutter/foundation.dart' show defaultTargetPlatform, TargetPlatform;
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:camera/camera.dart';
 import 'package:http/http.dart' as http;
-import 'package:image/image.dart' as img;
-
 import '../nda_form.dart';
+import 'dart:math' as math;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, TargetPlatform;
+import 'package:flutter/services.dart';
+import 'package:image/image.dart' as img;
 
 
 class InterviewFormActivity extends StatefulWidget {
-  final String email;
+  final String phoneNumber;
 
 
-  InterviewFormActivity({required this.email});
+  InterviewFormActivity({required this.phoneNumber});
 
 
   @override
@@ -32,7 +32,7 @@ class _InterviewFormActivityState extends State<InterviewFormActivity> {
 
 
   TextEditingController _nameController = TextEditingController();
-  TextEditingController _phoneNumberController = TextEditingController();
+  TextEditingController _emailController = TextEditingController();
   TextEditingController _companyNameController = TextEditingController();
   TextEditingController _companyLocationController = TextEditingController();
   TextEditingController _idProofNumberController = TextEditingController();
@@ -53,74 +53,73 @@ class _InterviewFormActivityState extends State<InterviewFormActivity> {
   }
 
 
-
-
-
-
-
-Future<void> _initializeCamera() async {
-    setState(() {
-      _isLoading = true;
-    });
-
-    final cameras = await availableCameras();
-    final frontCamera = cameras.firstWhere((camera) => camera.lensDirection == CameraLensDirection.front);
-    _controller = CameraController(frontCamera, ResolutionPreset.high);
-
-    try {
-      await _controller!.initialize();
-
-      if (MediaQuery.of(context).size.shortestSide >= 600) {
-//tab screen
-        await _controller!.lockCaptureOrientation(DeviceOrientation.portraitDown);
-      } else {
-//mobile screen //LandscapeRight left //Portrait Up Down
-        await _controller!.lockCaptureOrientation(DeviceOrientation.portraitUp);
-      }
-
-      setState(() {
-        _isCameraOpen = true;
-      });
-    } catch (e) {
-      print('Error initializing camera: $e');
-    }
-
-    setState(() {
-      _isLoading = false;
-    });
-  }
-
-// enable this of make the camera postion correct in the browser
+// enble this to make the camer work for mobil pav
 
 // Future<void> _initializeCamera() async {
-//   setState(() {
-//     _isLoading = true;
-//   });
-
-
-//   final cameras = await availableCameras();
-//   final frontCamera = cameras.firstWhere((camera) => camera.lensDirection == CameraLensDirection.front);
-//   _controller = CameraController(frontCamera, ResolutionPreset.high);
-//   try {
-//     await _controller!.initialize();
-//     if (defaultTargetPlatform == TargetPlatform.android) {
-//       // Apply rotation transformation only for Android tablets
-//       if (MediaQuery.of(context).size.shortestSide >= 600) { // Check if the device is a tablet
-//         _controller!.setZoomLevel(1); // Set zoom level to 1 to fix any zoom issues
-//       }
-//     }
 //     setState(() {
-//       _isCameraOpen = true; // Set camera open state
+//       _isLoading = true;
 //     });
-//   } catch (e) {
-//     print('Error initializing camera: $e');
+
+//     final cameras = await availableCameras();
+//     final frontCamera = cameras.firstWhere((camera) => camera.lensDirection == CameraLensDirection.front);
+//     _controller = CameraController(frontCamera, ResolutionPreset.high);
+
+//     try {
+//       await _controller!.initialize();
+
+//       if (MediaQuery.of(context).size.shortestSide >= 600) {
+// //tab screen
+//         await _controller!.lockCaptureOrientation(DeviceOrientation.portraitDown);
+//       } else {
+// //mobile screen //LandscapeRight left //Portrait Up Down
+//         await _controller!.lockCaptureOrientation(DeviceOrientation.portraitUp);
+//       }
+
+//       setState(() {
+//         _isCameraOpen = true;
+//       });
+//     } catch (e) {
+//       print('Error initializing camera: $e');
+//     }
+
+//     setState(() {
+//       _isLoading = false;
+//     });
 //   }
 
 
-//   setState(() {
-//     _isLoading = false;
-//   });
-// }
+
+// enable this of make the camera postion correct in the browser
+
+Future<void> _initializeCamera() async {
+  setState(() {
+    _isLoading = true;
+  });
+
+
+  final cameras = await availableCameras();
+  final frontCamera = cameras.firstWhere((camera) => camera.lensDirection == CameraLensDirection.front);
+  _controller = CameraController(frontCamera, ResolutionPreset.high);
+  try {
+    await _controller!.initialize();
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      // Apply rotation transformation only for Android tablets
+      if (MediaQuery.of(context).size.shortestSide >= 600) { // Check if the device is a tablet
+        _controller!.setZoomLevel(1); // Set zoom level to 1 to fix any zoom issues
+      }
+    }
+    setState(() {
+      _isCameraOpen = true; // Set camera open state
+    });
+  } catch (e) {
+    print('Error initializing camera: $e');
+  }
+
+
+  setState(() {
+    _isLoading = false;
+  });
+}
 
 
   @override
@@ -129,9 +128,44 @@ Future<void> _initializeCamera() async {
     super.dispose();
   }
 
+//enable this to make the camer work for mobile paa
+
+//  Future<void> _takePicture() async {
+//     if (!_controller!.value.isInitialized) {
+//       print('Camera is not initialized.');
+//       return;
+//     }
+
+//     try {
+//       final XFile picture = await _controller!.takePicture();
+//       final imageBytes = await picture.readAsBytes();
+
+//       img.Image capturedImage = img.decodeImage(imageBytes)!;
+
+//       int desiredAngle = -90;
+//       capturedImage = img.copyRotate(capturedImage, angle: desiredAngle);
 
 
- Future<void> _takePicture() async {
+//       final manipulatedImageBytes = img.encodeJpg(capturedImage);
+
+//       setState(() {
+//         _imageBytes = manipulatedImageBytes;
+//         _isCameraOpen = false; 
+//       });
+//     } catch (e) {
+//       print('Error occurred while taking picture: $e');
+//     } finally {
+//       await _controller?.dispose();
+//       setState(() {
+//         _controller = null;
+//       });
+//     }
+//   }
+
+
+// enable this to make the caputered image possiton is correct for browser
+
+  Future<void> _takePicture() async {
     if (!_controller!.value.isInitialized) {
       print('Camera is not initialized.');
       return;
@@ -143,7 +177,7 @@ Future<void> _initializeCamera() async {
 
       img.Image capturedImage = img.decodeImage(imageBytes)!;
 
-      int desiredAngle = -90;
+      int desiredAngle = 360;
       capturedImage = img.copyRotate(capturedImage, angle: desiredAngle);
 
 
@@ -164,42 +198,6 @@ Future<void> _initializeCamera() async {
   }
 
 
-// enable this to make the caputered image possiton is correct for browser
-
-  // Future<void> _takePicture() async {
-  //   if (!_controller!.value.isInitialized) {
-  //     print('Camera is not initialized.');
-  //     return;
-  //   }
-
-  //   try {
-  //     final XFile picture = await _controller!.takePicture();
-  //     final imageBytes = await picture.readAsBytes();
-
-  //     img.Image capturedImage = img.decodeImage(imageBytes)!;
-
-  //     int desiredAngle = 360;
-  //     capturedImage = img.copyRotate(capturedImage, angle: desiredAngle);
-
-
-  //     final manipulatedImageBytes = img.encodeJpg(capturedImage);
-
-  //     setState(() {
-  //       _imageBytes = manipulatedImageBytes;
-  //       _isCameraOpen = false; 
-  //     });
-  //   } catch (e) {
-  //     print('Error occurred while taking picture: $e');
-  //   } finally {
-  //     await _controller?.dispose();
-  //     setState(() {
-  //       _controller = null;
-  //     });
-  //   }
-  // }
-
-
-
 
   Future<void> _submitForm() async {
     if (_formKey.currentState!.validate() && _imageBytes != null) {
@@ -215,7 +213,7 @@ Future<void> _initializeCamera() async {
       // Prepare data to send to the API
       Map<String, dynamic> formData = {
         'name': _nameController.text,
-        'phone': _phoneNumberController.text,
+        'email': _emailController.text,
         'company_name': _companyNameController.text,
         'company_location': _companyLocationController.text,
         'photo': base64Image,
@@ -228,7 +226,7 @@ Future<void> _initializeCamera() async {
 
       // Construct API endpoint with email
       String apiUrl =
-          'https://viman.refex.group/api/visitors_master/updateByEmail/${widget.email}';
+          'http://192.168.1.100:3001/api/visitors_master/updateByPhone/${widget.phoneNumber}';
 
 
       try {
@@ -247,7 +245,7 @@ Future<void> _initializeCamera() async {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) => NDAFormPage(email: widget.email),
+              builder: (context) => NDAFormPage(phoneNumber: widget.phoneNumber),
             ),
           );
         } else {
@@ -281,9 +279,20 @@ Future<void> _initializeCamera() async {
     return null;
   }
 
+  
+  String? _validateEmail(String? value) {
+  final emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+  if (value == null || value.isEmpty) {
+    return 'Email is required';
+  } else if (!emailRegex.hasMatch(value)) {
+    return 'Enter a valid email address';
+  }
+  return null;
+}
+
 @override
 Widget build(BuildContext context) {
-  print('Email in DiscussionFormActivity: ${widget.email}'); // Print email in terminal
+  print('Email in Visitor FormActivity: ${widget.phoneNumber}'); // Print email in terminal
 
   return Scaffold(
     appBar: AppBar(
@@ -352,17 +361,13 @@ Widget build(BuildContext context) {
                               return null;
                             },
                           ),
-                          TextFormField(
-                            controller: _phoneNumberController,
-                            decoration: InputDecoration(labelText: 'Phone Number'),
-                            keyboardType: TextInputType.phone,
-                            inputFormatters: [
-                              FilteringTextInputFormatter.digitsOnly,
-                              LengthLimitingTextInputFormatter(10),
-                            ],
-                            onChanged: (_) => _validateForm(),
-                            validator: _validatePhoneNumber,
-                          ),
+                                                    TextFormField(
+                              controller: _emailController,
+                              decoration: InputDecoration(labelText: 'Email Address'),
+                              keyboardType: TextInputType.emailAddress,
+                              onChanged: (_) => _validateForm(),
+                              validator: _validateEmail, // Make sure to implement _validateEmail function
+                            ),
                           TextFormField(
                             controller: _companyNameController,
                             decoration: InputDecoration(labelText: 'Company Name'),
@@ -502,16 +507,4 @@ String? _validateIDProofNumber(String? value) {
   return null;
 }
 
-
 }
-
-
-
-
-
-
-
-
-
-
-

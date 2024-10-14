@@ -9,9 +9,9 @@ import '../new_visitor/formactivity/VendorFormActivity.dart';
 import '../new_visitor/formactivity/InterviewFormActivity.dart';
 
 class VisitTypeScreen extends StatefulWidget {
-  final String email;
+  final String phoneNumber;
 
-  VisitTypeScreen({required this.email});
+  VisitTypeScreen({required this.phoneNumber});
 
   @override
   _VisitTypeScreenState createState() => _VisitTypeScreenState();
@@ -50,7 +50,7 @@ class _VisitTypeScreenState extends State<VisitTypeScreen> {
 
   Future<void> fetchVisitorId() async {
     try {
-      final response = await http.get(Uri.parse('https://viman.refex.group/api/getId/${Uri.encodeComponent(widget.email)}'));
+      final response = await http.get(Uri.parse('http://192.168.1.100:3001/api/getIdbyphone/${Uri.encodeComponent(widget.phoneNumber)}'));
 
       if (response.statusCode == 200) {
         Map<String, dynamic> data = json.decode(response.body);
@@ -122,11 +122,11 @@ void _clearSelectedHost() {
   
   void _navigateToFormActivity() {
     if (_selectedVisitType == 'Visitor') {
-      Navigator.push(context, MaterialPageRoute(builder: (context) => InterviewFormActivity(email: widget.email)));
+      Navigator.push(context, MaterialPageRoute(builder: (context) => InterviewFormActivity(phoneNumber: widget.phoneNumber)));
     } else if (_selectedVisitType == 'Vendor') {
-      Navigator.push(context, MaterialPageRoute(builder: (context) => VendorFormActivity(email: widget.email)));
+      Navigator.push(context, MaterialPageRoute(builder: (context) => VendorFormActivity(phoneNumber: widget.phoneNumber)));
     } else if (_selectedVisitType == 'Government Official / VIP') {
-      Navigator.push(context, MaterialPageRoute(builder: (context) => DiscussionFormActivity(email: widget.email)));
+      Navigator.push(context, MaterialPageRoute(builder: (context) => DiscussionFormActivity(phoneNumber: widget.phoneNumber)));
     }
   }
 
@@ -165,7 +165,7 @@ void _clearSelectedHost() {
 
 @override
 Widget build(BuildContext context) {
-  print('Email in VisitTypeScreen: ${widget.email}'); // Print email in terminal
+  print('Email in VisitTypeScreen: ${widget.phoneNumber}'); // Print email in terminal
 
   return Scaffold(
     appBar: AppBar(

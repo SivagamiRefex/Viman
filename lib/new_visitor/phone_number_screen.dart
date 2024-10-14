@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'dart:convert';
 import 'dart:math';
+import 'OtpValidatorScreen.dart';
 
 class VisitorPhoneNumberScreen extends StatefulWidget {
   @override
@@ -9,27 +11,40 @@ class VisitorPhoneNumberScreen extends StatefulWidget {
 
 class _VisitorPhoneNumberScreenState extends State<VisitorPhoneNumberScreen> {
   final TextEditingController _phoneNumberController = TextEditingController();
-  bool _isButtonEnabled = false;  // For enabling/disabling button
-  String _otp = "";  // To store generated OTP
+  bool _isButtonEnabled = false; // For enabling/disabling button
+  String _otp = ""; // To store generated OTP
 
   @override
   void initState() {
     super.initState();
-    _phoneNumberController.addListener(_validatePhoneNumber);  // Add listener to validate phone number
+    _phoneNumberController.addListener(_validatePhoneNumber); // Add listener to validate phone number
   }
 
-  // Function to validate phone number length
   void _validatePhoneNumber() {
     String phoneNumber = _phoneNumberController.text.trim();
     if (phoneNumber.length == 10) {
       setState(() {
-        _isButtonEnabled = true;  // Enable button when 10 digits are entered
+        _isButtonEnabled = true; // Enable button when 10 digits are entered
       });
     } else {
       setState(() {
-        _isButtonEnabled = false;  // Disable button if phone number is not valid
+        _isButtonEnabled = false; // Disable button if phone number is not valid
       });
     }
+  }
+
+  // Function to check if the phone number already exists in the database
+  Future<bool> _isPhoneNumberExists(String phoneNumber) async {
+    final response = await http.get(
+      Uri.parse('http://192.168.1.100:3001/api/getIdbyphone/$phoneNumber'),
+    );
+
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+      // Assuming the API returns a non-null result if the phone number exists
+      return data['results'] != null;
+    }
+    return false;
   }
 
   // Function to generate OTP and send SMS
@@ -43,10 +58,19 @@ class _VisitorPhoneNumberScreenState extends State<VisitorPhoneNumberScreen> {
       return;
     }
 
+    // Check if the phone number already exists
+    bool isExists = await _isPhoneNumberExists(phoneNumber);
+    if (isExists) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('⚠️ This phone number is already registered. Please use a different number.')),
+      );
+      return;
+    }
+
     // Generate a random 6-digit OTP
     _otp = _generateOtp();
 
-    // Construct the API URL
+    // Construct the SMS sending API URL
     String apiUrl = "https://smsssl.dial4sms.com/api/v2/SendSMS?SenderId=REFVMN&Message=Hi Visitor,%0AThanks for the registration.%0AUse the following one-time password (OTP) to sign in to the VIMAN App.%0AOTP Token: $_otp REFEX&MobileNumbers=$phoneNumber&TemplateId=1107172838780372043&ApiKey=5Z3cANWdND2USjjknx9cTOF4teOxQYmPTTOR7QZpdpw=&ClientId=96e2d8fc-6f6e-4e6c-9b3a-82fe6d112ca4";
 
     try {
@@ -54,6 +78,9 @@ class _VisitorPhoneNumberScreenState extends State<VisitorPhoneNumberScreen> {
       var response = await http.get(Uri.parse(apiUrl));
 
       if (response.statusCode == 200) {
+        // Save the phone number and OTP to the database
+        await _savePhoneNumberAndOtp(phoneNumber, _otp);
+
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('OTP sent successfully!')),
         );
@@ -71,6 +98,24 @@ class _VisitorPhoneNumberScreenState extends State<VisitorPhoneNumberScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error: $e')),
       );
+    }
+  }
+
+  // Function to save phone number and OTP to the database
+  Future<void> _savePhoneNumberAndOtp(String phoneNumber, String otp) async {
+    final response = await http.post(
+      Uri.parse('http://192.168.1.100:3001/api/createVisitorForSMSOTP'),
+      headers: <String, String>{
+        'Content-Type': 'application/json; charset=UTF-8',
+      },
+      body: jsonEncode(<String, String>{
+        'phone': phoneNumber,
+        'token': otp,
+      }),
+    );
+
+    if (response.statusCode != 201) {
+      throw Exception('Failed to save phone number and OTP.');
     }
   }
 
@@ -141,10 +186,10 @@ class _VisitorPhoneNumberScreenState extends State<VisitorPhoneNumberScreen> {
                     child: TextField(
                       controller: _phoneNumberController,
                       keyboardType: TextInputType.phone,
-                      maxLength: 10,  // Ensure only 10 digits are entered
+                      maxLength: 10, // Ensure only 10 digits are entered
                       decoration: InputDecoration(
                         hintText: 'Enter Phone Number',
-                        counterText: "",  // Hide character counter
+                        counterText: "", // Hide character counter
                         border: InputBorder.none,
                         contentPadding: EdgeInsets.symmetric(vertical: 16, horizontal: 16),
                         prefixIcon: Icon(Icons.phone, color: Colors.teal),
@@ -153,7 +198,7 @@ class _VisitorPhoneNumberScreenState extends State<VisitorPhoneNumberScreen> {
                   ),
                   SizedBox(height: screenHeight * 0.04),
                   ElevatedButton(
-                    onPressed: _isButtonEnabled ? () => _sendOtp(context) : null,  // Enable/disable button
+                    onPressed: _isButtonEnabled ? () => _sendOtp(context) : null, // Enable/disable button
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.teal,
                       padding: EdgeInsets.symmetric(
@@ -187,26 +232,6 @@ class _VisitorPhoneNumberScreenState extends State<VisitorPhoneNumberScreen> {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-// OTP Validator Screen
-class OtpValidatorScreen extends StatelessWidget {
-  final String phoneNumber;
-
-  OtpValidatorScreen({required this.phoneNumber});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('Enter OTP'),
-        backgroundColor: Colors.teal,
-      ),
-      body: Center(
-        child: Text('OTP has been sent to $phoneNumber'),
       ),
     );
   }
