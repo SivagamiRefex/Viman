@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import '../new_visitor/phone_number_screen.dart';
 import 'walk_in_status.dart';
 import 'scheduled_visits.dart';
 import 'admin_dashboard.dart';
-import '../new_visitor/emailscreen.dart';
+
 import '../checkout_screen.dart';
 import '../return_visitor_model/ReturningVisitorScreen.dart';
 import 'id_generation_page.dart';
@@ -168,7 +169,7 @@ class WelcomeAdminHome extends StatelessWidget {
       _buildButton(context, 'Create New Visitor', Icons.person_add, Colors.redAccent, () {
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (context) => EmailScreen()),
+          MaterialPageRoute(builder: (context) => VisitorPhoneNumberScreen()),
         );
       }),
       SizedBox(height: 20.0), // Adjust vertical spacing

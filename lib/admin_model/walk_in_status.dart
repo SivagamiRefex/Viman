@@ -59,8 +59,8 @@ class _WalkInVisitsPageState extends State<WalkInVisitsPage> {
   }
 
   Future<void> fetchVisitors() async {
-    final approvedUrl = 'http://192.168.1.100:3001/api/approved/visitors/';
-    final rejectedUrl = 'http://192.168.1.100:3001/api/rejected/visitors/';
+    final approvedUrl = 'https://viman.refex.group/api/approved/visitors/';
+    final rejectedUrl = 'https://viman.refex.group/api/rejected/visitors/';
 
     try {
       final approvedResponse = await http.get(Uri.parse(approvedUrl));

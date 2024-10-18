@@ -42,7 +42,7 @@ class _VisitorPendingPageState extends State<VisitorPendingPage> {
   }
 
 Future<void> _fetchPendingVisitors() async {
-  final String url = 'http://192.168.1.100:3001/api/scheduled-visitors/pending/${widget.hostId}';
+  final String url = 'https://viman.refex.group/api/scheduled-visitors/pending/${widget.hostId}';
   print('Fetching data from URL: $url');
   final response = await http.get(Uri.parse(url));
 

@@ -351,7 +351,7 @@ void _submitVisitorDetails() async {
   String token = _generateToken(6);
 
   // Prepare data to send to API for insertion
-  String apiUrl = 'http://192.168.1.100:3001/api/sv_masters';
+  String apiUrl = 'https://viman.refex.group/api/sv_masters';
 
   Map<String, dynamic> postData = {
     'name': _visitorNameController.text,
@@ -382,7 +382,7 @@ void _submitVisitorDetails() async {
       _visitorDetailsSubmitted = true;
     });
 
-   String fetchUrl = 'http://192.168.1.100:3001/api/sv_masters/token/$token';
+   String fetchUrl = 'https://viman.refex.group/api/sv_masters/token/$token';
 
     var fetchResponse = await http.get(Uri.parse(fetchUrl));
 
@@ -418,7 +418,7 @@ void _submitVisitorDetails() async {
       _visitorDetailsSubmitted = true;
     });
 
-    String fetchUrl = 'http://192.168.1.100:3001/api/sv_masters/token/$token';
+    String fetchUrl = 'https://viman.refex.group/api/sv_masters/token/$token';
 
     var fetchResponse = await http.get(Uri.parse(fetchUrl));
 
@@ -457,7 +457,7 @@ void _saveAppointment(BuildContext context) async {
       _selectedPurpose != null) {
 
     // Prepare data to send to API
-    String apiUrl = 'http://192.168.1.100:3001/api/create/scheduledvisitors';
+    String apiUrl = 'https://viman.refex.group/api/create/scheduledvisitors';
 
     // Construct appointment data
     Map<String, dynamic> postData = {
