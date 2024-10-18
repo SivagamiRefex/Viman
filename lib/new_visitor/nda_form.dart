@@ -33,7 +33,7 @@ class _NDAFormPageState extends State<NDAFormPage> {
   }
 
   Future<void> _fetchTerms() async {
-    final response = await http.get(Uri.parse('https://viman.refex.group/api/terms'));
+    final response = await http.get(Uri.parse('http://192.168.1.100:3001/api/terms'));
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
       setState(() {

@@ -21,7 +21,7 @@ class _ScheduledVisitsPageState extends State<ScheduledVisitsPage> {
 
   Future<void> fetchScheduledVisits() async {
     final url =
-        'https://viman.refex.group/api/today_scheduled_visitors/wating_for_approved';
+        'http://192.168.1.100:3001/api/today_scheduled_visitors/wating_for_approved';
     try {
       final response = await http.get(Uri.parse(url));
       if (response.statusCode == 200) {
@@ -94,7 +94,7 @@ String formatTime(String timeStr) {
       // Generate a random 6-digit numeric code for visitor_token
       String visitorToken = randomNumeric(6);
 
-      final url = 'https://viman.refex.group/api/update/sv-approval/$id';
+      final url = 'http://192.168.1.100:3001/api/update/sv-approval/$id';
       final response = await http.put(
         Uri.parse(url),
         headers: {"Content-Type": "application/json"},
@@ -119,7 +119,7 @@ String formatTime(String timeStr) {
 
   Future<void> rejectAppointment(int id, String rejectionReason) async {
     try {
-      final url = 'https://viman.refex.group/api/update/sv-rejection/$id';
+      final url = 'http://192.168.1.100:3001/api/update/sv-rejection/$id';
       final response = await http.put(
         Uri.parse(url),
         headers: {"Content-Type": "application/json"},

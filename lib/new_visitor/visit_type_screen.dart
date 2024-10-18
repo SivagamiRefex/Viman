@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:async';
@@ -67,7 +68,7 @@ class _VisitTypeScreenState extends State<VisitTypeScreen> {
   }
 
   Future<void> fetchOffices() async {
-    final response = await http.get(Uri.parse('https://viman.refex.group/api/offices'));
+    final response = await http.get(Uri.parse('http://192.168.1.100:3001/api/offices'));
 
     if (response.statusCode == 200) {
       List<dynamic> data = json.decode(response.body)['results'];
@@ -83,7 +84,7 @@ class _VisitTypeScreenState extends State<VisitTypeScreen> {
 
 Future<void> fetchHosts(int officeId, String query) async {
   if (!_isSelectionMade) {
-    final response = await http.get(Uri.parse('https://viman.refex.group/api/hosts/office/$officeId?query=$query'));
+    final response = await http.get(Uri.parse('http://192.168.1.100:3001/api/hosts/office/$officeId?query=$query'));
 
     if (response.statusCode == 200) {
       List<dynamic> data = json.decode(response.body)['results'];
@@ -129,21 +130,26 @@ void _clearSelectedHost() {
       Navigator.push(context, MaterialPageRoute(builder: (context) => DiscussionFormActivity(phoneNumber: widget.phoneNumber)));
     }
   }
+  
 
   Future<void> _insertVisitorHostData() async {
+    
     if (_visitorId != null && _hostId != null) {
+      int randomToken = _generateRandomToken();
       try {
         Map<String, dynamic> data = {
           'visitor_id': _visitorId,
           'host_id': _hostId,
-          'is_approved': '0',
+          'is_approved': '1',
+          'token': randomToken.toString(),
           'host_reject': '0',
           'purpose_of_visit': _selectedVisitType,
           'date': DateTime.now().toIso8601String(), // Capture current date
         };
+          
 
         final response = await http.post(
-          Uri.parse('https://viman.refex.group/api/visitors'),
+          Uri.parse('http://192.168.1.100:3001/api/visitors'),
           headers: {
             'Content-Type': 'application/json',
           },
@@ -152,8 +158,7 @@ void _clearSelectedHost() {
 
         if (response.statusCode == 200) {
           print('Visitor and Host data inserted successfully');
-          // Navigate to next page here if needed
-          // Example: Navigator.push(context, MaterialPageRoute(builder: (context) => NextScreen()));
+
         } else {
           print('Failed to insert visitor and host data: ${response.statusCode}');
         }
@@ -161,6 +166,11 @@ void _clearSelectedHost() {
         print('Error inserting visitor and host data: $e');
       }
     }
+  }
+
+   int _generateRandomToken() {
+    final random = Random();
+    return random.nextInt(900000) + 100000; // Generates a 6-digit random number
   }
 
 @override

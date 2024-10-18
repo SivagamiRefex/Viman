@@ -8,7 +8,7 @@ class CheckoutScreen extends StatelessWidget {
   Future<void> checkout(String token, BuildContext context) async {
     try {
       // Check if token is for Walk-in visitor
-      String walkinUrl = 'https://viman.refex.group/api/walkin-visitor/getbytoken/$token';
+      String walkinUrl = 'http://192.168.1.100:3001/api/walkin-visitor/getbytoken/$token';
       print('Fetching Walk-in visitor: $walkinUrl');
       final walkinResponse = await http.get(Uri.parse(walkinUrl));
 
@@ -16,7 +16,7 @@ class CheckoutScreen extends StatelessWidget {
         var walkinData = json.decode(walkinResponse.body);
         bool walkinStatus = walkinData['status'];
         if (walkinStatus) {
-          String walkinUpdateUrl = 'https://viman.refex.group/api/walkin-visitor/checkout-update/visitor/$token';
+          String walkinUpdateUrl = 'http://192.168.1.100:3001/api/walkin-visitor/checkout-update/visitor/$token';
           print('Updating Walk-in visitor checkout: $walkinUpdateUrl');
 
           // Format datetime as per MySQL datetime format
@@ -61,7 +61,7 @@ class CheckoutScreen extends StatelessWidget {
       }
 
       // If not a Walk-in visitor, check if token is for invited visitor
-      String inviteUrl = 'https://viman.refex.group/api/find/scheduled-visitor/$token';
+      String inviteUrl = 'http://192.168.1.100:3001/api/find/scheduled-visitor/$token';
       final inviteResponse = await http.get(Uri.parse(inviteUrl));
 
       if (inviteResponse.statusCode == 200) {
@@ -70,7 +70,7 @@ class CheckoutScreen extends StatelessWidget {
         if (inviteStatus) {
           int svId = inviteData['results']['sv_id']; // Use 'sv_id' for invited visitor
           // Update checkout status for invited visitor
-          String updateUrl = 'https://viman.refex.group/api/scheduled_visitors/check_out/$svId';
+          String updateUrl = 'http://192.168.1.100:3001/api/scheduled_visitors/check_out/$svId';
           print('Updating invited visitor checkout: $updateUrl');
           final updateResponse = await http.put(Uri.parse(updateUrl));
           if (updateResponse.statusCode == 200) {

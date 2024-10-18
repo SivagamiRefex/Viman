@@ -74,7 +74,7 @@ class _WalkInApprovePageState extends State<WalkInApprovePage> {
   }
 
   Future<void> fetchWalkInVisitors() async {
-    final walkInUrl = 'https://viman.refex.group/api/walkin-visitors/today';
+    final walkInUrl = 'http://192.168.1.100:3001/api/walkin-visitors/today';
 
     try {
       final response = await http.get(Uri.parse(walkInUrl));
@@ -104,7 +104,7 @@ class _WalkInApprovePageState extends State<WalkInApprovePage> {
 
   Future<void> updateVisitorApproval(String walkinVisitorId) async {
     final String url =
-        'https://viman.refex.group/api/update/visitors/approval/$walkinVisitorId';
+        'http://192.168.1.100:3001/api/update/visitors/approval/$walkinVisitorId';
 
     try {
       int randomToken = _generateRandomToken();
@@ -175,7 +175,7 @@ class _WalkInApprovePageState extends State<WalkInApprovePage> {
 
   Future<void> updateVisitorRejection(String walkinVisitorId, String reason) async {
     final String url =
-        'https://viman.refex.group/api/update/visitors/rejection/$walkinVisitorId';
+        'http://192.168.1.100:3001/api/update/visitors/rejection/$walkinVisitorId';
 
     try {
       final response = await http.put(

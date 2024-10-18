@@ -81,7 +81,7 @@ class _VisitorRequestsPageState extends State<VisitorRequestsPage> {
 
   Future<void> _fetchVisitorRequests() async {
     final String url =
-        'https://viman.refex.group/api/visitors/waiting-for-approval/${widget.hostId}';
+        'http://192.168.1.100:3001/api/visitors/waiting-for-approval/${widget.hostId}';
     print('Fetching data from URL: $url');
     final response = await http.get(Uri.parse(url));
 
@@ -121,7 +121,7 @@ class _VisitorRequestsPageState extends State<VisitorRequestsPage> {
 
   Future<void> updateVisitorApproval(String walkinId) async {
     final String url =
-        'https://viman.refex.group/api/update/visitors/approval/$walkinId';
+        'http://192.168.1.100:3001/api/update/visitors/approval/$walkinId';
          print('Fetching data from URL: $url');
 
     try {
@@ -212,7 +212,7 @@ class _VisitorRequestsPageState extends State<VisitorRequestsPage> {
       _isLoading = true; // Show loading indicator
     });
 
-    final String url = 'https://viman.refex.group/api/update/visitors/rejection/$walkinId';
+    final String url = 'http://192.168.1.100:3001/api/update/visitors/rejection/$walkinId';
      print('Fetching data from URL: $url');
 
     try {
