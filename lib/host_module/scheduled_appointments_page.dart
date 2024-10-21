@@ -46,7 +46,7 @@ class _ScheduledAppointmentsPageState
 
 Future<void> _fetchPendingApprovalVisitors() async {
   final String url =
-      'https://viman.refex.group/api/scheduled-visitors/sendfor-approval/${widget.hostId}';
+      'http://192.168.1.100:3001/api/scheduled-visitors/sendfor-approval/${widget.hostId}';
   final response = await http.get(Uri.parse(url));
 
   if (response.statusCode == 200) {
@@ -67,7 +67,7 @@ Future<void> _fetchPendingApprovalVisitors() async {
 
   Future<void> _sendForApproval(String svId) async {
     final String url =
-        'https://viman.refex.group/api/update/sendforapproval/scheduledvisitors/$svId';
+        'http://192.168.1.100:3001/api/update/sendforapproval/scheduledvisitors/$svId';
     final Map<String, dynamic> body = {
       'send_for_approval': 1,
     };
@@ -94,7 +94,7 @@ Future<void> _fetchPendingApprovalVisitors() async {
 
   Future<void> _cancelAppointment(String svId) async {
     final String url =
-        'https://viman.refex.group/api/delete/scheduledvisitors/$svId';
+        'http://192.168.1.100:3001/api/delete/scheduledvisitors/$svId';
 
     try {
       final response = await http.delete(Uri.parse(url));

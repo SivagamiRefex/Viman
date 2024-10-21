@@ -63,9 +63,9 @@ class _VisitorReportScreenState extends State<VisitorReportScreen> {
 
 
     final scheduledVisitorsUrl =
-        'https://viman.refex.group/api/get/Scheduled-visitorslist/MIS?page=$page&limit=20';
+        'http://192.168.1.100:3001/api/get/Scheduled-visitorslist/MIS?page=$page&limit=20';
     final walkinVisitorsUrl =
-        'https://viman.refex.group/api/get/Walkin-visitorslist/forMIS?page=$page&limit=20';
+        'http://192.168.1.100:3001/api/get/Walkin-visitorslist/forMIS?page=$page&limit=20';
 
 
     try {
@@ -177,6 +177,8 @@ class _VisitorReportScreenState extends State<VisitorReportScreen> {
       'Purpose of Visit',
       'Check-in',
       'Check-out',
+      'Visitor Time',
+      'Admin Time',
     ];
 
 
@@ -196,6 +198,8 @@ class _VisitorReportScreenState extends State<VisitorReportScreen> {
       'Purpose of Visit': 'purpose_of_visit',
       'Check-in': 'check_in',
       'Check-out': 'check_out',
+      'Visitor Time': 'visitor_process_interval',
+      'Admin Time': 'admin_process_interval',
     };
 
 
@@ -533,6 +537,9 @@ Widget build(BuildContext context) {
                     DataColumn(label: Text('Purpose of Visit')),
                     DataColumn(label: Text('Check-in')),
                     DataColumn(label: Text('Check-out')),
+                    DataColumn(label: Text('Visitor Time')),
+                    DataColumn(label: Text('Admin Time')),
+
                   ],
                   rows: _filteredVisitorData.map((visitor) {
                     return DataRow(
@@ -552,6 +559,9 @@ Widget build(BuildContext context) {
                         DataCell(Text(visitor['purpose_of_visit'] ?? 'N/A')),
                         DataCell(Text(_formatDateTime(visitor['check_in']))),
                         DataCell(Text(_formatDateTime(visitor['check_out']))),
+                        DataCell(Text(visitor['visitor_process_interval'] ?? 'N/A')),
+                        DataCell(Text(visitor['admin_process_interval'] ?? 'N/A')),
+
                       ],
                     );
                   }).toList(),

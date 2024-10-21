@@ -88,7 +88,7 @@ Map<String, int> _scheduledPurposeOfVisits = {
 
   Future<void> _fetchHostProfile(String email) async {
     try {
-      final response = await http.get(Uri.parse('https://viman.refex.group/api/host_name/$email'));
+      final response = await http.get(Uri.parse('http://192.168.1.100:3001/api/host_name/$email'));
 
 
 
@@ -134,7 +134,7 @@ Map<String, int> _scheduledPurposeOfVisits = {
 
 
 
-      final walkInsUrl = 'https://viman.refex.group/api/visitorscount/$_hostId';
+      final walkInsUrl = 'http://192.168.1.100:3001/api/visitorscount/$_hostId';
       final walkInsResponse = await http.get(Uri.parse(walkInsUrl));
 
 
@@ -156,7 +156,7 @@ Map<String, int> _scheduledPurposeOfVisits = {
 
 
 
-      final scheduledVisitorsUrl = 'https://viman.refex.group/api/scheduled-visitors/today/$_hostId';
+      final scheduledVisitorsUrl = 'http://192.168.1.100:3001/api/scheduled-visitors/today/$_hostId';
       final scheduledVisitorsResponse = await http.get(Uri.parse(scheduledVisitorsUrl));
 
 
@@ -178,8 +178,8 @@ Map<String, int> _scheduledPurposeOfVisits = {
 
 
 
-      final overallVisitorsUrl = 'https://viman.refex.group/api/visitors/overall/$_hostId';
-      final overallScheduledVisitorsUrl = 'https://viman.refex.group/api/scheduled-visitors/overall/$_hostId';
+      final overallVisitorsUrl = 'http://192.168.1.100:3001/api/visitors/overall/$_hostId';
+      final overallScheduledVisitorsUrl = 'http://192.168.1.100:3001/api/scheduled-visitors/overall/$_hostId';
       final overallVisitorsResponse = await http.get(Uri.parse(overallVisitorsUrl));
       final overallScheduledVisitorsResponse = await http.get(Uri.parse(overallScheduledVisitorsUrl));
 
@@ -204,7 +204,7 @@ Map<String, int> _scheduledPurposeOfVisits = {
 
 
 
-      final purposeOfVisitsUrl = 'https://viman.refex.group/api/visitors/purpose_count/$_hostId';
+      final purposeOfVisitsUrl = 'http://192.168.1.100:3001/api/visitors/purpose_count/$_hostId';
       final purposeOfVisitsResponse = await http.get(Uri.parse(purposeOfVisitsUrl));
 
 
@@ -243,7 +243,7 @@ Map<String, int> _scheduledPurposeOfVisits = {
 
 
 
-      final scheduledPurposeOfVisitsUrl = 'https://viman.refex.group/api/scheduled_visitors/purpose_count/$_hostId';
+      final scheduledPurposeOfVisitsUrl = 'http://192.168.1.100:3001/api/scheduled_visitors/purpose_count/$_hostId';
       final scheduledPurposeOfVisitsResponse = await http.get(Uri.parse(scheduledPurposeOfVisitsUrl));
       print(scheduledPurposeOfVisitsUrl); // Print the URL for debugging
 
@@ -720,7 +720,7 @@ Widget _buildPieChart({required String title, required Map<String, int> data}) {
 
   Future<void> _updateAvailabilityStatus(String status) async {
     try {
-      final url = Uri.parse('https://viman.refex.group/api/hosts/$_hostId');
+      final url = Uri.parse('http://192.168.1.100:3001/api/hosts/$_hostId');
       print('API URL: $url'); // Print the API URL with host ID
       final response = await http.put(
         url,

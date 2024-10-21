@@ -79,8 +79,8 @@ class _AdminCreateScheduledAppointmentsState extends State<AdminCreateScheduledA
 
 
   Future<void> _fetchHostId() async {
-  final originalUrl = 'https://viman.refex.group/api/host_name/${widget.userEmail}';
-  final fallbackUrl = 'https://viman.refex.group/api/host_name/frontdesk@refex.co.in';
+  final originalUrl = 'http://192.168.1.100:3001/api/host_name/${widget.userEmail}';
+  final fallbackUrl = 'http://192.168.1.100:3001/api/host_name/frontdesk@refex.co.in';
 
   // Print the original fetching URL
   print('Fetching URL: $originalUrl');
@@ -118,7 +118,7 @@ class _AdminCreateScheduledAppointmentsState extends State<AdminCreateScheduledA
 
 
   Future<void> _fetchHosts() async {
-    final url = 'https://viman.refex.group/api/gethost/dropdown';
+    final url = 'http://192.168.1.100:3001/api/gethost/dropdown';
    
     try {
       final response = await http.get(Uri.parse(url));
@@ -200,7 +200,7 @@ void _submitVisitorDetails() async {
 
 
   // Prepare data to send to API for insertion
-  String apiUrl = 'https://viman.refex.group/api/sv_masters';
+  String apiUrl = 'http://192.168.1.100:3001/api/sv_masters';
 
 
 
@@ -246,7 +246,7 @@ void _submitVisitorDetails() async {
 
 
 
-   String fetchUrl = 'https://viman.refex.group/api/sv_masters/token/$token';
+   String fetchUrl = 'http://192.168.1.100:3001/api/sv_masters/token/$token';
 
 
 
@@ -300,7 +300,7 @@ void _submitVisitorDetails() async {
 
 
 
-    String fetchUrl = 'https://viman.refex.group/api/sv_masters/token/$token';
+    String fetchUrl = 'http://192.168.1.100:3001/api/sv_masters/token/$token';
 
 
 
@@ -365,7 +365,7 @@ void _saveAppointment(BuildContext context) async {
 
 
     // Prepare data to send to API
-    String apiUrl = 'https://viman.refex.group/api/create/scheduledvisitors';
+    String apiUrl = 'http://192.168.1.100:3001/api/create/scheduledvisitors';
 
 
     // Construct appointment data

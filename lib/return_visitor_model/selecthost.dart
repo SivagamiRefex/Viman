@@ -49,7 +49,7 @@ fetchData();
 }
 
 Future<void> fetchData() async {
-final response = await http.get(Uri.parse('https://viman.refex.group/api/hosts'));
+final response = await http.get(Uri.parse('http://192.168.1.100:3001/api/hosts'));
 
 if (response.statusCode == 200) {
   List<dynamic> data = json.decode(response.body)['results'];
@@ -134,43 +134,50 @@ await showDialog(
     ],
   ),
 );
+
 }
 
 Future<void> insertVisitor(int hostId, String hostEmail, String purposeOfVisit) async {
-String currentDate = DateFormat('yyyy-MM-dd').format(DateTime.now());
+  String currentDate = DateFormat('yyyy-MM-dd').format(DateTime.now());
 
-int randomToken = _generateRandomToken();
-final response = await http.post(
-  Uri.parse('https://viman.refex.group/api/visitors'),
-  body: {
-    'host_id': hostId.toString(),
-    'visitor_id': widget.visitorId.toString(),
-    'is_approved': '1',
-    'token': randomToken.toString(),
-    'host_reject': '0',
-    'check_in': DateTime.now().toLocal().toString().split('.')[0],
-    'date': currentDate,
-    'purpose_of_visit': purposeOfVisit,
-  },
-);
+  String visitorProcessStart = DateFormat('HH:mm').format(DateTime.now());
+  int randomToken = _generateRandomToken();
+  final response = await http.post(
+    Uri.parse('http://192.168.1.100:3001/api/visitors'),
+    body: {
+      'host_id': hostId.toString(),
+      'visitor_id': widget.visitorId.toString(),
+      'is_approved': '1',
+      'token': randomToken.toString(),
+      'host_reject': '0',
+      'check_in': DateTime.now().toLocal().toString().split('.')[0],
+      'date': currentDate,
+      'purpose_of_visit': purposeOfVisit,
+      'visitor_process_start': visitorProcessStart,
 
+
+    },
+  );
 if (response.statusCode == 200) {
   print('Visitor inserted successfully.');
   Navigator.of(context).push(MaterialPageRoute(
-    builder: (context) => NDAFormPage(phone: widget.phone),
+    builder: (context) => NDAFormPage(phone: widget.phone, token: randomToken,),
   ));
 } else {
   print('Failed to insert visitor.');
   Navigator.of(context).push(MaterialPageRoute(
-    builder: (context) => NDAFormPage(phone: widget.phone),
+    builder: (context) => NDAFormPage(phone: widget.phone, token:randomToken,),
   ));
 }
 }
+
+
 
    int _generateRandomToken() {
     final random = Random();
     return random.nextInt(900000) + 100000; // Generates a 6-digit random number
   }
+
 @override
 Widget build(BuildContext context) {
 final isLargeScreen = MediaQuery.of(context).size.width > 600;

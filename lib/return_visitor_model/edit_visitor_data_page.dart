@@ -36,7 +36,7 @@ class _EditVisitorDataPageState extends State<EditVisitorDataPage> {
   }
 
   Future<void> _updateVisitorData() async {
-    final url = Uri.parse('https://viman.refex.group/api/visitors_master/updateByPhone/${widget.visitorData['phone']}');
+    final url = Uri.parse('http://192.168.1.100:3001/api/visitors_master/updateByPhone/${widget.visitorData['phone']}');
     final updatedData = {
       'name': _nameController.text,
       'email': _emailController.text,

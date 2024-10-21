@@ -48,9 +48,9 @@ class _VisitorLogPageState extends State<VisitorLogPage> {
 
   Future<void> fetchVisitorLogs() async {
   final walkinUrl =
-      'https://viman.refex.group/api/visitors/host/${widget.hostId}';
+      'http://192.168.1.100:3001/api/visitors/host/${widget.hostId}';
   final scheduledUrl =
-      'https://viman.refex.group/api/scheduledvisitors/host/${widget.hostId}';
+      'http://192.168.1.100:3001/api/scheduledvisitors/host/${widget.hostId}';
 
   print('Fetching Walkin data from URL: $walkinUrl');
   print('Fetching Scheduled data from URL: $scheduledUrl');

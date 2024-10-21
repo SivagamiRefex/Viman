@@ -4,12 +4,13 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:fluttertoast/fluttertoast.dart';
 import '../saftyvideo/ThankYouPage.dart';
+import 'package:intl/intl.dart'; // Import this package for date formatting
 
 class NDAFormPage extends StatefulWidget {
-  final String phoneNumber
-  ;
+  final String phoneNumber;
+  final int token;
 
-  NDAFormPage({required this.phoneNumber});
+  NDAFormPage({required this.phoneNumber, required this.token});
 
   @override
   _NDAFormPageState createState() => _NDAFormPageState();
@@ -33,7 +34,7 @@ class _NDAFormPageState extends State<NDAFormPage> {
   }
 
   Future<void> _fetchTerms() async {
-    final response = await http.get(Uri.parse('https://viman.refex.group/api/terms'));
+    final response = await http.get(Uri.parse('http://192.168.1.100:3001/api/terms'));
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
       setState(() {
@@ -56,7 +57,7 @@ class _NDAFormPageState extends State<NDAFormPage> {
       final signatureBytes = await _signatureController.toPngBytes();
       final signatureBase64 = base64Encode(signatureBytes!);
       final response = await http.put(
-        Uri.parse('https://viman.refex.group/api/visitors_master/updateByPhone/${widget.phoneNumber}'),
+        Uri.parse('http://192.168.1.100:3001/api/visitors_master/updateByPhone/${widget.phoneNumber}'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({
           'is_nda_accepted': 1,
@@ -65,7 +66,10 @@ class _NDAFormPageState extends State<NDAFormPage> {
       );
 
       if (response.statusCode == 200) {
-                Navigator.pushReplacement(
+        // Call the update process method
+        await _updateProcess();
+        
+        Navigator.pushReplacement(
           context,
           MaterialPageRoute(builder: (context) => ThankYouPage()),
         );
@@ -78,6 +82,27 @@ class _NDAFormPageState extends State<NDAFormPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Please accept the terms and provide your signature.')),
       );
+    }
+  }
+
+  Future<void> _updateProcess() async {
+    // Get the current time in HH:mm format
+    String currentTime = DateFormat('HH:mm').format(DateTime.now());
+
+    // Prepare the data to be sent
+    final response = await http.put(
+      Uri.parse('http://192.168.1.100:3001/api/visitors/update-process/${widget.token}'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({
+        'visitor_process_end': currentTime,
+        'admin_process_start': currentTime,
+      }),
+    );
+
+    if (response.statusCode == 200) {
+      print('Process updated successfully');
+    } else {
+      print('Failed to update process: ${response.statusCode}');
     }
   }
 

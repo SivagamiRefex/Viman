@@ -25,7 +25,7 @@ class _AppointmentListPageState extends State<AppointmentListPage> {
 
   Future<void> _fetchAppointments() async {
     final response = await http.get(Uri.parse(
-        'https://viman.refex.group/api/Scheduled_visitors_listview_createdbyadmin'));
+        'http://192.168.1.100:3001/api/Scheduled_visitors_listview_createdbyadmin'));
 
 
     if (response.statusCode == 200) {
@@ -180,7 +180,7 @@ class _AppointmentListPageState extends State<AppointmentListPage> {
 
   void _cancelAppointment(String id, String reason) async {
     final response = await http.put(
-      Uri.parse('https://viman.refex.group/api/scheduled-visitors/update-cancel-after-send-invite/$id'),
+      Uri.parse('http://192.168.1.100:3001/api/scheduled-visitors/update-cancel-after-send-invite/$id'),
       headers: {"Content-Type": "application/json"},
       body: jsonEncode({
         "cancel_after_send_invite": 1,

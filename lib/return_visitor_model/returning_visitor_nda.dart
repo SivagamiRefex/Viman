@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:signature/signature.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
@@ -6,10 +7,11 @@ import 'package:fluttertoast/fluttertoast.dart';
 import '../saftyvideo/ThankYouPage.dart';
 
 class NDAFormPage extends StatefulWidget {
-  final String phone
-  ;
+  final String phone;
+  final int token;
 
-  NDAFormPage({required this.phone});
+
+  NDAFormPage({required this.phone, required this.token});
 
   @override
   _NDAFormPageState createState() => _NDAFormPageState();
@@ -33,7 +35,7 @@ class _NDAFormPageState extends State<NDAFormPage> {
   }
 
   Future<void> _fetchTerms() async {
-    final response = await http.get(Uri.parse('https://viman.refex.group/api/terms'));
+    final response = await http.get(Uri.parse('http://192.168.1.100:3001/api/terms'));
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
       setState(() {
@@ -51,35 +53,57 @@ class _NDAFormPageState extends State<NDAFormPage> {
     super.dispose();
   }
 
-  Future<void> _submitForm() async {
-    if (_termsAccepted && !_signatureController.isEmpty) {
-      final signatureBytes = await _signatureController.toPngBytes();
-      final signatureBase64 = base64Encode(signatureBytes!);
-      final response = await http.put(
-        Uri.parse('https://viman.refex.group/api/visitors_master/updateByPhone/${widget.phone}'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'is_nda_accepted': 1,
-          'e_signature': signatureBase64,
-        }),
-      );
+Future<void> _submitForm() async {
+  if (_termsAccepted && !_signatureController.isEmpty) {
+    final signatureBytes = await _signatureController.toPngBytes();
+    final signatureBase64 = base64Encode(signatureBytes!);
+    final response = await http.put(
+      Uri.parse('http://192.168.1.100:3001/api/visitors_master/updateByPhone/${widget.phone}'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({
+        'is_nda_accepted': 1,
+        'e_signature': signatureBase64,
+      }),
+    );
 
-      if (response.statusCode == 200) {
-                Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => ThankYouPage()),
-        );
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to submit NDA form')),
-        );
-      }
+    if (response.statusCode == 200) {
+      // After successfully submitting the NDA form, update process times
+      await _updateProcessTimes(widget.token); // Call the update method
+      
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => ThankYouPage()),
+      );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Please accept the terms and provide your signature.')),
+        SnackBar(content: Text('Failed to submit NDA form')),
       );
     }
+  } else {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Please accept the terms and provide your signature.')),
+    );
   }
+}
+
+Future<void> _updateProcessTimes(int token) async {
+  String currentTime = DateFormat('HH:mm').format(DateTime.now());
+
+  final response = await http.put(
+    Uri.parse('http://192.168.1.100:3001/api/visitors/update-process/$token'),
+    headers: {'Content-Type': 'application/json'},
+    body: jsonEncode({
+      'visitor_process_end': currentTime,
+      'admin_process_start': currentTime,
+    }),
+  );
+
+  if (response.statusCode == 200) {
+    print('Process times updated successfully');
+  } else {
+    print('Failed to update process times: ${response.statusCode}');
+  }
+}
 
   void _showToast(String message) {
     Fluttertoast.showToast(
@@ -94,7 +118,7 @@ class _NDAFormPageState extends State<NDAFormPage> {
 
   @override
   Widget build(BuildContext context) {
-    print('Phone in NDA: ${widget.phone}'); // Print email in terminal
+    print('Phone in NDA: ${widget.phone} and token ${widget.token}'); // Print email in terminal
     return Scaffold(
       appBar: AppBar(
         title: Text('NDA Form'),

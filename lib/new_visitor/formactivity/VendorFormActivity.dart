@@ -13,9 +13,11 @@ import 'package:image/image.dart' as img;
 
 class VendorFormActivity extends StatefulWidget {
   final String phoneNumber;
+  final int token;
 
 
-  VendorFormActivity({required this.phoneNumber});
+
+  VendorFormActivity({required this.phoneNumber,required this.token});
 
 
   @override
@@ -53,73 +55,72 @@ class _VendorFormActivityState extends State<VendorFormActivity> {
   }
 
 
-// enble this to make the camer work for mobil pav
+// enable this command to make the camera work for mobile phone
 
-Future<void> _initializeCamera() async {
-    setState(() {
-      _isLoading = true;
-    });
+// Future<void> _initializeCamera() async {
+//     setState(() {
+//       _isLoading = true;
+//     });
 
-    final cameras = await availableCameras();
-    final frontCamera = cameras.firstWhere((camera) => camera.lensDirection == CameraLensDirection.front);
-    _controller = CameraController(frontCamera, ResolutionPreset.high);
+//     final cameras = await availableCameras();
+//     final frontCamera = cameras.firstWhere((camera) => camera.lensDirection == CameraLensDirection.front);
+//     _controller = CameraController(frontCamera, ResolutionPreset.high);
 
-    try {
-      await _controller!.initialize();
+//     try {
+//       await _controller!.initialize();
 
-      if (MediaQuery.of(context).size.shortestSide >= 600) {
-//tab screen
-        await _controller!.lockCaptureOrientation(DeviceOrientation.portraitDown);
-      } else {
-//mobile screen //LandscapeRight left //Portrait Up Down
-        await _controller!.lockCaptureOrientation(DeviceOrientation.portraitUp);
-      }
+//       if (MediaQuery.of(context).size.shortestSide >= 600) {
+// //tab screen
+//         await _controller!.lockCaptureOrientation(DeviceOrientation.portraitDown);
+//       } else {
+// //mobile screen //LandscapeRight left //Portrait Up Down
+//         await _controller!.lockCaptureOrientation(DeviceOrientation.portraitUp);
+//       }
 
-      setState(() {
-        _isCameraOpen = true;
-      });
-    } catch (e) {
-      print('Error initializing camera: $e');
-    }
+//       setState(() {
+//         _isCameraOpen = true;
+//       });
+//     } catch (e) {
+//       print('Error initializing camera: $e');
+//     }
 
-    setState(() {
-      _isLoading = false;
-    });
-  }
-
+//     setState(() {
+//       _isLoading = false;
+//     });
+//   }
 
 
 // enable this of make the camera postion correct in the browser
 
-// Future<void> _initializeCamera() async {
-//   setState(() {
-//     _isLoading = true;
-//   });
+Future<void> _initializeCamera() async {
+  setState(() {
+    _isLoading = true;
+  });
 
 
-//   final cameras = await availableCameras();
-//   final frontCamera = cameras.firstWhere((camera) => camera.lensDirection == CameraLensDirection.front);
-//   _controller = CameraController(frontCamera, ResolutionPreset.high);
-//   try {
-//     await _controller!.initialize();
-//     if (defaultTargetPlatform == TargetPlatform.android) {
-//       // Apply rotation transformation only for Android tablets
-//       if (MediaQuery.of(context).size.shortestSide >= 600) { // Check if the device is a tablet
-//         _controller!.setZoomLevel(1); // Set zoom level to 1 to fix any zoom issues
-//       }
-//     }
-//     setState(() {
-//       _isCameraOpen = true; // Set camera open state
-//     });
-//   } catch (e) {
-//     print('Error initializing camera: $e');
-//   }
+  final cameras = await availableCameras();
+  final frontCamera = cameras.firstWhere((camera) => camera.lensDirection == CameraLensDirection.front);
+  _controller = CameraController(frontCamera, ResolutionPreset.high);
+  try {
+    await _controller!.initialize();
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      // Apply rotation transformation only for Android tablets
+      if (MediaQuery.of(context).size.shortestSide >= 600) { // Check if the device is a tablet
+        _controller!.setZoomLevel(1); // Set zoom level to 1 to fix any zoom issues
+      }
+    }
+    setState(() {
+      _isCameraOpen = true; // Set camera open state
+    });
+  } catch (e) {
+    print('Error initializing camera: $e');
+  }
 
 
-//   setState(() {
-//     _isLoading = false;
-//   });
-// }
+  setState(() {
+    _isLoading = false;
+  });
+}
 
 
   @override
@@ -128,9 +129,46 @@ Future<void> _initializeCamera() async {
     super.dispose();
   }
 
-//enable this to make the camer work for mobile paa
 
- Future<void> _takePicture() async {
+
+// enable this command to make the camera work for mobile paa
+
+//  Future<void> _takePicture() async {
+//     if (!_controller!.value.isInitialized) {
+//       print('Camera is not initialized.');
+//       return;
+//     }
+
+//     try {
+//       final XFile picture = await _controller!.takePicture();
+//       final imageBytes = await picture.readAsBytes();
+
+//       img.Image capturedImage = img.decodeImage(imageBytes)!;
+
+//       int desiredAngle = -90;
+//       capturedImage = img.copyRotate(capturedImage, angle: desiredAngle);
+
+
+//       final manipulatedImageBytes = img.encodeJpg(capturedImage);
+
+//       setState(() {
+//         _imageBytes = manipulatedImageBytes;
+//         _isCameraOpen = false; 
+//       });
+//     } catch (e) {
+//       print('Error occurred while taking picture: $e');
+//     } finally {
+//       await _controller?.dispose();
+//       setState(() {
+//         _controller = null;
+//       });
+//     }
+//   }
+
+
+// enable this to make the caputered image possiton is correct for browser
+
+  Future<void> _takePicture() async {
     if (!_controller!.value.isInitialized) {
       print('Camera is not initialized.');
       return;
@@ -142,7 +180,7 @@ Future<void> _initializeCamera() async {
 
       img.Image capturedImage = img.decodeImage(imageBytes)!;
 
-      int desiredAngle = -90;
+      int desiredAngle = 360;
       capturedImage = img.copyRotate(capturedImage, angle: desiredAngle);
 
 
@@ -163,53 +201,14 @@ Future<void> _initializeCamera() async {
   }
 
 
-// enable this to make the caputered image possiton is correct for browser
-
-  // Future<void> _takePicture() async {
-  //   if (!_controller!.value.isInitialized) {
-  //     print('Camera is not initialized.');
-  //     return;
-  //   }
-
-  //   try {
-  //     final XFile picture = await _controller!.takePicture();
-  //     final imageBytes = await picture.readAsBytes();
-
-  //     img.Image capturedImage = img.decodeImage(imageBytes)!;
-
-  //     int desiredAngle = 360;
-  //     capturedImage = img.copyRotate(capturedImage, angle: desiredAngle);
-
-
-  //     final manipulatedImageBytes = img.encodeJpg(capturedImage);
-
-  //     setState(() {
-  //       _imageBytes = manipulatedImageBytes;
-  //       _isCameraOpen = false; 
-  //     });
-  //   } catch (e) {
-  //     print('Error occurred while taking picture: $e');
-  //   } finally {
-  //     await _controller?.dispose();
-  //     setState(() {
-  //       _controller = null;
-  //     });
-  //   }
-  // }
-
-
 
   Future<void> _submitForm() async {
     if (_formKey.currentState!.validate() && _imageBytes != null) {
       setState(() {
         _isLoading = true;
       });
-
-
       // Convert image to base64
       String base64Image = base64Encode(_imageBytes!);
-
-
       // Prepare data to send to the API
       Map<String, dynamic> formData = {
         'name': _nameController.text,
@@ -222,11 +221,9 @@ Future<void> _initializeCamera() async {
             : _selectedIdProof,
         'id_proof_no': _idProofNumberController.text,
       };
-
-
       // Construct API endpoint with email
       String apiUrl =
-          'https://viman.refex.group/api/visitors_master/updateByPhone/${widget.phoneNumber}';
+          'http://192.168.1.100:3001/api/visitors_master/updateByPhone/${widget.phoneNumber}';
 
 
       try {
@@ -245,7 +242,7 @@ Future<void> _initializeCamera() async {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) => NDAFormPage(phoneNumber: widget.phoneNumber),
+              builder: (context) => NDAFormPage(phoneNumber: widget.phoneNumber, token: widget.token,),
             ),
           );
         } else {

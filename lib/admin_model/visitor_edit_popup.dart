@@ -34,8 +34,8 @@ class _VisitorEditPopupState extends State<VisitorEditPopup> {
 
     // Determine the API endpoint based on the visitor type
     String apiUrl = widget.isWalkIn
-        ? 'https://viman.refex.group/api/update/WalkinVisitor/WithFloorAccess/${widget.visitor['id']}'
-        : 'https://viman.refex.group/api/update/ScheduledVisitor/WithFloorAccess/${widget.visitor['id']}';
+        ? 'http://192.168.1.100:3001/api/update/WalkinVisitor/WithFloorAccess/${widget.visitor['id']}'
+        : 'http://192.168.1.100:3001/api/update/ScheduledVisitor/WithFloorAccess/${widget.visitor['id']}';
 
     try {
       final response = await http.put(
@@ -54,7 +54,10 @@ class _VisitorEditPopupState extends State<VisitorEditPopup> {
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(
-            builder: (context) => PrintCardPopup(visitor: widget.visitor),
+            builder: (context) => PrintCardPopup(      visitor: widget.visitor,
+      isWalkIn: widget.isWalkIn, // Pass the isWalkIn value
+      selectedIdCard: selectedIdCard,
+      ),
           ),
         );
       } else {
