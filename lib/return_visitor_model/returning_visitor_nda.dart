@@ -87,7 +87,7 @@ Future<void> _submitForm() async {
 }
 
 Future<void> _updateProcessTimes(int token) async {
-  String currentTime = DateFormat('HH:mm').format(DateTime.now());
+  String currentTime = DateFormat('HH:mm:ss').format(DateTime.now());
 
   final response = await http.put(
     Uri.parse('http://192.168.1.100:3001/api/visitors/update-process/$token'),

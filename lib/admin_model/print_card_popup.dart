@@ -144,7 +144,7 @@ Future<bool> _updateVisitorPass(BuildContext context, String base64Card) async {
       : 'http://192.168.1.100:3001/api/update/scheduledvisitors/${visitor['id']}';
 
 
-  String adminProcessEnd = DateFormat('HH:mm').format(DateTime.now());
+  String adminProcessEnd = DateFormat('HH:mm:ss').format(DateTime.now());
 
 
   Map<String, dynamic> updateData;

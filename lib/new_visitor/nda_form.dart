@@ -87,7 +87,7 @@ class _NDAFormPageState extends State<NDAFormPage> {
 
   Future<void> _updateProcess() async {
     // Get the current time in HH:mm format
-    String currentTime = DateFormat('HH:mm').format(DateTime.now());
+    String currentTime = DateFormat('HH:mm:ss').format(DateTime.now());
 
     // Prepare the data to be sent
     final response = await http.put(

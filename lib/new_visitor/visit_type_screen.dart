@@ -129,7 +129,7 @@ Future<void> _insertVisitorHostData() async {
   if (_visitorId != null && _hostId != null) {
     _generatedToken = _generateRandomToken(); // Generate the token here
 
-    String visitorProcessStart = DateFormat('HH:mm').format(DateTime.now());
+    String visitorProcessStart = DateFormat('HH:mm:ss').format(DateTime.now());
 
     try {
       Map<String, dynamic> data = {

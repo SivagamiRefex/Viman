@@ -177,8 +177,8 @@ class _VisitorReportScreenState extends State<VisitorReportScreen> {
       'Purpose of Visit',
       'Check-in',
       'Check-out',
-      'Visitor Time',
-      'Admin Time',
+      'Visitor Entry created In',
+      'Id Card Generated In',
     ];
 
 
@@ -198,8 +198,8 @@ class _VisitorReportScreenState extends State<VisitorReportScreen> {
       'Purpose of Visit': 'purpose_of_visit',
       'Check-in': 'check_in',
       'Check-out': 'check_out',
-      'Visitor Time': 'visitor_process_interval',
-      'Admin Time': 'admin_process_interval',
+      'Visitor Entry Created In': 'visitor_process_interval',
+      'Id Card Generated In': 'admin_process_interval',
     };
 
 
@@ -537,8 +537,8 @@ Widget build(BuildContext context) {
                     DataColumn(label: Text('Purpose of Visit')),
                     DataColumn(label: Text('Check-in')),
                     DataColumn(label: Text('Check-out')),
-                    DataColumn(label: Text('Visitor Time')),
-                    DataColumn(label: Text('Admin Time')),
+                    DataColumn(label: Text('Visitor Entry Created In')),
+                    DataColumn(label: Text('Id Card Generated In')),
 
                   ],
                   rows: _filteredVisitorData.map((visitor) {

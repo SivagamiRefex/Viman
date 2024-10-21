@@ -140,7 +140,7 @@ await showDialog(
 Future<void> insertVisitor(int hostId, String hostEmail, String purposeOfVisit) async {
   String currentDate = DateFormat('yyyy-MM-dd').format(DateTime.now());
 
-  String visitorProcessStart = DateFormat('HH:mm').format(DateTime.now());
+  String visitorProcessStart = DateFormat('HH:mm:ss').format(DateTime.now());
   int randomToken = _generateRandomToken();
   final response = await http.post(
     Uri.parse('http://192.168.1.100:3001/api/visitors'),
