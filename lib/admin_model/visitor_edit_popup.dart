@@ -34,8 +34,8 @@ class _VisitorEditPopupState extends State<VisitorEditPopup> {
 
     // Determine the API endpoint based on the visitor type
     String apiUrl = widget.isWalkIn
-        ? 'http://192.168.1.100:3001/api/update/WalkinVisitor/WithFloorAccess/${widget.visitor['id']}'
-        : 'http://192.168.1.100:3001/api/update/ScheduledVisitor/WithFloorAccess/${widget.visitor['id']}';
+        ? 'https://viman.refex.group/api/update/WalkinVisitor/WithFloorAccess/${widget.visitor['id']}'
+        : 'https://viman.refex.group/api/update/ScheduledVisitor/WithFloorAccess/${widget.visitor['id']}';
 
     try {
       final response = await http.put(

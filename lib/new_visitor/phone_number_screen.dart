@@ -36,7 +36,7 @@ class _VisitorPhoneNumberScreenState extends State<VisitorPhoneNumberScreen> {
   // Function to check if the phone number already exists in the database
   Future<bool> _isPhoneNumberExists(String phoneNumber) async {
     final response = await http.get(
-      Uri.parse('http://192.168.1.100:3001/api/getIdbyphone/$phoneNumber'),
+      Uri.parse('https://viman.refex.group/api/getIdbyphone/$phoneNumber'),
     );
 
     if (response.statusCode == 200) {
@@ -104,7 +104,7 @@ class _VisitorPhoneNumberScreenState extends State<VisitorPhoneNumberScreen> {
   // Function to save phone number and OTP to the database
   Future<void> _savePhoneNumberAndOtp(String phoneNumber, String otp) async {
     final response = await http.post(
-      Uri.parse('http://192.168.1.100:3001/api/createVisitorForSMSOTP'),
+      Uri.parse('https://viman.refex.group/api/createVisitorForSMSOTP'),
       headers: <String, String>{
         'Content-Type': 'application/json; charset=UTF-8',
       },

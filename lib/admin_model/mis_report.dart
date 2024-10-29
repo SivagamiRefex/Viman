@@ -63,9 +63,9 @@ class _VisitorReportScreenState extends State<VisitorReportScreen> {
 
 
     final scheduledVisitorsUrl =
-        'http://192.168.1.100:3001/api/get/Scheduled-visitorslist/MIS?page=$page&limit=20';
+        'https://viman.refex.group/api/get/Scheduled-visitorslist/MIS?page=$page&limit=20';
     final walkinVisitorsUrl =
-        'http://192.168.1.100:3001/api/get/Walkin-visitorslist/forMIS?page=$page&limit=20';
+        'https://viman.refex.group/api/get/Walkin-visitorslist/forMIS?page=$page&limit=20';
 
 
     try {

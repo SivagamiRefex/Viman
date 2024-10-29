@@ -140,8 +140,8 @@ Future<bool> _updateVisitorPass(BuildContext context, String base64Card) async {
 
   // Determine the correct API URL based on the visitor type (walk-in or scheduled)
   String apiUrl = isWalkIn
-      ? 'http://192.168.1.100:3001/api/update/visitors/${visitor['id']}'
-      : 'http://192.168.1.100:3001/api/update/scheduledvisitors/${visitor['id']}';
+      ? 'https://viman.refex.group/api/update/visitors/${visitor['id']}'
+      : 'https://viman.refex.group/api/update/scheduledvisitors/${visitor['id']}';
 
 
   String adminProcessEnd = DateFormat('HH:mm:ss').format(DateTime.now());

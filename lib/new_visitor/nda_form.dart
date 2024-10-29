@@ -34,7 +34,7 @@ class _NDAFormPageState extends State<NDAFormPage> {
   }
 
   Future<void> _fetchTerms() async {
-    final response = await http.get(Uri.parse('http://192.168.1.100:3001/api/terms'));
+    final response = await http.get(Uri.parse('https://viman.refex.group/api/terms'));
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
       setState(() {
@@ -57,7 +57,7 @@ class _NDAFormPageState extends State<NDAFormPage> {
       final signatureBytes = await _signatureController.toPngBytes();
       final signatureBase64 = base64Encode(signatureBytes!);
       final response = await http.put(
-        Uri.parse('http://192.168.1.100:3001/api/visitors_master/updateByPhone/${widget.phoneNumber}'),
+        Uri.parse('https://viman.refex.group/api/visitors_master/updateByPhone/${widget.phoneNumber}'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({
           'is_nda_accepted': 1,
@@ -91,7 +91,7 @@ class _NDAFormPageState extends State<NDAFormPage> {
 
     // Prepare the data to be sent
     final response = await http.put(
-      Uri.parse('http://192.168.1.100:3001/api/visitors/update-process/${widget.token}'),
+      Uri.parse('https://viman.refex.group/api/visitors/update-process/${widget.token}'),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({
         'visitor_process_end': currentTime,
