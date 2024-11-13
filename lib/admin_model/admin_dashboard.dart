@@ -15,10 +15,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 
 
+
+
+
 class AdminDashboard extends StatefulWidget {
 
 
+
+
 final String userEmail;
+
+
 
 
   AdminDashboard({required this.userEmail});
@@ -28,6 +35,8 @@ final String userEmail;
 }
 
 
+
+
 class _AdminDashboardState extends State<AdminDashboard> {
   int checkedInVisitors = 0;
   int totalVisitors = 0;
@@ -35,9 +44,13 @@ class _AdminDashboardState extends State<AdminDashboard> {
   int invitedVisitors = 0;
 
 
+
+
   List<Map<String, dynamic>> justCheckedInVisitors = [];
   List<Map<String, dynamic>> justCheckedOutVisitors = [];
   List<Map<String, dynamic>> scheduledVisitors = [];
+
+
 
 
   @override
@@ -49,6 +62,8 @@ class _AdminDashboardState extends State<AdminDashboard> {
   }
 
 
+
+
   Future<void> fetchData() async {
     try {
       int walkInCheckinCount =
@@ -57,10 +72,14 @@ class _AdminDashboardState extends State<AdminDashboard> {
           await fetchCount('https://viman.refex.group/api/scheduled_visitors/checkin_count');
 
 
+
+
       int walkInCheckoutCount =
           await fetchCount('https://viman.refex.group/api/walkin_visitors/checkout_count');
       int scheduledCheckoutCount =
           await fetchCount('https://viman.refex.group/api/scheduled_visitors/checkout_count');
+
+
 
 
       setState(() {
@@ -73,6 +92,8 @@ class _AdminDashboardState extends State<AdminDashboard> {
       print('Error fetching data: $e');
     }
   }
+
+
 
 
   Future<int> fetchCount(String url) async {
@@ -90,6 +111,12 @@ class _AdminDashboardState extends State<AdminDashboard> {
 
 
 
+
+
+
+
+
+
   Future<void> fetchVisitorData() async {
     try {
       List<Map<String, dynamic>> walkInCheckin = await fetchVisitors(
@@ -98,14 +125,20 @@ class _AdminDashboardState extends State<AdminDashboard> {
           'https://viman.refex.group/api/scheduled_visitors/today_approved/Checkin', 'Invited');
 
 
+
+
       List<Map<String, dynamic>> walkInCheckout = await fetchVisitors(
           'https://viman.refex.group/api/visitors/today_approved_walkin/Checkout', 'Walk-In');
       List<Map<String, dynamic>> invitedCheckout = await fetchVisitors(
           'https://viman.refex.group/api/scheduled_visitors/today_approved/Checkout', 'Invited');
 
 
+
+
       List<Map<String, dynamic>> scheduled = await fetchVisitors(
           'https://viman.refex.group/api/scheduled_visitors/approved/appointmentdate', 'Scheduled');
+
+
 
 
       setState(() {
@@ -117,6 +150,8 @@ class _AdminDashboardState extends State<AdminDashboard> {
       print('Error fetching visitor data: $e');
     }
   }
+
+
 
 
   Future<List<Map<String, dynamic>>> fetchVisitors(String url, String tag) async {
@@ -137,6 +172,8 @@ class _AdminDashboardState extends State<AdminDashboard> {
   }
 
 
+
+
   Uint8List? decodeBase64(String? base64String) {
     if (base64String == null) return null;
     base64String = base64String.split(',').last;
@@ -144,8 +181,10 @@ class _AdminDashboardState extends State<AdminDashboard> {
   }
 String formatDateTime(String? dateTimeString) {
   if (dateTimeString == null || dateTimeString.isEmpty) {
-    return ''; // Return empty string or some default value if dateTimeString is null or empty
+    return '';
   }
+
+
 
 
   try {
@@ -156,6 +195,10 @@ String formatDateTime(String? dateTimeString) {
     return ''; // Return empty string or handle the error case appropriately
   }
 }
+
+
+
+
 
 
 
@@ -172,6 +215,8 @@ String formatDateTime(String? dateTimeString) {
   }
 
 
+
+
   Color getTagColor(String tag) {
     switch (tag) {
       case 'Walk-In':
@@ -182,6 +227,10 @@ String formatDateTime(String? dateTimeString) {
         return Colors.grey; // Default color if tag doesn't match expected values
     }
   }
+
+
+
+
 
 
 
@@ -282,6 +331,7 @@ Widget build(BuildContext context) {
             },
           ),
 
+
                     ListTile(
             leading: Icon(Icons.event), // Add icon for accessibility
             title: Text('Upcoming Appoinments'),
@@ -310,6 +360,7 @@ Widget build(BuildContext context) {
       child: LayoutBuilder(
         builder: (context, constraints) {
           bool isMobile = constraints.maxWidth < 600;
+
 
 return Column(
   crossAxisAlignment: CrossAxisAlignment.start,
@@ -344,11 +395,30 @@ return Column(
             _buildStatisticCard('Invited Visitors', '$invitedVisitors', Icons.mail, Colors.cyan, double.infinity),
             SizedBox(height: 20),
             Container(
-              height: 300, // Set a fixed height
-              width: double.infinity, // Set width to fill the container
+              height: 300,
+              width: double.infinity,
               child: SingleChildScrollView(
                 scrollDirection: Axis.vertical,
-                child: _buildVisitorsTable('Just Checked-in', justCheckedInVisitors, Colors.blue[50]!),
+child: _buildVisitorsTable(
+  'Just Checked-in',
+  justCheckedInVisitors,
+  Colors.blue[50]!,
+  ['Photo', 'Name', 'Check-in Time', 'Tag'],
+),
+              ),
+            ),
+            SizedBox(height: 16),
+            Container(
+              height: 300,
+              width: double.infinity,
+              child: SingleChildScrollView(
+                scrollDirection: Axis.vertical,
+child: _buildVisitorsTable(
+  'Just Checked-out',
+  justCheckedOutVisitors,
+  Colors.orange[50]!,
+  ['Photo', 'Name', 'Check-out Time', 'Tag'],
+),
               ),
             ),
             SizedBox(height: 16),
@@ -357,16 +427,12 @@ return Column(
               width: double.infinity, // Set width to fill the container
               child: SingleChildScrollView(
                 scrollDirection: Axis.vertical,
-                child: _buildVisitorsTable('Just Checked-out', justCheckedOutVisitors, Colors.orange[50]!),
-              ),
-            ),
-            SizedBox(height: 16),
-            Container(
-              height: 300, // Set a fixed height
-              width: double.infinity, // Set width to fill the container
-              child: SingleChildScrollView(
-                scrollDirection: Axis.vertical,
-                child: _buildVisitorsTable('Scheduled Visitors', scheduledVisitors, Colors.cyan[50]!),
+child: _buildVisitorsTable(
+  'Scheduled Visitors',
+  scheduledVisitors,
+  Colors.cyan[50]!,
+  ['Photo', 'Name', 'Scheduled Time', 'Tag'],
+),
               ),
             ),
           ],
@@ -402,7 +468,12 @@ return Column(
                       width: double.infinity, // Set width to fill the container
                       child: SingleChildScrollView(
                         scrollDirection: Axis.vertical,
-                        child: _buildVisitorsTable('Just Checked-in', justCheckedInVisitors, Colors.blue[50]!),
+child: _buildVisitorsTable(
+  'Just Checked-in',
+  justCheckedInVisitors,
+  Colors.blue[50]!,
+  ['Photo', 'Name', 'Check-in Time', 'Tag'],
+),
                       ),
                     ),
                   ),
@@ -413,7 +484,12 @@ return Column(
                       width: double.infinity, // Set width to fill the container
                       child: SingleChildScrollView(
                         scrollDirection: Axis.vertical,
-                        child: _buildVisitorsTable('Just Checked-out', justCheckedOutVisitors, Colors.orange[50]!),
+child: _buildVisitorsTable(
+  'Just Checked-out',
+  justCheckedOutVisitors,
+  Colors.orange[50]!,
+  ['Photo', 'Name', 'Check-out Time', 'Tag'],
+),
                       ),
                     ),
                   ),
@@ -424,7 +500,12 @@ return Column(
                       width: double.infinity, // Set width to fill the container
                       child: SingleChildScrollView(
                         scrollDirection: Axis.vertical,
-                        child: _buildVisitorsTable('Scheduled Visitors', scheduledVisitors, Colors.cyan[50]!),
+                       child: _buildVisitorsTable(
+  'Scheduled Visitors',
+  scheduledVisitors,
+  Colors.cyan[50]!,
+  ['Photo', 'Name', 'Scheduled Time', 'Tag'],
+),
                       ),
                     ),
                   ),
@@ -437,11 +518,14 @@ return Column(
   ],
 );
 
+
         },
       ),
     ),
   );
 }
+
+
 
 
 Widget _buildStatisticCard(String title, String count, IconData icon, Color color, double width) {
@@ -474,7 +558,12 @@ Widget _buildStatisticCard(String title, String count, IconData icon, Color colo
 }
 
 
-Widget _buildVisitorsTable(String title, List<Map<String, dynamic>> visitors, Color color) {
+Widget _buildVisitorsTable(
+  String title,
+  List<Map<String, dynamic>> visitors,
+  Color color,
+  List<String> columnHeaders
+) {
   return Card(
     elevation: 2,
     child: Column(
@@ -498,12 +587,7 @@ Widget _buildVisitorsTable(String title, List<Map<String, dynamic>> visitors, Co
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: DataTable(
-            columns: [
-              DataColumn(label: Text('Photo')),
-              DataColumn(label: Text('Name')),
-              DataColumn(label: Text('Time')),
-              DataColumn(label: Text('Tag')),
-            ],
+            columns: columnHeaders.map((header) => DataColumn(label: Text(header))).toList(),
             rows: visitors.isNotEmpty
                 ? visitors.map((visitor) {
                     Uint8List? photo = decodeBase64(visitor['photo']);
@@ -512,7 +596,9 @@ Widget _buildVisitorsTable(String title, List<Map<String, dynamic>> visitors, Co
                         DataCell(
                           CircleAvatar(
                             radius: 20,
-                            backgroundImage: photo != null ? MemoryImage(photo) : AssetImage('assets/default_profile.png') as ImageProvider,
+                            backgroundImage: photo != null
+                                ? MemoryImage(photo)
+                                : AssetImage('assets/default_profile.png') as ImageProvider,
                           ),
                         ),
                         DataCell(Text(visitor['name'] ?? 'Unknown')),
@@ -542,6 +628,8 @@ Widget _buildVisitorsTable(String title, List<Map<String, dynamic>> visitors, Co
 }
 
 
+
+
 void _showLogoutConfirmationDialog(BuildContext context) {
   showDialog(
     context: context,
@@ -559,12 +647,12 @@ void _showLogoutConfirmationDialog(BuildContext context) {
           TextButton(
             onPressed: () async {
               Navigator.of(context).pop(); // Dismiss the dialog
-              
+             
               // Clear authentication token and user type from SharedPreferences
               SharedPreferences prefs = await SharedPreferences.getInstance();
               await prefs.remove('auth_token');
               await prefs.remove('user_type');
-              
+             
               // Redirect to LoginScreen
               Navigator.pushAndRemoveUntil(
                 context,
@@ -579,3 +667,5 @@ void _showLogoutConfirmationDialog(BuildContext context) {
     },
   );
 }
+
+

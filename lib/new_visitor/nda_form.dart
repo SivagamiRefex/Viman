@@ -6,15 +6,19 @@ import 'package:fluttertoast/fluttertoast.dart';
 import '../saftyvideo/ThankYouPage.dart';
 import 'package:intl/intl.dart'; // Import this package for date formatting
 
+
 class NDAFormPage extends StatefulWidget {
   final String phoneNumber;
   final int token;
 
+
   NDAFormPage({required this.phoneNumber, required this.token});
+
 
   @override
   _NDAFormPageState createState() => _NDAFormPageState();
 }
+
 
 class _NDAFormPageState extends State<NDAFormPage> {
   final SignatureController _signatureController = SignatureController(
@@ -23,15 +27,18 @@ class _NDAFormPageState extends State<NDAFormPage> {
     exportBackgroundColor: Colors.white,
   );
 
+
   bool _termsAccepted = false;
   String _termsTitle = '';
   String _termsBody = '';
+
 
   @override
   void initState() {
     super.initState();
     _fetchTerms();
   }
+
 
   Future<void> _fetchTerms() async {
     final response = await http.get(Uri.parse('https://viman.refex.group/api/terms'));
@@ -46,11 +53,13 @@ class _NDAFormPageState extends State<NDAFormPage> {
     }
   }
 
+
   @override
   void dispose() {
     _signatureController.dispose();
     super.dispose();
   }
+
 
   Future<void> _submitForm() async {
     if (_termsAccepted && !_signatureController.isEmpty) {
@@ -65,10 +74,10 @@ class _NDAFormPageState extends State<NDAFormPage> {
         }),
       );
 
+
       if (response.statusCode == 200) {
-        // Call the update process method
         await _updateProcess();
-        
+       
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(builder: (context) => ThankYouPage()),
@@ -85,9 +94,11 @@ class _NDAFormPageState extends State<NDAFormPage> {
     }
   }
 
+
   Future<void> _updateProcess() async {
     // Get the current time in HH:mm format
     String currentTime = DateFormat('HH:mm:ss').format(DateTime.now());
+
 
     // Prepare the data to be sent
     final response = await http.put(
@@ -99,12 +110,14 @@ class _NDAFormPageState extends State<NDAFormPage> {
       }),
     );
 
+
     if (response.statusCode == 200) {
       print('Process updated successfully');
     } else {
       print('Failed to update process: ${response.statusCode}');
     }
   }
+
 
   void _showToast(String message) {
     Fluttertoast.showToast(
@@ -117,10 +130,15 @@ class _NDAFormPageState extends State<NDAFormPage> {
     );
   }
 
+
   @override
   Widget build(BuildContext context) {
-    print('Phonenumber in NDA: ${widget.phoneNumber}'); // Print email in terminal
-    return Scaffold(
+    print('Phonenumber in NDA: ${widget.phoneNumber}');
+     return WillPopScope(
+    onWillPop: () async {
+      return false;
+    },
+    child: Scaffold(
       appBar: AppBar(
         title: Text('NDA Form'),
         backgroundColor: Colors.teal,
@@ -198,6 +216,11 @@ class _NDAFormPageState extends State<NDAFormPage> {
           ],
         ),
       ),
+    ),
     );
   }
+
+
+
+
 }

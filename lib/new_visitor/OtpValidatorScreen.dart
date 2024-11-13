@@ -41,10 +41,14 @@ class _OtpValidatorScreenState extends State<OtpValidatorScreen> {
           print('Token entered by user: $otp');
 
           if (otp == token) {
+            // Pass both phoneNumber and token to VisitTypeScreen
             Navigator.pushReplacement(
               context,
               MaterialPageRoute(
-                builder: (context) => VisitTypeScreen(phoneNumber: widget.phoneNumber),
+                builder: (context) => VisitTypeScreen(
+                  phoneNumber: widget.phoneNumber,
+                  // Include the token here
+                ),
               ),
             );
           } else {
