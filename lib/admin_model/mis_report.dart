@@ -155,158 +155,120 @@ class _VisitorReportScreenState extends State<VisitorReportScreen> {
     }
   }
 
+Future<void> _downloadExcel() async {
+  final xlsio.Workbook workbook = xlsio.Workbook();
+  final xlsio.Worksheet sheet = workbook.worksheets[0];
 
-  Future<void> _downloadExcel() async {
-    final xlsio.Workbook workbook = xlsio.Workbook();
-    final xlsio.Worksheet sheet = workbook.worksheets[0];
+  // Define headers and their corresponding keys
+  final List<String> headers = [
+    'Date',
+    'Visitor Name',
+    'Visitor Email',
+    'Visitor Phone',
+    'Company Name',
+    'Company Location',
+    'Host Name',
+    'Host Email',
+    'Department',
+    'Office Name',
+    'Floor',
+    'Visitor Card No',
+    'Purpose of Visit',
+    'Check-in',
+    'Check-out',
+    'Visitor Entry Created In',
+    'Id Card Generated In',
+  ];
 
+  final Map<String, String> headerToKey = {
+    'Date': 'date',
+    'Visitor Name': 'visitor_name',
+    'Visitor Email': 'visitor_email',
+    'Visitor Phone': 'visitor_phone',
+    'Company Name': 'company_name',
+    'Company Location': 'company_location',
+    'Host Name': 'host_name',
+    'Host Email': 'host_email',
+    'Department': 'department',
+    'Office Name': 'office_name',
+    'Floor': 'floor',
+    'Visitor Card No': 'visitor_card_no',
+    'Purpose of Visit': 'purpose_of_visit',
+    'Check-in': 'check_in',
+    'Check-out': 'check_out',
+    'Visitor Entry Created In': 'visitor_process_interval',
+    'Id Card Generated In': 'admin_process_interval',
+  };
 
-    final List<String> headers = [
-      'Date',
-      'Visitor Name',
-      'Visitor Email',
-      'Visitor Phone',
-      'Company Name',
-      'Company Location',
-      'Host Name',
-      'Host Email',
-      'Department',
-      'Office Name',
-      'Floor',
-      'Visitor Card No',
-      'Purpose of Visit',
-      'Check-in',
-      'Check-out',
-      'Visitor Entry created In',
-      'Id Card Generated In',
-    ];
+  // Add headers to the first row of the Excel sheet
+  for (int i = 0; i < headers.length; i++) {
+    sheet.getRangeByIndex(1, i + 1).setText(headers[i]);
+  }
 
+  // Add visitor data to the sheet
+  for (int row = 0; row < _filteredVisitorData.length; row++) {
+    final visitor = _filteredVisitorData[row];
+    for (int col = 0; col < headers.length; col++) {
+      final header = headers[col];
+      final key = headerToKey[header] ?? '';
+      final value = key.isEmpty ? 'N/A' : (visitor[key] ?? 'N/A');
 
-    final Map<String, String> headerToKey = {
-      'Date': 'date',
-      'Visitor Name': 'visitor_name',
-      'Visitor Email': 'visitor_email',
-      'Visitor Phone': 'visitor_phone',
-      'Company Name': 'company_name',
-      'Company Location': 'company_location',
-      'Host Name': 'host_name',
-      'Host Email': 'host_email',
-      'Department': 'department',
-      'Office Name': 'office_name',
-      'Floor': 'floor',
-      'Visitor Card No': 'visitor_card_no',
-      'Purpose of Visit': 'purpose_of_visit',
-      'Check-in': 'check_in',
-      'Check-out': 'check_out',
-      'Visitor Entry Created In': 'visitor_process_interval',
-      'Id Card Generated In': 'admin_process_interval',
-    };
-
-
-    for (int i = 0; i < headers.length; i++) {
-      sheet.getRangeByIndex(1, i + 1).setText(headers[i]);
-    }
-
-
-    for (int row = 0; row < _filteredVisitorData.length; row++) {
-      final visitor = _filteredVisitorData[row];
-      for (int col = 0; col < headers.length; col++) {
-        final header = headers[col];
-        final key = headerToKey[header] ?? '';
-
-
-        if (key.isEmpty) {
-          sheet.getRangeByIndex(row + 2, col + 1).setText('N/A');
-        } else {
-          if (header == 'Date') {
-            sheet
-                .getRangeByIndex(row + 2, col + 1)
-                .setText(_formatDate(visitor[key]));
-          } else if (header == 'Check-in' || header == 'Check-out') {
-            sheet
-                .getRangeByIndex(row + 2, col + 1)
-                .setText(_formatDateTime(visitor[key]));
-          } else {
-            sheet
-                .getRangeByIndex(row + 2, col + 1)
-                .setText(visitor[key] ?? 'N/A');
-          }
-        }
+      if (header == 'Date') {
+        sheet.getRangeByIndex(row + 2, col + 1).setText(_formatDate(value));
+      } else if (header == 'Check-in' || header == 'Check-out') {
+        sheet.getRangeByIndex(row + 2, col + 1).setText(_formatDateTime(value));
+      } else {
+        sheet.getRangeByIndex(row + 2, col + 1).setText(value);
       }
     }
+  }
 
+  // Save workbook to bytes
+  final List<int> bytes = workbook.saveAsStream();
+  workbook.dispose();
 
-    final List<int> bytes = workbook.saveAsStream();
-    workbook.dispose();
-
-
+  // Platform-specific file saving logic
+  try {
     if (kIsWeb) {
-      try {
-        final blob = html.Blob([Uint8List.fromList(bytes)]);
-        final url = html.Url.createObjectUrlFromBlob(blob);
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute('download', 'VisitorReport.xlsx')
-          ..click();
-        html.Url.revokeObjectUrl(url);
+      // Web download
+      final blob = html.Blob([Uint8List.fromList(bytes)]);
+      final url = html.Url.createObjectUrlFromBlob(blob);
+      final anchor = html.AnchorElement(href: url)
+        ..setAttribute('download', 'VisitorReport.xlsx')
+        ..click();
+      html.Url.revokeObjectUrl(url);
 
-
-        html.window.alert("Excel file downloaded");
-      } catch (e) {
-        print('Error downloading file on web: $e');
-        html.window.alert("Error downloading file");
-      }
+      html.window.alert("Excel file downloaded");
     } else {
-      try {
-        await _requestPermissions();
+      await _requestPermissions();
 
+      final String fileName =
+          'VisitorReport_${DateFormat('yyyyMMdd_HHmmss').format(DateTime.now())}.xlsx';
+      if (io.Platform.isAndroid) {
+        final downloadsDirectory = io.Directory('/storage/emulated/0/Download');
 
-        if (io.Platform.isAndroid) {
-          final directory = await getExternalStorageDirectory();
-          if (directory != null) {
-            final downloadsDirectory =
-                io.Directory('/storage/emulated/0/Download');
-
-
-            if (!await downloadsDirectory.exists()) {
-              await downloadsDirectory.create(recursive: true);
-            }
-
-
-            // Create a unique file name by appending a timestamp
-            final fileName =
-                'VisitorReport_${DateFormat('yyyyMMdd_HHmmss').format(DateTime.now())}.xlsx';
-            final file = io.File('${downloadsDirectory.path}/$fileName');
-            await file.writeAsBytes(bytes);
-
-
-            Fluttertoast.showToast(
-              msg: "Excel file saved to Downloads",
-              toastLength: Toast.LENGTH_LONG,
-              gravity: ToastGravity.BOTTOM,
-              backgroundColor: Colors.black,
-              textColor: Colors.white,
-              fontSize: 16.0,
-            );
-          }
-        } else if (io.Platform.isIOS) {
-          final directory = await getApplicationDocumentsDirectory();
-          final file = io.File('${directory.path}/VisitorReport.xlsx');
-          await file.writeAsBytes(bytes);
-
-
-          Fluttertoast.showToast(
-            msg: "Excel file saved to Documents",
-            toastLength: Toast.LENGTH_LONG,
-            gravity: ToastGravity.BOTTOM,
-            backgroundColor: Colors.black,
-            textColor: Colors.white,
-            fontSize: 16.0,
-          );
+        if (!await downloadsDirectory.exists()) {
+          await downloadsDirectory.create(recursive: true);
         }
-      } catch (e) {
-        print('Error downloading file on mobile: $e');
+
+        final file = io.File('${downloadsDirectory.path}/$fileName');
+        await file.writeAsBytes(bytes);
+
         Fluttertoast.showToast(
-          msg: "Error downloading file",
+          msg: "Excel file saved to Downloads",
+          toastLength: Toast.LENGTH_LONG,
+          gravity: ToastGravity.BOTTOM,
+          backgroundColor: Colors.black,
+          textColor: Colors.white,
+          fontSize: 16.0,
+        );
+      } else if (io.Platform.isIOS) {
+        final directory = await getApplicationDocumentsDirectory();
+        final file = io.File('${directory.path}/$fileName');
+        await file.writeAsBytes(bytes);
+
+        Fluttertoast.showToast(
+          msg: "Excel file saved to Documents",
           toastLength: Toast.LENGTH_LONG,
           gravity: ToastGravity.BOTTOM,
           backgroundColor: Colors.black,
@@ -315,7 +277,18 @@ class _VisitorReportScreenState extends State<VisitorReportScreen> {
         );
       }
     }
+  } catch (e) {
+    print('Error downloading file: $e');
+    Fluttertoast.showToast(
+      msg: "Error downloading file",
+      toastLength: Toast.LENGTH_LONG,
+      gravity: ToastGravity.BOTTOM,
+      backgroundColor: Colors.red,
+      textColor: Colors.white,
+      fontSize: 16.0,
+    );
   }
+}
 
 
   Future<void> _requestPermissions() async {
@@ -335,18 +308,32 @@ class _VisitorReportScreenState extends State<VisitorReportScreen> {
   }
 
 
-  String _formatDate(dynamic value) {
-    if (value == null) return 'N/A';
-    final date = DateTime.parse(value);
-    return DateFormat('yyyy-MM-dd').format(date);
+String _formatDate(dynamic value) {
+  if (value == null || value == "N/A" || value.toString().isEmpty) {
+    return "N/A";
   }
+  try {
+    return DateFormat('yyyy-MM-dd').format(DateTime.parse(value));
+  } catch (e) {
+    print("Error formatting Date: $e");
+    return "N/A";
+  }
+}
 
 
-  String _formatDateTime(dynamic value) {
-    if (value == null) return 'N/A';
-    final dateTime = DateTime.parse(value);
-    return DateFormat('yyyy-MM-dd HH:mm').format(dateTime);
+
+String _formatDateTime(dynamic value) {
+  if (value == null || value == "N/A" || value.toString().isEmpty) {
+    return "N/A";
   }
+  try {
+    return DateFormat('yyyy-MM-dd HH:mm:ss').format(DateTime.parse(value));
+  } catch (e) {
+    print("Error formatting DateTime: $e");
+    return "N/A";
+  }
+}
+
 
 
   Future<void> _selectDateRange() async {
@@ -428,7 +415,7 @@ void _showFiltersDialog() {
             ),
             DropdownButtonFormField<String>(
               value: _filters['office_name'],
-              items: [
+              items: const [
                 DropdownMenuItem(value: '', child: Text('Select Office')),
                 DropdownMenuItem(value: 'Refex Tower', child: Text('Refex Tower')),
                 DropdownMenuItem(value: 'Refex HO', child: Text('Refex HO')),
@@ -521,7 +508,7 @@ Widget build(BuildContext context) {
               child: SingleChildScrollView(
                 scrollDirection: Axis.vertical, // Enables vertical scrolling
                 child: DataTable(
-                  columns: [
+                  columns: const [
                     DataColumn(label: Text('Date')),
                     DataColumn(label: Text('Visitor Name')),
                     DataColumn(label: Text('Visitor Email')),

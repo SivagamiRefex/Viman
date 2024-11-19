@@ -2,10 +2,22 @@ import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 
-class CheckoutScreen extends StatelessWidget {
+class CheckoutScreen extends StatefulWidget {
+  @override
+  _CheckoutScreenState createState() => _CheckoutScreenState();
+}
+
+class _CheckoutScreenState extends State<CheckoutScreen> {
   final TextEditingController tokenController = TextEditingController();
+  bool isButtonVisible = true;
+  bool isLoading = false;
 
   Future<void> checkout(String token, BuildContext context) async {
+    setState(() {
+      isButtonVisible = false;
+      isLoading = true;
+    });
+
     try {
       // Check if token is for Walk-in visitor
       String walkinUrl = 'https://viman.refex.group/api/walkin-visitor/getbytoken/$token';
@@ -19,7 +31,6 @@ class CheckoutScreen extends StatelessWidget {
           String walkinUpdateUrl = 'https://viman.refex.group/api/walkin-visitor/checkout-update/visitor/$token';
           print('Updating Walk-in visitor checkout: $walkinUpdateUrl');
 
-          // Format datetime as per MySQL datetime format
           DateTime now = DateTime.now();
           String formattedDate = "${now.year}-${_twoDigits(now.month)}-${_twoDigits(now.day)} ${_twoDigits(now.hour)}:${_twoDigits(now.minute)}:${_twoDigits(now.second)}";
 
@@ -27,7 +38,6 @@ class CheckoutScreen extends StatelessWidget {
             'check_out': formattedDate,
           });
 
-          // Perform the update request
           final walkinUpdateResponse = await http.put(
             Uri.parse(walkinUpdateUrl),
             headers: <String, String>{
@@ -36,11 +46,7 @@ class CheckoutScreen extends StatelessWidget {
             body: body,
           );
 
-          print('Update response status code: ${walkinUpdateResponse.statusCode}');
-          print('Update response body: ${walkinUpdateResponse.body}');
-
           if (walkinUpdateResponse.statusCode == 200) {
-            // Show success message
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text('Thank you! Please return again.')),
             );
@@ -51,11 +57,9 @@ class CheckoutScreen extends StatelessWidget {
             });
             return;
           } else {
-            // Handle update failure for Walk-in visitor
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text('Failed to update checkout status for Walk-in visitor.')),
             );
-            return;
           }
         }
       }
@@ -68,42 +72,40 @@ class CheckoutScreen extends StatelessWidget {
         var inviteData = json.decode(inviteResponse.body);
         bool inviteStatus = inviteData['status'];
         if (inviteStatus) {
-          int svId = inviteData['results']['sv_id']; // Use 'sv_id' for invited visitor
-          // Update checkout status for invited visitor
+          int svId = inviteData['results']['sv_id'];
           String updateUrl = 'https://viman.refex.group/api/scheduled_visitors/check_out/$svId';
           print('Updating invited visitor checkout: $updateUrl');
           final updateResponse = await http.put(Uri.parse(updateUrl));
+
           if (updateResponse.statusCode == 200) {
-            // Show success message
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text('Thank you! Please return again.')),
             );
 
-            // Navigate back to HomeScreen after 10 seconds
             Future.delayed(Duration(seconds: 10), () {
               Navigator.pop(context);
             });
             return;
           } else {
-            // Handle update failure for invited visitor
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text('Failed to update checkout status for invited visitor.')),
             );
-            return;
           }
         }
       }
 
-      // If token not found in either endpoint
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Invalid token. Please try again.')),
       );
     } catch (e) {
-      // Handle network or other errors
       print('Error: $e');
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error: $e')),
       );
+    } finally {
+      setState(() {
+        isLoading = false;
+      });
     }
   }
 
@@ -141,20 +143,22 @@ class CheckoutScreen extends StatelessWidget {
                     ),
                   ),
                   SizedBox(height: 20),
-                  ElevatedButton(
-                    onPressed: () {
-                      String token = tokenController.text.trim();
-                      if (token.isNotEmpty) {
-                        // Call checkout function with entered token
-                        checkout(token, context);
-                      } else {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Please enter a token.')),
-                        );
-                      }
-                    },
-                    child: Text('Checkout'),
-                  ),
+                  if (isButtonVisible)
+                    ElevatedButton(
+                      onPressed: () {
+                        String token = tokenController.text.trim();
+                        if (token.isNotEmpty) {
+                          checkout(token, context);
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('Please enter a token.')),
+                          );
+                        }
+                      },
+                      child: Text('Checkout'),
+                    ),
+                  if (isLoading)
+                    CircularProgressIndicator(), // Display loading indicator when checkout is in progress
                 ],
               ),
             ),

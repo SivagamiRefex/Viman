@@ -102,28 +102,19 @@ String? _selectedIdProof;
     }
   }
 
-
 void _onHostSearchChanged() {
   if (_selectedHost != null) {
     return;
   }
 
-
   if (_debounce?.isActive ?? false) _debounce!.cancel();
 
-
-
-
-  _debounce = Timer(const Duration(milliseconds: 600), () {
-    if (_hostSearchController.text.length >= 3) {
-      fetchHosts(2, _hostSearchController.text);
-    } else {
-      setState(() {
-        _filteredHosts = []; // Clear filtered hosts if query length < 3
-      });
-    }
+  _debounce = Timer(const Duration(milliseconds: 1200), () {
+    // Fetch hosts regardless of the search query length
+    fetchHosts(2, _hostSearchController.text);
   });
 }
+
 
 
 
@@ -148,37 +139,48 @@ void _onImageCaptured(Uint8List? imageBytes) {
   }
 
 
-  void _applyIdFormatRestrictions(String idType) {
-    if (idType == 'Aadhar Card') {
-      _idNumberController.text = '';
-      _idNumberController.clear();
-      _idNumberController.addListener(() {
-        if (_idNumberController.text.length > 12) {
-          _idNumberController.text = _idNumberController.text.substring(0, 12);
-        }
-      });
-    } else if (idType == 'PAN Card' || idType == 'Voter ID') {
-      _idNumberController.text = '';
-      _idNumberController.clear();
-      _idNumberController.addListener(() {
-        if (_idNumberController.text.length > 10) {
-          _idNumberController.text = _idNumberController.text.substring(0, 10);
-        }
-      });
-    } else if (idType == 'Driving Licence') {
-      _idNumberController.text = '';
-      _idNumberController.clear();
-      _idNumberController.addListener(() {
-        if (_idNumberController.text.length > 16) {
-          _idNumberController.text = _idNumberController.text.substring(0, 16);
-        }
-      });
-    } else {
-      _idNumberController.clear();
-    }
+// Define a global variable to hold the currently active listener
+VoidCallback? _currentIdRestrictListener;
+
+void _applyIdFormatRestrictions(String idType) {
+  // Clear the controller text
+  _idNumberController.clear();
+
+  // Remove the existing listener if one exists
+  if (_currentIdRestrictListener != null) {
+    _idNumberController.removeListener(_currentIdRestrictListener!);
   }
- 
- 
+
+  // Assign the appropriate restriction
+  int maxLength;
+  switch (idType) {
+    case 'Aadhar Card':
+      maxLength = 12;
+      break;
+    case 'PAN Card':
+    case 'Voter ID':
+      maxLength = 10;
+      break;
+    case 'Driving Licence':
+      maxLength = 16;
+      break;
+    default:
+      maxLength = 50; // Default maximum length for "Other"
+  }
+
+  // Define the new listener
+  _currentIdRestrictListener = () {
+    if (_idNumberController.text.length > maxLength) {
+      _idNumberController.text = _idNumberController.text.substring(0, maxLength);
+      _idNumberController.selection = TextSelection.fromPosition(
+        TextPosition(offset: _idNumberController.text.length),
+      );
+    }
+  };
+
+  // Add the new listener
+  _idNumberController.addListener(_currentIdRestrictListener!);
+}
 
 
  Future<void> _submitForm() async {
@@ -221,9 +223,6 @@ void _onImageCaptured(Uint8List? imageBytes) {
     }
   }
 
-
-
-
   int? _generatedToken;
 
 
@@ -234,8 +233,7 @@ Future<void> _insertVisitorHostData() async {
 
     String visitorProcessStart = DateFormat('HH:mm:ss').format(DateTime.now());
 
-
-  // Show loading dialog with a message
+// Show loading dialog with a message
 showDialog(
   context: context,
   barrierDismissible: false,
@@ -254,7 +252,6 @@ Text(
     color: Colors.white,         // White text color
   ),
 ),
-
 
         ],
       ),
@@ -479,7 +476,7 @@ Widget build(BuildContext context) {
 }
 
 
-// Helper function to check if the form is complete
+
 bool _isFormComplete() {
   return _visitorNameController.text.isNotEmpty &&
       _visitorEmailController.text.isNotEmpty &&
