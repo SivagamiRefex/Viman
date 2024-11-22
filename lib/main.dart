@@ -6,6 +6,8 @@ import 'new_visitor/phone_number_screen.dart';
 //import './new_visitor/emailscreen.dart';
 //import './return_visitor_model/ReturningVisitorScreen.dart';
 //import './admin_model/adminwelcome.dart';
+import 'new_visitor/visit_type_screen.dart';
+import 'new_visitor/nda_form.dart';
 
 void main() {
   runApp(VisitorManagementApp());

@@ -14,7 +14,7 @@ class _ThankYouPageState extends State<ThankYouPage> {
   void initState() {
     super.initState();
 
-    Timer(Duration(seconds: 5), () {
+    Timer(const Duration(seconds: 5), () {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (context) => HomeScreen()),
@@ -36,11 +36,52 @@ class _ThankYouPageState extends State<ThankYouPage> {
     double contentFontSize = screenWidth < 600 ? baseContentFontSize - 4 : baseContentFontSize;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Thank You'),
-        automaticallyImplyLeading: false, // Remove the back button
+      
+ appBar: AppBar(
+        leading: Container(), // Disable back button
+        title: Stack(
+          alignment: Alignment.center,
+          children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Image.asset(
+                'assets/v_logo.png',
+                width: 100,
+                height: 80,
+              ),
+            ),
+            const Center(
+              child: Text(
+                'Thank You',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black,
+                ),
+              ),
+            ),
+          ],
+        ),
+        elevation: 0,
+        backgroundColor: Colors.transparent,
       ),
-      body: Center(
+    
+
+      body:      Stack(
+  children: [
+      Positioned.fill(
+      child: Image.asset(
+        'assets/Introduction-Page.jpg',
+        fit: BoxFit.cover, // Cover the entire screen
+      ),
+    ),
+
+    // White Translucent Layer
+    Positioned.fill(
+      child: Container(
+        color: Colors.white.withOpacity(0.4), // White layer with 80% opacity
+      ),
+    ),Center(
         child: Padding(
           padding: const EdgeInsets.all(16.0),
           child: Column(
@@ -51,7 +92,7 @@ class _ThankYouPageState extends State<ThankYouPage> {
                 style: TextStyle(fontSize: titleFontSize, fontWeight: FontWeight.bold),
                 textAlign: TextAlign.center,
               ),
-              SizedBox(height: 20),
+              const SizedBox(height: 20),
               Text(
                 'Please proceed to the receptionist desk to collect your visitor pass.',
                 style: TextStyle(fontSize: contentFontSize),
@@ -61,6 +102,8 @@ class _ThankYouPageState extends State<ThankYouPage> {
           ),
         ),
       ),
+  ],
+  ),
     );
   }
 }

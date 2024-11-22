@@ -176,10 +176,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   height: 80,
                 ),
                 SizedBox(width: 8),
-                IconButton(
-                  icon: Icon(Icons.logout),
-                  onPressed: _logout, // Logout button action
-                ),
+
               ],
             ),
           ],
@@ -187,6 +184,7 @@ class _LoginScreenState extends State<LoginScreen> {
         elevation: 0,
         backgroundColor: Colors.transparent,
       ),
+     
       extendBodyBehindAppBar: true,
       body: Stack(
         children: [

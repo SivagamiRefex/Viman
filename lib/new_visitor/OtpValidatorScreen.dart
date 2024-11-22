@@ -53,19 +53,19 @@ class _OtpValidatorScreenState extends State<OtpValidatorScreen> {
             );
           } else {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Invalid token. Please try again.')),
+              const SnackBar(content: Text('Invalid token. Please try again.')),
             );
           }
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
+            const SnackBar(
               content: Text('Failed to validate OTP. Please try again.'),
             ),
           );
         }
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
+          const SnackBar(
             content: Text('Failed to validate OTP. Please try again.'),
           ),
         );
@@ -73,20 +73,51 @@ class _OtpValidatorScreenState extends State<OtpValidatorScreen> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final isLargeScreen = MediaQuery.of(context).size.width > 600;
+@override
+Widget build(BuildContext context) {
+  final isLargeScreen = MediaQuery.of(context).size.width > 600;
 
-    return Scaffold(
+  return WillPopScope(
+    onWillPop: () async {
+      return false; // Disable back navigation
+    },
+    child: Scaffold(
       appBar: AppBar(
-        title: Text('Enter OTP'),
+        leading: Container(), // Disable back button
+        title: Stack(
+          alignment: Alignment.center,
+          children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Image.asset(
+                'assets/v_logo.png',
+                width: 100,
+                height: 80,
+              ),
+            ),
+            const Center(
+              child: Text(
+                'Enter OTP',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black,
+                ),
+              ),
+            ),
+          ],
+        ),
+        elevation: 0,
+        backgroundColor: Colors.transparent,
       ),
+    
       body: Stack(
         fit: StackFit.expand,
         children: [
+          // Background Image
           Positioned.fill(
             child: Image.asset(
-              'assets/Enter-Email.jpg', // Replace with your background image path
+              'assets/Enter-Email.jpg',
               fit: BoxFit.cover,
             ),
           ),
@@ -95,14 +126,14 @@ class _OtpValidatorScreenState extends State<OtpValidatorScreen> {
             child: Align(
               alignment: isLargeScreen ? Alignment.centerRight : Alignment.center,
               child: Container(
-                width: isLargeScreen ? MediaQuery.of(context).size.width * 0.6 : null, // Adjust width for large screens
+                width: isLargeScreen ? MediaQuery.of(context).size.width * 0.6 : null,
                 child: Form(
                   key: _formKey,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(
+                      const Text(
                         'Enter Verification Code',
                         style: TextStyle(
                           fontSize: 24,
@@ -110,31 +141,42 @@ class _OtpValidatorScreenState extends State<OtpValidatorScreen> {
                           color: Colors.black,
                         ),
                       ),
-                      SizedBox(height: 20),
+                      const SizedBox(height: 20),
+                      // OTP Input Fields
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         mainAxisSize: MainAxisSize.min,
                         children: List.generate(6, (index) {
                           return Container(
-                            width: 70,
+                            width: 60,
                             height: 60,
-                            margin: EdgeInsets.symmetric(horizontal: 6.0),
+                            margin: const EdgeInsets.symmetric(horizontal: 6.0),
                             decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Color.fromRGBO(223, 237, 131, 1).withOpacity(0.9),
-                              border: Border.all(color: const Color.fromARGB(255, 189, 23, 23)),
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: const Color.fromRGBO(0, 150, 136, 1),
+                                width: 2,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.1),
+                                  blurRadius: 6,
+                                  offset: Offset(0, 3),
+                                ),
+                              ],
                             ),
                             child: Center(
                               child: TextFormField(
                                 controller: _otpControllers[index],
-                                decoration: InputDecoration(
+                                decoration: const InputDecoration(
                                   counterText: "",
                                   border: InputBorder.none,
                                 ),
                                 keyboardType: TextInputType.number,
                                 maxLength: 1,
                                 textAlign: TextAlign.center,
-                                style: TextStyle(fontSize: 24),
+                                style: const TextStyle(fontSize: 24),
                                 onChanged: (value) {
                                   if (value.length == 1 && index < 5) {
                                     FocusScope.of(context).nextFocus();
@@ -153,17 +195,30 @@ class _OtpValidatorScreenState extends State<OtpValidatorScreen> {
                           );
                         }),
                       ),
-                      SizedBox(height: 20),
+                      const SizedBox(height: 20),
                       ElevatedButton(
                         onPressed: _validateOtp,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Color.fromARGB(255, 189, 224, 181),
-                          padding: EdgeInsets.symmetric(horizontal: 30, vertical: 10),
-                          textStyle: TextStyle(fontSize: 20),
+                          backgroundColor: Colors.teal,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 30,
+                            vertical: 15,
+                          ),
+                          textStyle: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
                         ),
-                        child: Text('Validate OTP'),
+                        child: const Text('Validate OTP',  style: TextStyle(
+    color: Colors.white, // Set text color to white
+    fontSize: 18,       // Optional: Adjust font size if needed
+    fontWeight: FontWeight.bold, // Optional: Add bold styling for emphasis
+  ),),
                       ),
-                      SizedBox(height: 20),
+                      const SizedBox(height: 20),
                     ],
                   ),
                 ),
@@ -172,6 +227,8 @@ class _OtpValidatorScreenState extends State<OtpValidatorScreen> {
           ),
         ],
       ),
-    );
-  }
+    ),
+  );
+}
+
 }

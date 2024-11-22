@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'dart:math';
@@ -53,7 +54,7 @@ class _VisitorPhoneNumberScreenState extends State<VisitorPhoneNumberScreen> {
 
     if (phoneNumber.length != 10) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Please enter a valid 10-digit phone number')),
+        const SnackBar(content: Text('Please enter a valid 10-digit phone number')),
       );
       return;
     }
@@ -62,7 +63,7 @@ class _VisitorPhoneNumberScreenState extends State<VisitorPhoneNumberScreen> {
     bool isExists = await _isPhoneNumberExists(phoneNumber);
     if (isExists) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('⚠️ This phone number is already registered. Please use a different number.')),
+        const SnackBar(content: Text('⚠️ This phone number is already registered. Please use a different number.')),
       );
       return;
     }
@@ -82,7 +83,7 @@ class _VisitorPhoneNumberScreenState extends State<VisitorPhoneNumberScreen> {
         await _savePhoneNumberAndOtp(phoneNumber, _otp);
 
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('OTP sent successfully!')),
+          const SnackBar(content: Text('OTP sent successfully!')),
         );
         // Navigate to the OtpValidatorScreen after sending OTP
         Navigator.push(
@@ -91,7 +92,7 @@ class _VisitorPhoneNumberScreenState extends State<VisitorPhoneNumberScreen> {
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to send OTP. Please try again.')),
+          const SnackBar(content: Text('Failed to send OTP. Please try again.')),
         );
       }
     } catch (e) {
@@ -119,7 +120,6 @@ class _VisitorPhoneNumberScreenState extends State<VisitorPhoneNumberScreen> {
     }
   }
 
-  // Function to generate a random 6-digit OTP
   String _generateOtp() {
     var random = Random();
     return (random.nextInt(900000) + 100000).toString();
@@ -137,12 +137,57 @@ class _VisitorPhoneNumberScreenState extends State<VisitorPhoneNumberScreen> {
     final double textFontSize = screenWidth > 600 ? 16 : 12;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Enter Phone Number'),
-        centerTitle: true,
-        backgroundColor: Colors.teal,
-        elevation: 0,
+
+appBar: AppBar(
+  leading: IconButton(
+    icon: Container(
+      padding: const EdgeInsets.all(8.0),
+      decoration: BoxDecoration(
+        color: Colors.teal,
+        shape: BoxShape.circle,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.2),
+            blurRadius: 6,
+            offset: const Offset(0, 3),
+          ),
+        ],
       ),
+      child: const Icon(
+        Icons.arrow_back_ios_new, // Sleek back icon
+        color: Colors.white,
+        size: 24,
+      ),
+    ),
+    onPressed: () {
+      Navigator.of(context).pop(); // Navigate back to the previous screen
+    },
+  ),
+  title: const Text(
+    'Enter Your Phone Number',
+    style: TextStyle(
+      fontSize: 20,
+      fontWeight: FontWeight.bold,
+      color: Colors.black,
+    ),
+  ),
+  centerTitle: true, // Ensures the title is centered
+  actions: [
+    Padding(
+      padding: const EdgeInsets.only(right: 8.0), // Adds some padding for aesthetics
+      child: Image.asset(
+        'assets/v_logo.png',
+        width: 100,
+        height: 80,
+        fit: BoxFit.contain,
+      ),
+    ),
+  ],
+  elevation: 0,
+  backgroundColor: Colors.transparent,
+),
+
+
       body: Stack(
         children: [
           // Background image
@@ -175,7 +220,7 @@ class _VisitorPhoneNumberScreenState extends State<VisitorPhoneNumberScreen> {
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(12),
-                      boxShadow: [
+                      boxShadow: const [
                         BoxShadow(
                           color: Colors.black12,
                           blurRadius: 10,
@@ -183,18 +228,22 @@ class _VisitorPhoneNumberScreenState extends State<VisitorPhoneNumberScreen> {
                         ),
                       ],
                     ),
-                    child: TextField(
-                      controller: _phoneNumberController,
-                      keyboardType: TextInputType.phone,
-                      maxLength: 10, // Ensure only 10 digits are entered
-                      decoration: InputDecoration(
-                        hintText: 'Enter Phone Number',
-                        counterText: "", // Hide character counter
-                        border: InputBorder.none,
-                        contentPadding: EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-                        prefixIcon: Icon(Icons.phone, color: Colors.teal),
-                      ),
-                    ),
+                child: TextField(
+                  controller: _phoneNumberController,
+                  keyboardType: TextInputType.phone,
+                  maxLength: 10, // Ensure only 10 digits are entered
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly, // Allow only digits
+                  ],
+                  decoration: const InputDecoration(
+                    hintText: 'Enter Phone Number',
+                    counterText: "", // Hide character counter
+                    border: InputBorder.none,
+                    contentPadding: EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                    prefixIcon: Icon(Icons.phone, color: Colors.teal),
+                  ),
+                ),
+
                   ),
                   SizedBox(height: screenHeight * 0.04),
                   ElevatedButton(

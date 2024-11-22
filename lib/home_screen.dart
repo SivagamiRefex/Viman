@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:visitor_management_app/login_screen.dart';
 import 'checkout_screen.dart'; // Import your checkout screen
-import 'new_visitor/emailscreen.dart';
 import '../return_visitor_model/ReturningVisitorScreen.dart';
-import 'already_have_invite_screen.dart'; // Import your new screen
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
@@ -22,7 +20,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final token = _tokenController.text;
     if (token.length != 6) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Token must be exactly 6 digits')),
+        const SnackBar(content: Text('Token must be exactly 6 digits')),
       );
       return;
     }
@@ -48,64 +46,61 @@ class _HomeScreenState extends State<HomeScreen> {
       }
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to fetch data')),
+        const SnackBar(content: Text('Failed to fetch data')),
       );
     }
   }
 
-void _confirmLogout() {
-  showDialog(
-    context: context,
-    builder: (BuildContext context) {
-      return AlertDialog(
-        title: Text('Confirm Logout'),
-        content: Text('Are you sure you want to logout?'),
-        actions: <Widget>[
-          TextButton(
-            child: Text('Cancel'),
-            onPressed: () {
-              Navigator.of(context).pop();
-            },
-          ),
-          TextButton(
-            child: Text('Yes'),
-            onPressed: () async {
-              Navigator.of(context).pop();
-              // Call logout functionality from LoginScreen
-              SharedPreferences prefs = await SharedPreferences.getInstance();
-              await prefs.remove('auth_token');
-              await prefs.remove('user_type');
-              Navigator.pushAndRemoveUntil(
-                context,
-                MaterialPageRoute(builder: (context) => LoginScreen()),
-                (Route<dynamic> route) => false,
-              );
-            },
-          ),
-        ],
-      );
-    },
-  );
-}
-
-
+  void _confirmLogout() {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Confirm Logout'),
+          content: const Text('Are you sure you want to logout?'),
+          actions: <Widget>[
+            TextButton(
+              child: const Text('Cancel'),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+            TextButton(
+              child: const Text('Yes'),
+              onPressed: () async {
+                Navigator.of(context).pop();
+                SharedPreferences prefs = await SharedPreferences.getInstance();
+                await prefs.remove('auth_token');
+                await prefs.remove('user_type');
+                Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(builder: (context) => LoginScreen()),
+                  (Route<dynamic> route) => false,
+                );
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
 
   void _confirmCheckout() {
     showDialog(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: Text('Confirm Checkout'),
-          content: Text('Are you sure you want to checkout?'),
+          title: const Text('Confirm Checkout'),
+          content: const Text('Are you sure you want to checkout?'),
           actions: <Widget>[
             TextButton(
-              child: Text('Cancel'),
+              child: const Text('Cancel'),
               onPressed: () {
                 Navigator.of(context).pop();
               },
             ),
             TextButton(
-              child: Text('Yes'),
+              child: const Text('Yes'),
               onPressed: () {
                 Navigator.of(context).pop();
                 Navigator.push(
@@ -124,156 +119,158 @@ void _confirmLogout() {
 
   @override
   Widget build(BuildContext context) {
-    // Define a common width for the buttons and text fields
-    final double commonWidth = MediaQuery.of(context).size.width * 0.8;
+    final double screenWidth = MediaQuery.of(context).size.width;
+    final double buttonWidth = screenWidth * 0.4;
 
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Colors.teal,
-        actions: [
+            appBar: AppBar(
+  title: Row(
+    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    children: [
+      Image.asset(
+        'assets/v_logo.png',
+        width: 100,
+        height: 80,
+      ),
+      Row( // This is nested Row for additional widgets
+        children: [
           IconButton(
-            icon: Icon(Icons.logout),
+            icon: const Icon(Icons.logout),
             onPressed: _confirmLogout,
           ),
         ],
       ),
+    ],
+  ),
+  elevation: 0,
+  backgroundColor: Colors.transparent,
+),
+
+
       body: Container(
-        // Set the background image
+decoration: const BoxDecoration(
+        image: DecorationImage(
+          image: AssetImage('assets/Introduction-Page.jpg'), // Set background image
+          fit: BoxFit.cover, // Cover the entire screen
+        ),
+),
 
         child: Center(
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                // Centered Logo
-                Container(
-                  width: 350,
-                  height: 180,
-                  margin: const EdgeInsets.only(bottom: 0), // Further reduce bottom margin
-                  child: Image.asset('assets/LOGO_Refex.png'),
-                ),
-                // Welcome Text
-                Padding(
-                  padding: const EdgeInsets.only(top: 0.0), // Removed top padding
-                  child: Text(
-                    'Welcomes You!',
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 24.0),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  // Logo Section
+                  Image.asset(
+                    'assets/LOGO_Refex.png',
+                    width: screenWidth * 0.4,
+                    fit: BoxFit.contain,
+                  ),
+                  const SizedBox(height: 30),
+                  // Welcome Text
+                  Text(
+                    'Welcome to Refex!',
                     style: TextStyle(
-                      fontSize: 62,
+                      fontSize: 36,
                       fontWeight: FontWeight.bold,
-                      color: Colors.black,
+                      color: Colors.teal.shade800,
                     ),
                     textAlign: TextAlign.center,
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: Container(
-                    width: 1159, // Set common width for text field
-                    child: TextField(
-                      controller: _tokenController,
-                      maxLength: 6,
-                      keyboardType: TextInputType.number,
-                      decoration: InputDecoration(
-                        hintText:
-                            'Already Have An Invite? ....... Please Enter Your Code Here.....',
-                        counterText: '',
-                        suffixIcon: IconButton(
-                          icon: Icon(Icons.arrow_forward),
-                          onPressed: _checkToken,
-                        ),
-                        border: OutlineInputBorder(),
+                  const SizedBox(height: 20),
+Row(
+  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+  children: [
+    ElevatedButton.icon(
+      onPressed: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => ReturningVisitorScreen(),
+          ),
+        );
+      },
+      icon: const Icon(Icons.person, size: 32, color: Colors.white), // White icon color
+      label: const Text(
+        'I Am A Returning Visitor Here',
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          fontSize: 20, // Increased font size
+          fontWeight: FontWeight.bold,
+          color: Colors.white, // Text color set to white
+        ),
+      ),
+      style: ElevatedButton.styleFrom(
+        backgroundColor: const Color.fromARGB(255, 125, 138, 210),
+        minimumSize: Size(buttonWidth, 150), // Height increased to 150
+        padding: const EdgeInsets.symmetric(vertical: 20), // Added vertical padding
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+      ),
+    ),
+    ElevatedButton.icon(
+      onPressed: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => VisitorPhoneNumberScreen(),
+          ),
+        );
+      },
+      icon: const Icon(Icons.person_add, size: 32, color: Colors.white), // White icon color
+      label: const Text(
+        'I Am A New Visitor',
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          fontSize: 20, // Increased font size
+          fontWeight: FontWeight.bold,
+          color: Colors.white, // Text color set to white
+        ),
+      ),
+      style: ElevatedButton.styleFrom(
+        backgroundColor: const Color.fromARGB(255, 125, 138, 210),
+        minimumSize: Size(buttonWidth, 150), // Height increased to 150
+        padding: const EdgeInsets.symmetric(vertical: 20), // Added vertical padding
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+      ),
+    ),
+  ],
+),
+       const SizedBox(height: 20),
+                  
+                  ElevatedButton.icon(
+                    onPressed: _confirmCheckout,
+                    icon: const Icon(Icons.exit_to_app, size: 24,color: Colors.white),
+                    label: const Text(' I wish to Checkout',
+                        style: TextStyle(
+      fontSize: 16,
+      color: Colors.white, // Set text color to white
+    ),),
+                    
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.orange,
+                      
+                      
+                      minimumSize: Size(screenWidth * 0.8, 60),
+                      textStyle: const TextStyle(fontSize: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
                       ),
                     ),
                   ),
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: ElevatedButton.icon(
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => ReturningVisitorScreen(),
-                            ),
-                          );
-                        },
-                        icon: Icon(Icons.person,  color: Colors.white),
-                        label: Text(
-                          'I am a returning visitor here',
-                          textAlign: TextAlign.center, 
-                          style: TextStyle(color: Colors.black), 
-
-                        ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.indigo[300],
-                          textStyle: TextStyle(fontSize: 24),
-                          
-                          minimumSize: Size(commonWidth * 0.48,
-                              140), // Set common width for buttons
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                        ),
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: ElevatedButton.icon(
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => VisitorPhoneNumberScreen(),
-                            ),
-                          );
-                        },
-                        icon: Icon(Icons.person_add,  color: Colors.white),
-                        label: Text(
-                          'I am a new visitor',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(color: Colors.black),
-                          
-                        ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.indigo[300],
-                          textStyle: TextStyle(fontSize: 24),
-                          minimumSize: Size(commonWidth * 0.46,
-                              140), // Set common width for buttons
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: Container(
-                    width: 1179, // Set common width for button
-                    child: ElevatedButton.icon(
-                      onPressed: _confirmCheckout,
-                      icon: Icon(Icons.exit_to_app),
-                      label: Text(
-                        'I wish to checkout',
-                        textAlign: TextAlign.center,
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.orange,
-                        textStyle: TextStyle(fontSize: 18),
-                        minimumSize: Size(double.infinity, 60),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
       ),
     );
   }
+
 }

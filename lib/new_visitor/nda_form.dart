@@ -84,12 +84,12 @@ class _NDAFormPageState extends State<NDAFormPage> {
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to submit NDA form')),
+          const SnackBar(content: Text('Failed to submit NDA form')),
         );
       }
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Please accept the terms and provide your signature.')),
+        const SnackBar(content: Text('Please accept the terms and provide your signature.')),
       );
     }
   }
@@ -133,17 +133,60 @@ class _NDAFormPageState extends State<NDAFormPage> {
 
   @override
   Widget build(BuildContext context) {
-    print('Phonenumber in NDA: ${widget.phoneNumber}');
-     return WillPopScope(
-    onWillPop: () async {
-      return false;
-    },
+    // print('Phonenumber in NDA: ${widget.phoneNumber}');
+     
+  return WillPopScope(
+      onWillPop: () async {
+        return false; // Disable back navigation
+      },
     child: Scaffold(
-      appBar: AppBar(
-        title: Text('NDA Form'),
-        backgroundColor: Colors.teal,
+appBar: AppBar(
+        leading: Container(), // Disable back button
+        title: Stack(
+          alignment: Alignment.center,
+          children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Image.asset(
+                'assets/v_logo.png',
+                width: 100,
+                height: 80,
+              ),
+            ),
+            const Center(
+              child: Text(
+                'Non-Disclosure Agreement ',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black,
+                ),
+              ),
+            ),
+          ],
+        ),
+        elevation: 0,
+        backgroundColor: Colors.transparent,
       ),
-      body: Padding(
+
+      body: 
+      Stack(
+  children: [
+Positioned.fill(
+      child: Image.asset(
+        'assets/Introduction-Page.jpg',
+        fit: BoxFit.cover, // Cover the entire screen
+      ),
+    ),
+
+    // White Translucent Layer
+    Positioned.fill(
+      child: Container(
+        color: Colors.white.withOpacity(0.4), // White layer with 80% opacity
+      ),
+    ),
+    
+    Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -154,19 +197,19 @@ class _NDAFormPageState extends State<NDAFormPage> {
                   children: [
                     Text(
                       _termsTitle,
-                      style: TextStyle(fontSize: 22.0, fontWeight: FontWeight.bold, color: Colors.teal),
+                      style: const TextStyle(fontSize: 22.0, fontWeight: FontWeight.bold, color: Colors.teal),
                     ),
-                    SizedBox(height: 10),
+                    const SizedBox(height: 10),
                     Text(
                       _termsBody,
-                      style: TextStyle(fontSize: 18.0, color: Colors.black87),
+                      style: const TextStyle(fontSize: 18.0, color: Colors.black87),
                     ),
                   ],
                 ),
               ),
             ),
             CheckboxListTile(
-              title: Text('I agree to these terms and conditions'),
+              title: const Text('I agree to these terms and conditions'),
               value: _termsAccepted,
               onChanged: (bool? value) {
                 setState(() {
@@ -177,13 +220,13 @@ class _NDAFormPageState extends State<NDAFormPage> {
                 }
               },
             ),
-            SizedBox(height: 20),
+            const SizedBox(height: 20),
             if (_termsAccepted) ...[
-              Text(
+              const Text(
                 'Signature:',
                 style: TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold, color: Colors.teal),
               ),
-              SizedBox(height: 10),
+              const SizedBox(height: 10),
               Container(
                 height: 200,
                 decoration: BoxDecoration(
@@ -194,7 +237,7 @@ class _NDAFormPageState extends State<NDAFormPage> {
                   backgroundColor: Colors.white,
                 ),
               ),
-              SizedBox(height: 10),
+              const SizedBox(height: 10),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -203,12 +246,12 @@ class _NDAFormPageState extends State<NDAFormPage> {
                       _signatureController.clear();
                     },
                     style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-                    child: Text('Clear Signature'),
+                    child: const Text('Clear Signature',style: TextStyle(color: Colors.white),),
                   ),
                   ElevatedButton(
                     onPressed: _submitForm,
                     style: ElevatedButton.styleFrom(backgroundColor: Colors.teal),
-                    child: Text('Submit'),
+                    child: const Text('Submit',style: TextStyle(color: Colors.white),),
                   ),
                 ],
               ),
@@ -216,6 +259,8 @@ class _NDAFormPageState extends State<NDAFormPage> {
           ],
         ),
       ),
+    ],
+    ),
     ),
     );
   }

@@ -36,9 +36,54 @@ class VisitorInfoScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Visitor Information'),
+appBar: AppBar(
+  leading: IconButton(
+    icon: Container(
+      padding: const EdgeInsets.all(8.0),
+      decoration: BoxDecoration(
+        color: Colors.teal,
+        shape: BoxShape.circle,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.2),
+            blurRadius: 6,
+            offset: const Offset(0, 3),
+          ),
+        ],
       ),
+      child: const Icon(
+        Icons.arrow_back_ios_new, // Sleek back icon
+        color: Colors.white,
+        size: 24,
+      ),
+    ),
+    onPressed: () {
+      Navigator.of(context).pop(); // Navigate back to the previous screen
+    },
+  ),
+  title: const Text(
+    'Visitor Information',
+    style: TextStyle(
+      fontSize: 20,
+      fontWeight: FontWeight.bold,
+      color: Colors.black,
+    ),
+  ),
+  centerTitle: true, // Ensures the title is centered
+  actions: [
+    Padding(
+      padding: const EdgeInsets.only(right: 8.0), // Adds some padding for aesthetics
+      child: Image.asset(
+        'assets/v_logo.png',
+        width: 100,
+        height: 80,
+        fit: BoxFit.contain,
+      ),
+    ),
+  ],
+  elevation: 0,
+  backgroundColor: Colors.transparent,
+),
       body: LayoutBuilder(
         builder: (context, constraints) {
           double containerWidth = constraints.maxWidth * 0.8;
