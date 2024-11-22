@@ -122,7 +122,12 @@ class _HomeScreenState extends State<HomeScreen> {
     final double screenWidth = MediaQuery.of(context).size.width;
     final double buttonWidth = screenWidth * 0.4;
 
-    return Scaffold(
+    return WillPopScope(
+      onWillPop: () async {
+        return false; // Disable back navigation
+      },
+    child:
+ Scaffold(
             appBar: AppBar(
   title: Row(
     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -270,6 +275,7 @@ Row(
           ),
         ),
       ),
+ ),
     );
   }
 
