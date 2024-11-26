@@ -17,6 +17,8 @@ class _EditVisitorDataPageState extends State<EditVisitorDataPage> {
   late TextEditingController _companyNameController;
   late TextEditingController _companyLocationController;
 
+  bool _isFormValid = false;
+
   @override
   void initState() {
     super.initState();
@@ -24,6 +26,24 @@ class _EditVisitorDataPageState extends State<EditVisitorDataPage> {
     _emailController = TextEditingController(text: widget.visitorData['email']);
     _companyNameController = TextEditingController(text: widget.visitorData['company_name']);
     _companyLocationController = TextEditingController(text: widget.visitorData['company_location']);
+
+    // Validate form initially
+    _validateForm();
+
+    // Add listeners to form fields
+    _nameController.addListener(_validateForm);
+    _emailController.addListener(_validateForm);
+    _companyNameController.addListener(_validateForm);
+    _companyLocationController.addListener(_validateForm);
+  }
+
+  void _validateForm() {
+    setState(() {
+      _isFormValid = _nameController.text.isNotEmpty &&
+          _emailController.text.isNotEmpty &&
+          _companyNameController.text.isNotEmpty &&
+          _companyLocationController.text.isNotEmpty;
+    });
   }
 
   @override
@@ -36,7 +56,8 @@ class _EditVisitorDataPageState extends State<EditVisitorDataPage> {
   }
 
   Future<void> _updateVisitorData() async {
-    final url = Uri.parse('https://viman.refex.group/api/visitors_master/updateByPhone/${widget.visitorData['phone']}');
+    final url = Uri.parse(
+        'https://viman.refex.group/api/visitors_master/updateByPhone/${widget.visitorData['phone']}');
     final updatedData = {
       'name': _nameController.text,
       'email': _emailController.text,
@@ -75,59 +96,54 @@ class _EditVisitorDataPageState extends State<EditVisitorDataPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       extendBodyBehindAppBar: true,
-      
-      
-appBar: AppBar(
-  leading: IconButton(
-    icon: Container(
-      padding: const EdgeInsets.all(8.0),
-      decoration: BoxDecoration(
-        color: Colors.teal,
-        shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.2),
-            blurRadius: 6,
-            offset: const Offset(0, 3),
+      appBar: AppBar(
+        leading: IconButton(
+          icon: Container(
+            padding: const EdgeInsets.all(8.0),
+            decoration: BoxDecoration(
+              color: Colors.teal,
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.2),
+                  blurRadius: 6,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            ),
+            child: const Icon(
+              Icons.arrow_back_ios_new,
+              color: Colors.white,
+              size: 24,
+            ),
+          ),
+          onPressed: () {
+            Navigator.of(context).pop();
+          },
+        ),
+        title: const Text(
+          'Edit Your Data',
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+            color: Colors.black,
+          ),
+        ),
+        centerTitle: true,
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 8.0),
+            child: Image.asset(
+              'assets/v_logo.png',
+              width: 100,
+              height: 80,
+              fit: BoxFit.contain,
+            ),
           ),
         ],
+        elevation: 0,
+        backgroundColor: Colors.transparent,
       ),
-      child: const Icon(
-        Icons.arrow_back_ios_new, // Sleek back icon
-        color: Colors.white,
-        size: 24,
-      ),
-    ),
-    onPressed: () {
-      Navigator.of(context).pop(); // Navigate back to the previous screen
-    },
-  ),
-  title: const Text(
-    'Edit Your Data',
-    style: TextStyle(
-      fontSize: 20,
-      fontWeight: FontWeight.bold,
-      color: Colors.black,
-    ),
-  ),
-  centerTitle: true, // Ensures the title is centered
-  actions: [
-    Padding(
-      padding: const EdgeInsets.only(right: 8.0), // Adds some padding for aesthetics
-      child: Image.asset(
-        'assets/v_logo.png',
-        width: 100,
-        height: 80,
-        fit: BoxFit.contain,
-      ),
-    ),
-  ],
-  elevation: 0,
-  backgroundColor: Colors.transparent,
-),
-
-
-
       body: Stack(
         children: [
           Container(
@@ -139,7 +155,7 @@ appBar: AppBar(
             ),
           ),
           Container(
-            color: const Color.fromARGB(255, 255, 255, 255).withOpacity(0.6), // Adds a dark overlay for readability
+            color: const Color.fromARGB(255, 255, 255, 255).withOpacity(0.6),
           ),
           Padding(
             padding: const EdgeInsets.all(20.0),
@@ -151,44 +167,32 @@ appBar: AppBar(
                     borderRadius: BorderRadius.circular(15),
                   ),
                   child: Padding(
-                    padding: const EdgeInsets.all(20.0),
+                    padding: const EdgeInsets.all(15.0),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        TextField(
+                        _buildCompactTextField(
                           controller: _nameController,
-                          decoration: const InputDecoration(
-                            labelText: 'Name',
-                            border: OutlineInputBorder(),
-                            prefixIcon: Icon(Icons.person),
-                          ),
+                          label: 'Name',
+                          icon: Icons.person,
                         ),
-                        const SizedBox(height: 15),
-                        TextField(
+                        const SizedBox(height: 10),
+                        _buildCompactTextField(
                           controller: _emailController,
-                          decoration: const InputDecoration(
-                            labelText: 'Email',
-                            border: OutlineInputBorder(),
-                            prefixIcon: Icon(Icons.email),
-                          ),
+                          label: 'Email',
+                          icon: Icons.email,
                         ),
-                        const SizedBox(height: 15),
-                        TextField(
+                        const SizedBox(height: 10),
+                        _buildCompactTextField(
                           controller: _companyNameController,
-                          decoration: const InputDecoration(
-                            labelText: 'Company Name',
-                            border: OutlineInputBorder(),
-                            prefixIcon: Icon(Icons.business),
-                          ),
+                          label: 'Company Name',
+                          icon: Icons.business,
                         ),
-                        const SizedBox(height: 15),
-                        TextField(
+                        const SizedBox(height: 10),
+                        _buildCompactTextField(
                           controller: _companyLocationController,
-                          decoration: const InputDecoration(
-                            labelText: 'Company Location',
-                            border: OutlineInputBorder(),
-                            prefixIcon: Icon(Icons.location_city),
-                          ),
+                          label: 'Company Location',
+                          icon: Icons.location_city,
                         ),
                         const SizedBox(height: 20),
                         SizedBox(
@@ -201,10 +205,13 @@ appBar: AppBar(
                               ),
                               padding: const EdgeInsets.symmetric(vertical: 15),
                             ),
-                            onPressed: _updateVisitorData,
+                            onPressed: _isFormValid ? _updateVisitorData : null,
                             child: const Text(
                               'Save',
-                              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
+                              style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white),
                             ),
                           ),
                         ),
@@ -216,6 +223,24 @@ appBar: AppBar(
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildCompactTextField({
+    required TextEditingController controller,
+    required String label,
+    required IconData icon,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+      child: TextField(
+        controller: controller,
+        decoration: InputDecoration(
+          labelText: label,
+          border: OutlineInputBorder(),
+          prefixIcon: Icon(icon),
+        ),
       ),
     );
   }

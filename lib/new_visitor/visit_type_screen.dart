@@ -143,32 +143,31 @@ String? _selectedIdProof;
   });
 }
 
-  Future<void> fetchHosts(int officeId, String query) async {
+Future<void> fetchHosts(int officeId, String query) async {
+  try {
     final response = await http.get(Uri.parse('https://viman.refex.group/api/hosts/office/$officeId?query=$query'));
     if (response.statusCode == 200) {
       final List<dynamic> data = json.decode(response.body)['results'];
       setState(() {
         _hosts = data.map((json) => Host.fromJson(json)).toList();
         // Filter hosts based on the search query
-        _filteredHosts = _hosts.where((host) => host.name.toLowerCase().startsWith(query.toLowerCase())).toList();
+        _filteredHosts = _hosts
+            .where((host) => host.name.toLowerCase().startsWith(query.toLowerCase()))
+            .toList();
       });
     } else {
       throw Exception('Failed to load hosts');
     }
+  } catch (e) {
+    print('Error fetching hosts: $e');
   }
-
-void _onHostSearchChanged() {
-  if (_selectedHost != null) {
-    return;
-  }
-
-  if (_debounce?.isActive ?? false) _debounce!.cancel();
-
-  _debounce = Timer(const Duration(milliseconds: 1200), () {
-    fetchHosts(2, _hostSearchController.text);
-  });
 }
 
+void _onHostSearchChanged() {
+  if (_selectedHost == null && _hostSearchController.text.length >= 3) {
+    fetchHosts(2, _hostSearchController.text);
+  }
+}
 
 void _clearSelectedHost() {
     setState(() {
@@ -557,9 +556,9 @@ _buildDropdownField(
             icon: Icons.confirmation_number,
           ),
           const SizedBox(height: 10),
-          // Host Search
-         _buildTextField(
+        _buildTextField(
   controller: _hostSearchController,
+  isMandatory: true,
   label: _selectedHost != null
       ? 'Host selected: Click "X" to change'
       : 'Enter The First 3 Letters Of The Host Name',
@@ -571,15 +570,16 @@ _buildDropdownField(
         )
       : null,
   readOnly: _selectedHost != null,
+  onChanged: (_) => _onHostSearchChanged(), // Trigger fetching on input change
 ),
 const SizedBox(height: 10),
-if (_hostSearchController.text.length >= 3 && _filteredHosts.isNotEmpty)
+if (_filteredHosts.isNotEmpty)
   Container(
     height: 200,
     decoration: BoxDecoration(
-      color: Colors.white, // Set the background color to white
-      border: Border.all(color: Colors.grey), // Optional: Add a border
-      borderRadius: BorderRadius.circular(8), // Optional: Add rounded corners
+      color: Colors.white,
+      border: Border.all(color: Colors.grey),
+      borderRadius: BorderRadius.circular(8),
     ),
     child: ListView.builder(
       itemCount: _filteredHosts.length,
@@ -587,7 +587,7 @@ if (_hostSearchController.text.length >= 3 && _filteredHosts.isNotEmpty)
         return ListTile(
           title: Text(
             _filteredHosts[index].name,
-            style: TextStyle(color: Colors.black), // Ensure text is visible
+            style: const TextStyle(color: Colors.black),
           ),
           onTap: () {
             setState(() {
@@ -895,5 +895,4 @@ class UpperCaseTextFormatter extends TextInputFormatter {
     );
   }
 }
-
 
